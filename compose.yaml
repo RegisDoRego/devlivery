@@ -17,12 +17,17 @@ services:
       - "3001:3001"
     environment:
       DATABASE_URL: ${DATABASE_URL}
+    volumes:
+      - ./api/src:/app/src
 
 
   client: 
     build: ./client
     ports: 
       - "3000:3000"
+    volumes:
+      - ./client/src:/app/src
+      - ./client/public:/app/public
 
   
 
