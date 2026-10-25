@@ -37,6 +37,6 @@
 - Configurer et vérifier les appels du client vers l’API.
 - Continuer la configuration des variables d’environnement sans versionner de secrets.
 - Préparer le déploiement sur VPS conformément aux cartes du sprint 1.
-- Harmoniser les versions de pnpm : l’API déclare `12.15.0`, le client `12.11.2`.
+- Versions de pnpm alignées : `api/` et `client/` déclarent `12.15.0`.
 
 
