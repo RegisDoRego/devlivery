@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { useRouter } from 'next/navigation';
 
 
@@ -15,11 +15,18 @@ export default function Register() {
 
   const router = useRouter ();
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage("");
 
-    console.log({ firstName, lastName, email, password, confirmPassword})
+
+if (password !==confirmPassword) {
+    setErrorMessage('Les mots de passe de correspondent pas')
+    return
+}
+
+
+
   };
 
    
@@ -33,6 +40,7 @@ export default function Register() {
                 placeholder="Prénom"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
+                required
                  />
 
                 <input type="text" 
@@ -41,6 +49,7 @@ export default function Register() {
                 placeholder="Nom"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)} 
+                required
                 />
 
                 <input type="email" 
@@ -49,6 +58,7 @@ export default function Register() {
                 placeholder="E-mail" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                required
                 />
 
                 <input type="text" 
@@ -57,6 +67,7 @@ export default function Register() {
                 placeholder="Mot de passe" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                required
                 />
 
                 <input type="text" 
@@ -65,6 +76,7 @@ export default function Register() {
                 placeholder="Confirmation mot de passe" 
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
+                required
                 />
                 
                 <button type="submit">OK</button>
