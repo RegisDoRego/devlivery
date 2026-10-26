@@ -1,0 +1,11 @@
+**/node_modules/
+**/.next/
+**/dist/
+.env*
+!.env.example
+
+# Skills locaux des assistants, facultatifs pour le projet
+/api/.agents/
+/api/.windsurf/
+/api/.claude/
+/api/skills-lock.json
