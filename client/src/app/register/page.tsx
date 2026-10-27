@@ -77,7 +77,6 @@ export default function Register() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 />
-
                 <button type="submit">OK</button>
             </form>
         </div>
