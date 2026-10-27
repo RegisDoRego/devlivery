@@ -10,7 +10,7 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [isLoading, setLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   const router = useRouter ();
@@ -25,7 +25,7 @@ if (password !==confirmPassword) {
     return
 }
 
-
+setIsLoading(true);
 
   };
 
@@ -61,7 +61,7 @@ if (password !==confirmPassword) {
                 required
                 />
 
-                <input type="text" 
+                <input type="password" 
                 name="password" 
                 id="password" 
                 placeholder="Mot de passe" 
@@ -70,7 +70,7 @@ if (password !==confirmPassword) {
                 required
                 />
 
-                <input type="text" 
+                <input type="password" 
                 name="confirmPassword" 
                 id="confirmPassword" 
                 placeholder="Confirmation mot de passe" 
