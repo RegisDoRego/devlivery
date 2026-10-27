@@ -11,5 +11,5 @@ COPY . .
 
 EXPOSE 3001
 
-CMD ["pnpm", "dev"]
+CMD ["sh", "-c", "pnpm exec prisma generate && pnpm exec prisma migrate deploy && pnpm dev"]
 
