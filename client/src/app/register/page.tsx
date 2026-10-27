@@ -20,6 +20,7 @@ export default function Register() {
     setErrorMessage("");
 
 
+
 if (password !==confirmPassword) {
     setErrorMessage('Les mots de passe de correspondent pas')
     return
