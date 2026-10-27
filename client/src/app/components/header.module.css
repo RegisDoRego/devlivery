@@ -1,0 +1,62 @@
+.header {
+  position: sticky;
+  margin-top: 50;
+  z-index: 10;
+  background: #ffffff;
+  border-bottom: 1px solid #F5F7FA;
+}
+
+.nav {
+  display: flex;
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+}
+
+/* Liens "Comment ça marche" et "Développeurs" */
+.info {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  color: #070707;
+}
+
+
+/* Boutons Connexion / S'inscrire */
+.auth {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.buttonLogin,
+.buttonRegister {
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.buttonLogin {
+  color: #070707;
+  background: transparent;
+  border: 1px solid #070707;
+}
+
+.buttonLogin:hover {
+  color: #ffffff;
+  background: #0F766E;
+}
+
+.buttonRegister {
+  color: #ffffff;
+  background: #0F766E;
+}
+
+.buttonRegister:hover {
+  color: #0F766E;
+  background: #ffffff;
+  border: 1px solid #0F766E;
+}
