@@ -1,6 +1,5 @@
 .header {
   position: sticky;
-  margin-top: 50;
   z-index: 10;
   background: #ffffff;
   border-bottom: 1px solid #F5F7FA;
@@ -9,7 +8,6 @@
 .nav {
   display: flex;
   gap: 2rem;
-  max-width: 1200px;
   margin: 0 auto;
   padding: 1rem 1.5rem;
 }
