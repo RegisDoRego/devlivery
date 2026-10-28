@@ -39,4 +39,20 @@
 - Préparer le déploiement sur VPS conformément aux cartes du sprint 1.
 - Versions de pnpm alignées : `api/` et `client/` déclarent `12.15.0`.
 
+-----------------------------------------------------------------------------------------------------------------------
+
+## 26 Octobre 2026 ##
+
+- Mise en place de l'environnement de travail en équipe.
+
+## 27 Octobre 2026 Travail en pair programming Front (Régis et Angélique) et Back (Sebastien et Fabien). ##
+
+
+- Création controller, router, lib et première route `POST auth/register`
+- Création composants Footer, Header, stylisation de la page d'accueil
+
+### A faire ###
+
+- Terminer la page d'accueil avec le hero et le main, finalisation du CSS
+
 
