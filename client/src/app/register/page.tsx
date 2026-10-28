@@ -2,7 +2,7 @@
 
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from 'next/navigation';
-import style from "../register/register.module.css";
+import style from "./register.module.css";
 
 export default function Register() {
   const [firstName, setFirstName] = useState('');
