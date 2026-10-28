@@ -39,3 +39,10 @@ Content-Type: application/json
   "password": "Test1234!",
   "confirm": "Autre123!"
 }
+
+
+### JSON mal formé — attendu : 400
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{ "email": }
