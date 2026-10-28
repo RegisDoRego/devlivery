@@ -1,11 +1,7 @@
-import express from "express";
-import cors from "cors";
-import helmet from "helmet";
+import { app } from "./app.ts";
 
-const app = express();
+const port = process.env.PORT || 3001;
 
-app.use(helmet());
-app.use(cors({ origin: "http://localhost:3000" }));
-
-app.get('/health', (req, res) => res.json({ status: 'ok' }));
-app.listen(3001, () => console.log('Server started on port 3001'));
+app.listen(port, () => {
+  console.log(`Server started on port ${port}`);
+});
