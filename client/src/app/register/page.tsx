@@ -2,7 +2,7 @@
 
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from 'next/navigation';
-
+import style from "../register/register.module.css";
 
 export default function Register() {
   const [firstName, setFirstName] = useState('');
@@ -30,8 +30,13 @@ export default function Register() {
 
    
     return(
-        <div>
-            <form onSubmit={handleSubmit} >
+
+        
+
+        <section className={style.formRegister}>
+        <div className={style.formCard}>
+            <h1 className={style.title}>Créer un compte</h1>
+            <form className={style.form} onSubmit={handleSubmit} >
                 <input 
                 type="text" 
                 name="firstname" 
@@ -80,5 +85,6 @@ export default function Register() {
                 <button type="submit">OK</button>
             </form>
         </div>
+        </section>
     )
 }
