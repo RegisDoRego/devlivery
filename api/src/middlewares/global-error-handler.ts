@@ -25,6 +25,10 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
         });
     }
 
+    if ("type" in error && error.type === "entity.parse.failed") {
+        return res.status(400).json({ error: "Invalid JSON", status: 400 })
+    }
+
     // Si l'erreur arrive à ce stade, il faut la logger avec un niveau approprié
     console.error('Internal server error', error);
 
