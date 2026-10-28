@@ -1,0 +1,41 @@
+# Données fictives pour la base locale de développement.
+
+### Route inconnue — attendu : 404
+GET http://localhost:3001/coucou
+
+### Email invalide — attendu : 400 (Zod)
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Alice",
+  "lastname": "Martin",
+  "email": "adresse-invalide",
+  "password": "Test1234!",
+  "confirm": "Test1234!"
+}
+
+### Inscription — attendu : 201 si le compte est absent, sinon 409
+# Cette requête crée un compte si nécessaire. La relancer vérifie le doublon.
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Alice",
+  "lastname": "Martin",
+  "email": "alice.test@example.com",
+  "password": "Test1234!",
+  "confirm": "Test1234!"
+}
+
+### Confirmation différente — attendu : 400 (BadRequestError)
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Alice",
+  "lastname": "Martin",
+  "email": "alice.test@example.com",
+  "password": "Test1234!",
+  "confirm": "Autre123!"
+}
