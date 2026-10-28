@@ -33,7 +33,7 @@ export default function Register() {
 
         
 
-        <section className={style.formRegister}>
+        <section className={style.formRegister} aria-label="Formulaire d'inscription">
         <div className={style.formCard}>
             <h1 className={style.title}>Créer un compte</h1>
             <form className={style.form} onSubmit={handleSubmit} >
@@ -45,6 +45,8 @@ export default function Register() {
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 required
+                className={style.input}
+                aria-label="prénom"
                  />
 
                 <input type="text" 
@@ -54,6 +56,8 @@ export default function Register() {
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)} 
                 required
+                className={style.input}
+                aria-label="Nom de famille"
                 />
 
                 <input type="email" 
@@ -63,6 +67,8 @@ export default function Register() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                className={style.input}
+                aria-label="E-mail"
                 />
 
                 <input type="password" 
@@ -72,6 +78,8 @@ export default function Register() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                className={style.input}
+                aria-label="mot de passe"
                 />
 
                 <input type="password" 
@@ -81,8 +89,10 @@ export default function Register() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
+                className={style.input}
+                aria-label="confirmation mot de passe"
                 />
-                <button type="submit">OK</button>
+                <button type="submit" className={style.okButton} aria-label="Entrer">OK</button>
             </form>
         </div>
         </section>

@@ -1,6 +1,12 @@
+import { Inter } from "next/font/google";
 import Header from "../app/components/Header";
 import Footer from "./components/Footer";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+});
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
