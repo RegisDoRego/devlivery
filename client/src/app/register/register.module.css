@@ -1,0 +1,30 @@
+.formRegister {
+  display: flex;
+  justify-content: center;   
+  align-items: center;       
+  padding: 3rem 1rem;
+  height: 100%;
+}
+
+.title {
+  font-size: 2rem;
+  color: #fff;
+}
+
+.formCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 650px;  
+
+  background: #0F766E;
+  border-radius: 16px;
+  padding: 12rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
