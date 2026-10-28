@@ -5,3 +5,4 @@ export const router: Router = Router();
 
 router.post("/auth/register", authController.register);
 
+
