@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import z from "zod";
+import {HttpClientError} from "../lib/errors.ts";
 
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -12,7 +13,15 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
         return res.status(400).json({
             error: z.prettifyError(error),
             status: 400, // Bad request
-            stacktrace: error.stack ?? ""
+        });
+    }
+
+    if (error instanceof HttpClientError) {
+        console.info('HttpClientError', error); // Niveau info pour la traçabilité
+
+        return res.status(error.status).json({
+            error: error.message,
+            status: error.status,
         });
     }
 
@@ -26,7 +35,6 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
     res.status(500).json({
         error: 'Internal server error',
         status: 500,
-        stacktrace: error.stack ?? ""
     });
 
 
