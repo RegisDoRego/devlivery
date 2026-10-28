@@ -9,8 +9,8 @@ export async function register(req: Request, res: Response) {
 
  
   const registerUserBodySchema = z.object({
-    firstname: z.string().min(1),
-    lastname: z.string().min(1),
+    firstname: z.string().trim().min(1).max(100),
+    lastname: z.string().trim().min(1).max(100),
     email: z.email(),
     password: z.string(),
     confirm: z.string(),
