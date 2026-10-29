@@ -8,11 +8,11 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 
 
 export default function Register(req: NextApiRequest, res: NextApiResponse) {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
+  const [firstname, setFirstname] = useState('');
+  const [lastname, setLastname] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -22,7 +22,7 @@ export default function Register(req: NextApiRequest, res: NextApiResponse) {
     e.preventDefault();
     setErrorMessage("");
 
-    if (password !== confirmPassword) {
+    if (password !== confirm) {
         setErrorMessage("Les mots de passe ne correspondent pas !");
         return;
     }
@@ -32,7 +32,7 @@ export default function Register(req: NextApiRequest, res: NextApiResponse) {
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({firstName, lastName, email, password, confirmPassword}),
+        body: JSON.stringify({firstname, lastname, email, password, confirm}),
 
 
 
@@ -56,8 +56,8 @@ export default function Register(req: NextApiRequest, res: NextApiResponse) {
                 name="firstname" 
                 id="firstname" 
                 placeholder="Prénom"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
+                value={firstname}
+                onChange={(e) => setFirstname(e.target.value)}
                 required
                 className={style.input}
                 aria-label="prénom"
@@ -67,8 +67,8 @@ export default function Register(req: NextApiRequest, res: NextApiResponse) {
                 name="lastname" 
                 id="lastname" 
                 placeholder="Nom"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)} 
+                value={lastname}
+                onChange={(e) => setLastname(e.target.value)}
                 required
                 className={style.input}
                 aria-label="Nom de famille"
@@ -97,11 +97,11 @@ export default function Register(req: NextApiRequest, res: NextApiResponse) {
                 />
 
                 <input type="password" 
-                name="confirmPassword"
-                id="confirmPassword"
+                name="confirm"
+                id="confirm"
                 placeholder="Confirmation mot de passe" 
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
                 required
                 className={style.input}
                 aria-label="confirmation mot de passe"
