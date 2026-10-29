@@ -4,6 +4,8 @@ import { useState, type SubmitEvent } from "react";
 import { useRouter } from 'next/navigation';
 import style from "./register.module.css";
 
+
+
 export default function Register() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -23,6 +25,14 @@ export default function Register() {
         setErrorMessage("Les mots de passe ne correspondent pas !");
         return;
     }
+
+    let data = await fetch('http://localhost:3001/api/auth/register', {
+        method: 'POST',
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({firstName, lastName, email, password, confirmPassword}),
+    })
 
     setIsLoading(true);
 
