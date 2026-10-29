@@ -13,25 +13,36 @@ export default function Login() {
 
   const router = useRouter ();
 
-  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setErrorMessage("");
+    const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setErrorMessage("");
+        setIsLoading(true);
 
-      const response = await fetch("http://localhost:3001/api/auth/login", {
-          method: "POST",
-          credentials: "include",
-          headers: {
-              "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, password }),
-      });
+        try {
+            const response = await fetch("http://localhost:3001/api/auth/login", {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ email, password }),
+            });
 
-      const data = await response.json();
-      console.log(response.status, data);
+            const data = await response.json();
+            console.log(response.status, data);
 
-setIsLoading(true);
+            if (!response.ok) {
+                setErrorMessage(data.error ?? "Échec de la connexion");
+                return;
+            }
 
-  };
+            router.push("/home");
+        } catch {
+            setErrorMessage("Impossible de contacter le serveur");
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
    
     return(
