@@ -2,14 +2,17 @@
 
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from 'next/navigation';
-import style from "../register/register.module.css";
+import style from "./register.module.css";
+import type { NextApiRequest, NextApiResponse } from 'next';
 
-export default function Register() {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
+
+
+export default function Register(req: NextApiRequest, res: NextApiResponse) {
+  const [firstname, setFirstname] = useState('');
+  const [lastname, setLastname] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -19,10 +22,21 @@ export default function Register() {
     e.preventDefault();
     setErrorMessage("");
 
-    if (password !== confirmPassword) {
+    if (password !== confirm) {
         setErrorMessage("Les mots de passe ne correspondent pas !");
         return;
     }
+
+    const response = await fetch('http://localhost:3001/api/auth/register', {
+        method: 'POST',
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({firstname, lastname, email, password, confirm}),
+
+
+
+    })
 
     setIsLoading(true);
 
@@ -33,7 +47,7 @@ export default function Register() {
 
         
 
-        <section className={style.formRegister}>
+        <section className={style.formRegister} aria-label="Formulaire d'inscription">
         <div className={style.formCard}>
             <h1 className={style.title}>Créer un compte</h1>
             <form className={style.form} onSubmit={handleSubmit} >
@@ -42,18 +56,22 @@ export default function Register() {
                 name="firstname" 
                 id="firstname" 
                 placeholder="Prénom"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
+                value={firstname}
+                onChange={(e) => setFirstname(e.target.value)}
                 required
+                className={style.input}
+                aria-label="prénom"
                  />
 
                 <input type="text" 
                 name="lastname" 
                 id="lastname" 
                 placeholder="Nom"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)} 
+                value={lastname}
+                onChange={(e) => setLastname(e.target.value)}
                 required
+                className={style.input}
+                aria-label="Nom de famille"
                 />
 
                 <input type="email" 
@@ -63,6 +81,8 @@ export default function Register() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                className={style.input}
+                aria-label="E-mail"
                 />
 
                 <input type="password" 
@@ -72,17 +92,21 @@ export default function Register() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                className={style.input}
+                aria-label="mot de passe"
                 />
 
                 <input type="password" 
-                name="confirmPassword" 
-                id="confirmPassword" 
+                name="confirm"
+                id="confirm"
                 placeholder="Confirmation mot de passe" 
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
                 required
+                className={style.input}
+                aria-label="confirmation mot de passe"
                 />
-                <button type="submit">OK</button>
+                <button type="submit" className={style.okButton} aria-label="Entrer">OK</button>
             </form>
         </div>
         </section>
