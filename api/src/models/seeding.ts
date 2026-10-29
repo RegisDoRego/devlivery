@@ -9,5 +9,3 @@ await prisma.stack.createMany({
   ],
   skipDuplicates: true,
 });
-
-console.log("ça marche tabernacle !")
