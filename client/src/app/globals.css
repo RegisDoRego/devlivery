@@ -26,14 +26,16 @@ body {
   display: flex;
   flex-direction: column;
   color: var(--foreground);
-  
+  background: #F8FAFC;
+  background-image: url("/filigrane-bureau.png");
+  background-repeat: repeat;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 * {
   box-sizing: border-box;
-  background-image: url("/filigrane-bureau.png");
+  
  
  
   padding: 0;

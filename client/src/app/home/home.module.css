@@ -1,21 +1,13 @@
 .page {
 
-  --foreground: #fff;
-
-  --text-primary: #000;
-  --text-secondary: #666;
-
-  --button-primary-hover: #383838;
-  --button-secondary-hover: #f2f2f2;
-  --button-secondary-border: #ebebeb;
-
+  --foreground: #ffffff00;
   display: flex;
   flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
-  background-color: var(--background);
+ 
+  
 }
 
 .main {
@@ -44,7 +36,10 @@
 }
 
 .title {
-  font-weight: 400;
+  margin: 0 0 32px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .cards {
@@ -54,34 +49,94 @@
  gap: 2rem;
 }
 
+.tracking {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 0 40px;
+}
+
+
+.tracking li {
+  position: relative; 
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.tracker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #0f766e;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  z-index: 1;
+ 
+}
+
+.emdash {
+ position: absolute;
+  top: 14px;         
+  left: 50%;
+  width: 100%;        
+  height: 2px;
+  background: #0f766e;
+}
+
 .directCard,
 .openCard {
   background: #fff;
   border-radius: 14px;
   border: 1px solid #E3E8EF;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+
+.cardDescription {
+  margin: 0 15px 15px;
 }
 
 .subtitle {
-margin: 20px;
+margin: 0 15px;
 font-weight:100;
 
 }
 
 .step {
-  margin: 20px;
+ display: flex;
+ align-items: flex-start;
+ gap: 14px;
+ margin: 0;
+ line-height: 1.5;
 }
 
 .stepIcon {
-  background: #0E766E;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #0f766e;
   color: #fff;
-  padding: 10px;
-  border-radius: 6px;;
+  font-size: 0.875rem;
+  font-weight: 100;
+  margin-left: 10px;
 }
 
 .devdispo {
   border: 1px solid #c23f2e4f;
   border-radius: 20px;
-  background: #fff;
+  background: #F1F5F9;
   width: 50vw;
   padding: 2.5rem;
   gap: 2rem;
@@ -91,4 +146,10 @@ font-weight:100;
   max-width: 1100px;
 }
 
- 
+.devList {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);  /* 4 colonnes égales */
+  gap: 24px;
+  list-style: none;
+  padding: 0;
+}
