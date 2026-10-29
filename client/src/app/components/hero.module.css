@@ -21,10 +21,20 @@
 .motto {
   text-transform: uppercase;
   color: #475569;
+  font-weight: 600;
+  background: #fff;
+}
+
+.title {
+  margin: 5px;
 }
 
 .text {
   color: #475569;
+  background: #fff;
+  font-size: larger;
+  font-weight: 400;
+  padding: 5px;
 }
 
 .logo {
@@ -42,7 +52,7 @@
 .buttonDev {
   padding: 1rem 1.5rem;
   border-radius: 8px;
-  font-weight: 500;
+  font-weight: 900;
   text-decoration: none;
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
   margin: .5rem;
@@ -50,7 +60,7 @@
 
 .buttonDev {
   color: #070707;
-  background: transparent;
+  background: #fff;
   border: 1px solid #070707;
 }
 
