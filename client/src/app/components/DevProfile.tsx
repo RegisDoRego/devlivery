@@ -24,6 +24,8 @@ export default function DevProfile() {
                 <span className={style.note}>⭐ 4,9</span>
                 <span className={style.responseTime}>🕑~ 6min</span>
             </div>
+
+            <button className={style.button}>Voir la fiche</button>
         </article>
     )
 }

@@ -12,7 +12,7 @@ export default function Header() {
 
                 <section className={style.info} aria-label="Informations générales">
                     <Link href="/TODO">Comment ça marche</Link>
-                    <Link href="/TODO">Développeurs</Link>
+                    <Link href="/devList">Développeurs</Link>
                 </section>
 
                 <section className={style.auth} aria-label="Authentification">

@@ -26,6 +26,7 @@ body {
   display: flex;
   flex-direction: column;
   color: var(--foreground);
+  background: #F8FAFC;
   background-image: url("/filigrane-bureau.png");
   background-repeat: repeat;
   -webkit-font-smoothing: antialiased;
