@@ -1,5 +1,7 @@
 import styles from "./home.module.css";
 import Hero from "../components/Hero";
+import Link from "next/link";
+import DevProfile from "../components/DevProfile";
 
 export default function Home() {
   return (
@@ -33,19 +35,22 @@ export default function Home() {
             <p className={styles.step}><span className={styles.stepIcon}>3</span> Vous échangez par messages, puis vous validez: le paiement est encaissé.</p>
           </div>
         </div>
+      </section>
 
-        
-
-         
-        </section>
-</section>
-
-
+      </section>
        <div className={styles.devdispo}> 
-            <h2>Développeurs disponibles</h2>
-            {/* TODO CARTES DEVS */}
+            <h2 className={styles.title}>Développeurs disponibles</h2>
+            <div className={styles.devDispo}>
+               <Link className={styles.seeMore} href="/TODO">Voir plus</Link>
+              <ul className={styles.devList}>
+                <li><DevProfile /></li>
+                <li><DevProfile /></li>
+                <li><DevProfile /></li>
+                <li><DevProfile /></li>
+              </ul>
+            </div> 
 
-            <p>MIAOUOUUU</p>
+            
           </div>
     </div>
   );
