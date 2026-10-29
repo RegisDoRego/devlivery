@@ -3,11 +3,10 @@
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from 'next/navigation';
 import style from "./register.module.css";
-import type { NextApiRequest, NextApiResponse } from 'next';
 
 
 
-export default function Register(req: NextApiRequest, res: NextApiResponse) {
+export default function Register() {
   const [firstname, setFirstname] = useState('');
   const [lastname, setLastname] = useState('');
   const [email, setEmail] = useState('');
