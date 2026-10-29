@@ -19,6 +19,7 @@ services:
       - "3001:3001"
     environment:
       DATABASE_URL: ${DATABASE_URL}
+      SESSION_SECRET: ${SESSION_SECRET}
     volumes:
       - ./api/src:/app/src
 
