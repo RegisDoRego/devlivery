@@ -2,7 +2,7 @@ import argon2 from "argon2";
 import z from 'zod';
 import type { Request, Response } from "express";
 import { prisma } from "../models/index.ts";
-import { BadRequestError, ConflictError } from "../lib/errors.ts";
+import {BadRequestError, ConflictError, UnauthorizedError} from "../lib/errors.ts";
 import { isValidPassword } from '../lib/validators.ts';
 
 export async function register(req: Request, res: Response) {
@@ -56,4 +56,32 @@ export async function register(req: Request, res: Response) {
 
 }
 
+// --------------------------------
+// POST /auth/login
+// --------------------------------
+export async function login(req: Request, res: Response) {
 
+  // schema attendu du body
+  const loginUserBodySchema = z.object({
+    email: z.email(),
+    password: z.string(),
+  });
+
+  // validation du body par Zod
+  const { email, password } = await loginUserBodySchema.parseAsync(req.body);
+
+  // rechercher l'utilisateur dans la BDD selon son email
+  const searchedUser = await prisma.user.findFirst({ where: { email } });
+  if (!searchedUser) {
+    throw new UnauthorizedError("User does not exist");
+  }
+
+  // searchedUser.password --> mot de passe hashé et stocké dans la BDD
+  // password --> mot de passe en clair reçu du body
+  if (!await argon2.verify(searchedUser.password, password)) {
+    throw new UnauthorizedError("Password invalid");
+  }
+
+
+  res.status(200).json({ message: "success" });
+}
