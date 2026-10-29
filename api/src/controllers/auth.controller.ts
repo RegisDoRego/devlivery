@@ -82,6 +82,7 @@ export async function login(req: Request, res: Response) {
     throw new UnauthorizedError("Password invalid");
   }
 
+  req.session.userId = searchedUser.id;
 
   res.status(200).json({ message: "success" });
 }
