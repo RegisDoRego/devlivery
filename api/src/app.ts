@@ -4,13 +4,27 @@ import helmet from "helmet";
 import { router as apiRouter } from "./routers/index.router.ts";
 import {notFoundMiddleware} from "./middlewares/not-found.middleware.ts";
 import {globalErrorHandler} from "./middlewares/global-error-handler.ts";
-
+import session from "express-session";
 
 export const app: Express = express();
 
 app.use(helmet());
-app.use(cors({ origin: "http://localhost:3000" }));
+app.use(cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+}));
 app.use(express.json());
+
+app.use(session({
+    secret: process.env.SESSION_SECRET!,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: false,
+        maxAge: 30 * 60 * 1000,
+    },
+}));
 
 app.use("/api", apiRouter);
 
