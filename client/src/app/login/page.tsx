@@ -2,6 +2,7 @@
 
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from 'next/navigation';
+import style from './login.module.css'
 
 
 export default function Login() {
@@ -24,8 +25,10 @@ setIsLoading(true);
 
    
     return(
-        <div>
-            <form onSubmit={handleSubmit} >
+        <section className={style.formLogin} aria-label="Formulaire login">
+            <div className={style.formCard}>
+                <h1 className={style.title}>Connexion</h1>
+            <form className={style.form} onSubmit={handleSubmit} >
                 <input type="email" 
                 name="email" 
                 id="email" 
@@ -33,6 +36,8 @@ setIsLoading(true);
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                className={style.input}
+                aria-label="E-mail"
                 />
 
                 <input type="password" 
@@ -42,10 +47,14 @@ setIsLoading(true);
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                className={style.input}
+                aria-label="mot de passe"
                 />
                 
-                <button type="submit">OK</button>
+                <button type="submit" className={style.okButton} aria-label="Entrer">OK</button>
             </form>
         </div>
+        </section>
+        
     )
 }

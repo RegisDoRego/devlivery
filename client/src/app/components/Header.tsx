@@ -6,7 +6,7 @@ export default function Header() {
     return (
        <header className={style.header}>
             <nav className={style.nav} aria-label="Navigation principale">
-                <Link href="/Accueil" className={style.logo} aria-label="Devlivery, accueil">
+                <Link href="/home" className={style.logo} aria-label="Devlivery, accueil">
                      <Image src="/logo-devlivery.png" alt="Devlivery" width={180} height={50} />
                 </Link>
 
