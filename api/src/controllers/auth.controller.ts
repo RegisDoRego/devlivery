@@ -13,13 +13,13 @@ export async function register(req: Request, res: Response) {
     lastname: z.string().trim().min(1).max(100),
     email: z.email(),
     password: z.string(),
-    confirm: z.string(),
+    confirmPassword: z.string(),
   });
 
-  const { firstname, lastname, email, password, confirm } = await registerUserBodySchema.parseAsync(req.body);
+  const { firstname, lastname, email, password, confirmPassword } = await registerUserBodySchema.parseAsync(req.body);
 
     // compare password / confirm
-  if (password != confirm) {
+  if (password != confirmPassword) {
     throw new BadRequestError("Password and confirmation do not match");
   }
 

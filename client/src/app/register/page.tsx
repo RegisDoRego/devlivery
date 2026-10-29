@@ -3,10 +3,11 @@
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from 'next/navigation';
 import style from "./register.module.css";
+import type { NextApiRequest, NextApiResponse } from 'next';
 
 
 
-export default function Register() {
+export default function Register(req: NextApiRequest, res: NextApiResponse) {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -26,12 +27,15 @@ export default function Register() {
         return;
     }
 
-    let data = await fetch('http://localhost:3001/api/auth/register', {
+    const response = await fetch('http://localhost:3001/api/auth/register', {
         method: 'POST',
         headers: {
             "Content-Type": "application/json",
         },
         body: JSON.stringify({firstName, lastName, email, password, confirmPassword}),
+
+
+
     })
 
     setIsLoading(true);
@@ -93,8 +97,8 @@ export default function Register() {
                 />
 
                 <input type="password" 
-                name="confirmPassword" 
-                id="confirmPassword" 
+                name="confirmPassword"
+                id="confirmPassword"
                 placeholder="Confirmation mot de passe" 
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
