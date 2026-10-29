@@ -1,0 +1,20 @@
+FROM node:24-bookworm
+
+WORKDIR /app
+RUN corepack enable
+
+# 1) Dépendances d'abord : cette couche est mise en cache tant que les lockfiles ne changent pas
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# NODE_ENV=production ne doit PAS être défini ici : pnpm sauterait les devDependencies (typescript, prisma) dont on a besoin pour construire
+RUN pnpm install --frozen-lockfile
+
+# 2) Le code, puis la construction
+COPY . .
+RUN DATABASE_URL="postgresql://build:build@localhost:5432/build" pnpm exec prisma generate && pnpm build
+
+# 3) À partir d'ici seulement, on passe en mode production
+ENV NODE_ENV=production
+EXPOSE 3001
+
+# Migrations de la base, puis démarrage du serveur construit
+CMD ["sh", "-c", "pnpm exec prisma migrate deploy && node dist/index.js"]
