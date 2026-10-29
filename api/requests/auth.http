@@ -1,7 +1,7 @@
 # Données fictives pour la base locale de développement.
 
 ### Route inconnue — attendu : 404
-GET http://localhost:3001/coucou
+GET http://localhost:3001/api/coucou
 
 ### Email invalide — attendu : 400 (Zod)
 POST http://localhost:3001/api/auth/register
