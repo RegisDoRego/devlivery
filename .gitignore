@@ -9,3 +9,6 @@
 /api/.windsurf/
 /api/.claude/
 /api/skills-lock.json
+
+# Réglages de l IDE (JetBrains), propres à chaque poste
+.idea/
