@@ -18,6 +18,8 @@
   align-items: center;
   gap: 1.75rem;
   color: #070707;
+  font-size: larger;
+  font-weight: 600;
 }
 
 
@@ -26,6 +28,7 @@
   display: flex;
   gap: 1rem;
   margin-left: auto;
+  font-size: larger;
 }
 
 .buttonLogin,

@@ -1,0 +1,96 @@
+.devList {
+    width: 100vw;
+}
+
+.pitch {
+
+  width: 100vw;
+  padding: 2.5rem;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+
+.emdash {
+  color: red;
+  margin: .5rem;
+  font-weight: 900;
+}
+
+.motto {
+  text-transform: uppercase;
+  color: #475569;
+  font-weight: 600;
+  background: #F8FAFC;
+}
+
+.title {
+  margin: 5px;
+}
+
+.text {
+  color: #475569;
+  background: #F8FAFC;
+  font-size: larger;
+  font-weight: 400;
+  padding: 5px;
+}
+
+.stackSelect {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+border: 2px solid #E3E8EF;
+border-radius: 8px;
+background: #fff;
+color: #050505;
+font-size: 1.25rem;
+font-weight: 100;
+margin: 10px;
+padding: 5px;
+width: 25vw;
+}
+
+.stackSearch {
+  display: flex;
+  background: #fff;
+  border-radius: 14px;
+  border: 2px solid #E3E8EF;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  margin-bottom: 50px;
+  margin: 20px auto;
+  width: 95vw;
+}
+
+.stackName {
+font-weight: bold;
+}
+
+.results {
+font-weight: bold;
+margin: 20px;
+}
+
+.devProfile {
+  border: 1px solid #c23f2e4f;
+  border-radius: 20px;
+  background: #F1F5F9;
+  border: 2px solid #E3E8EF;
+  padding: 2.5rem;
+  gap: 2rem;
+  margin-bottom: 1rem;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 80vw; 
+}
+
+.devProfileList {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 24px;
+  list-style: none;
+  padding: 0;
+  
+}
