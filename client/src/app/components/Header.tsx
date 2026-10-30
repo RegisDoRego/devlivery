@@ -6,13 +6,13 @@ export default function Header() {
     return (
        <header className={style.header}>
             <nav className={style.nav} aria-label="Navigation principale">
-                <Link href="/home" className={style.logo} aria-label="Devlivery, accueil">
+                <Link href="/" className={style.logo} aria-label="Devlivery, accueil">
                      <Image src="/logo-devlivery.png" alt="Devlivery" width={180} height={50} />
                 </Link>
 
                 <section className={style.info} aria-label="Informations générales">
                     <Link href="/TODO">Comment ça marche</Link>
-                    <Link href="/devList">Développeurs</Link>
+                    <Link href="/developers">Développeurs</Link>
                 </section>
 
                 <section className={style.auth} aria-label="Authentification">
