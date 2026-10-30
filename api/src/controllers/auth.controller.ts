@@ -1,6 +1,6 @@
 import argon2 from "argon2";
 import z from "zod";
-import type { Request, Response } from "express";
+import type { Request, Response, NextFunction } from "express";
 import { prisma } from "../models/index.ts";
 import {
   BadRequestError,
@@ -97,5 +97,36 @@ export function logout(req: Request, res: Response, next: NextFunction) {
     if (err) return next(err);
 
     res.status(204).send();
+  });
+}
+
+// --------------------------------
+// GET /auth/me
+// --------------------------------
+async function getAuthenticatedUser(req: Request) {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    throw new UnauthorizedError("Utilisateur non authentifié");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    throw new UnauthorizedError("Utilisateur non trouvé");
+  }
+
+  return user;
+}
+
+export async function me(req: Request, res: Response) {
+  const user = await getAuthenticatedUser(req);
+
+  res.status(200).json({
+    firstname: user.firstname,
+    lastname: user.lastname,
+    email: user.email,
   });
 }
