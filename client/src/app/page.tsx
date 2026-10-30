@@ -1,7 +1,7 @@
 import styles from "./home.module.css";
-import Hero from "../components/Hero";
+import Hero from "./components/Hero";
 import Link from "next/link";
-import DevProfile from "../components/DevProfile";
+import DevProfile from "./components/DevProfile";
 
 export default function Home() {
   return (

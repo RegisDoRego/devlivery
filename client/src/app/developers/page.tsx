@@ -1,4 +1,4 @@
-import style from "../devList/devList.module.css"
+import style from "./devList.module.css"
 import DevProfile from "../components/DevProfile"
 
 export default function devList() {

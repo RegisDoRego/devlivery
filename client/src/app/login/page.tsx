@@ -36,7 +36,7 @@ export default function Login() {
                 return;
             }
 
-            router.push("/home");
+            router.push("/");
         } catch {
             setErrorMessage("Impossible de contacter le serveur");
         } finally {
