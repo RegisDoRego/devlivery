@@ -20,9 +20,14 @@
   },
   "packageManager": "pnpm@12.15.0",
   "type": "module",
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,json,css}": "prettier --write"
+  },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
-    "husky": "^9.1.7"
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.0",
+    "prettier": "^3.9.10"
   }
 }
