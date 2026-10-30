@@ -1,13 +1,15 @@
 import argon2 from "argon2";
-import z from 'zod';
+import z from "zod";
 import type { Request, Response } from "express";
 import { prisma } from "../models/index.ts";
-import {BadRequestError, ConflictError, UnauthorizedError} from "../lib/errors.ts";
-import { isValidPassword } from '../lib/validators.ts';
+import {
+  BadRequestError,
+  ConflictError,
+  UnauthorizedError,
+} from "../lib/errors.ts";
+import { isValidPassword } from "../lib/validators.ts";
 
 export async function register(req: Request, res: Response) {
-
- 
   const registerUserBodySchema = z.object({
     firstname: z.string().trim().min(1).max(100),
     lastname: z.string().trim().min(1).max(100),
@@ -16,9 +18,10 @@ export async function register(req: Request, res: Response) {
     confirm: z.string(),
   });
 
-  const { firstname, lastname, email, password, confirm } = await registerUserBodySchema.parseAsync(req.body);
+  const { firstname, lastname, email, password, confirm } =
+    await registerUserBodySchema.parseAsync(req.body);
 
-    // compare password / confirm
+  // compare password / confirm
   if (password != confirm) {
     throw new BadRequestError("Password and confirmation do not match");
   }
@@ -44,7 +47,7 @@ export async function register(req: Request, res: Response) {
       firstname,
       lastname,
       email,
-      password: hashedPassword
+      password: hashedPassword,
     },
     omit: {
       password: true, // Le champ 'password' ne sera pas renvoyé dans la variable 'newUser'
@@ -53,14 +56,12 @@ export async function register(req: Request, res: Response) {
 
   // renvois le code 201 avec le nouvel utilisateur créé
   res.status(201).json(newUser);
-
 }
 
 // --------------------------------
 // POST /auth/login
 // --------------------------------
 export async function login(req: Request, res: Response) {
-
   // schema attendu du body
   const loginUserBodySchema = z.object({
     email: z.email(),
@@ -78,11 +79,23 @@ export async function login(req: Request, res: Response) {
 
   // searchedUser.password --> mot de passe hashé et stocké dans la BDD
   // password --> mot de passe en clair reçu du body
-  if (!await argon2.verify(searchedUser.password, password)) {
+  if (!(await argon2.verify(searchedUser.password, password))) {
     throw new UnauthorizedError("Password invalid");
   }
 
   req.session.userId = searchedUser.id;
 
   res.status(200).json({ message: "success" });
+}
+
+// --------------------------------
+// POST /auth/logout
+// --------------------------------
+export function logout(req: Request, res: Response, next: NextFunction) {
+  // Supprime la session côté serveur
+  req.session.destroy((err) => {
+    if (err) return next(err);
+
+    res.status(204).send();
+  });
 }
