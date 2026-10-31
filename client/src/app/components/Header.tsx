@@ -1,8 +1,16 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import style from "../components/header.module.css";
 
 export default function Header() {
+
+    const pathname = usePathname();
+
+    if (pathname === "/account", "/profile") return null;
+
     return (
        <header className={style.header}>
             <nav className={style.nav} aria-label="Navigation principale">

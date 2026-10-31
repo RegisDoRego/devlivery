@@ -1,0 +1,51 @@
+.header {
+  position: sticky;
+  z-index: 10;
+  background: #ffffff;
+  border-bottom: 1px solid #F5F7FA;
+}
+
+.nav {
+  display: flex;
+  gap: 2rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+}
+
+/* Liens "Tableau de bord, Mes commandes, Mon historique et Mon profil" */
+.account {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  color: #070707;
+}
+
+
+/* Boutons toggle et Déconnexion */
+.button {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.userStatus {
+gap: 20px;
+background: #f0f;
+}
+
+.buttonLogout {
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  color: #ffffff;
+  background: #0F766E;
+}
+
+.buttonLogout:hover {
+  color: #0F766E;
+  background: #ffffff;
+  border: 1px solid #0F766E;
+}
+
