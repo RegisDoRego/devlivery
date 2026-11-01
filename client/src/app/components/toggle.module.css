@@ -1,3 +1,15 @@
 .toggleButton {
-    border-radius: 20px;;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+}
+
+.availability {
+    background: #991B1B;
+    color: #fff;
+}
+
+.availability[aria-pressed="true"] {
+    background:#0F766E;
+    color: #fff;
 }

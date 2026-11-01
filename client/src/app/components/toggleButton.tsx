@@ -13,10 +13,12 @@ type ToggleButtonProps = {
     const [isOn, setIsOn] = useState(false);
 
     return (
-        <button className={style.toggleButton}
-        type="button" 
-        onClick={() => setIsOn(!isOn)}>
-            {isOn ? onLabel : offLabel}
-        </button>
+            <button className={style.toggleButton}
+            type="button" 
+            aria-pressed={isOn}
+            onClick={() => setIsOn(!isOn)}
+            >
+                {isOn ? onLabel : offLabel}
+            </button>
     )
  }

@@ -12,21 +12,28 @@ export default function account() {
                      <Image src="/logo-devlivery.png" alt="Devlivery" width={180} height={50} />
                 </Link>
 
-                <section className={style.account} aria-label="Compte personnel">
-                    <Link href="/account">Tableau de bord</Link>
-                    <Link href="/TODO">Mes commandes</Link>
-                    <Link href="/TODO">Mon historique</Link>
-                    <Link href="/profile">Mon profil</Link>
-                </section>
+                <ul className={style.account}>
+                    <li><Link href="/dashboard">Tableau de bord</Link></li>
+                    <li><Link href="/TODO">Commandes</Link></li>
+                    <li><Link href="/TODO">Historique</Link></li>
+                    <li><Link href="/profile" aria-current="page">Mon profil</Link></li>
+                </ul>
 
-                <section className={style.buttons} aria-label="Boutons de statuts">
+                <section className={style.toggleButton} aria-label="Boutons de statuts">
+                    <p className={style.awaiting}>En attente <span className={style.badge}>1</span></p>
+
                     <ToggleButton className ={style.userStatus} offLabel="Client" onLabel="Développeur" />
                     <ToggleButton className={style.availability} offLabel="Indisponible" onLabel="Disponible" />
 
-                    <Link href="/TODO" className={style.buttonLogout}>Déconnexion</Link>
+                    <Link href="/" className={style.buttonLogout}>Déconnexion</Link>
                 </section>
              </nav>
 
+            <div>
+                <p className={style.warningText}>
+                    ⚠️ Vous etes INDISPONIBLE. Les clients ne voient pas votre fiche, ne peuvent pas vous envoyer de demande et vous ne pouvez pas vous positionner sur une commande.
+                </p>
+            </div>
        </header>
     )
 }
