@@ -3,11 +3,13 @@
   z-index: 10;
   background: #ffffff;
   border-bottom: 1px solid #F5F7FA;
+  width: 100vw;
 }
 
 .toggleButton {
 display: flex;
 gap: 20px;
+margin-left: auto;
 }
 
 .awaiting {
