@@ -9,7 +9,7 @@ export default function Header() {
 
     const pathname = usePathname();
 
-    if (pathname === "/account", "/profile") return null;
+    if (pathname === "/account" || pathname === "/profile") return null;
 
     return (
        <header className={style.header}>
