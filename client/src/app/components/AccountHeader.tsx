@@ -1,10 +1,19 @@
+"use client";
+
 import style from "../components/accountHeader.module.css"
 import Image from "next/image"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { useState } from "react";
 import ToggleButton from "../components/toggleButton"
 
 
 export default function account() {
+    const pathname = usePathname();
+    const isDeveloper = pathname.startsWith("/dashboard/developer");
+
+    const [isAvailable, setIsAvailable] = useState(false);
+
     return(
          <header className={style.header}>
             <nav className={style.nav} aria-label="Navigation principale">
@@ -22,18 +31,35 @@ export default function account() {
                 <section className={style.toggleButton} aria-label="Boutons de statuts">
                     <p className={style.awaiting}>En attente <span className={style.badge}>1</span></p>
 
-                    <ToggleButton className ={style.userStatus} offLabel="Client" onLabel="Développeur" />
-                    <ToggleButton className={style.availability} offLabel="Indisponible" onLabel="Disponible" />
+                <div className={style.switchStatus}>
+                    <Link  className={isDeveloper ? style.modeLink : `${style.modeLink} ${style.modeActive}`}
+                    href="/dashboard/client">Client
+                    </Link>
+
+                    <Link className={isDeveloper ? `${style.modeLink} ${style.modeActive}` : style.modeLink}
+                    href="/dashboard/developer">Développeur
+                    </Link>
+                </div>
+
+                    <ToggleButton className={style.availability} 
+                    offLabel="Indisponible" 
+                    onLabel="Disponible" 
+                    isOn={isAvailable} 
+                    onToggle={() => setIsAvailable(!isAvailable)}
+                    />
 
                     <Link href="/" className={style.buttonLogout}>Déconnexion</Link>
                 </section>
              </nav>
 
-            <div>
+            {!isAvailable && (
                 <p className={style.warningText}>
                     ⚠️ Vous etes INDISPONIBLE. Les clients ne voient pas votre fiche, ne peuvent pas vous envoyer de demande et vous ne pouvez pas vous positionner sur une commande.
                 </p>
-            </div>
+            )}
+            
+               
+            
        </header>
     )
 }

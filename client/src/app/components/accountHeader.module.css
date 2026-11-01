@@ -55,13 +55,41 @@ gap: 20px;
   margin-left: auto;
 }
 
-.userStatus {
-background: #fff;
-color: #fff;
+.switchStatus {
+  border: 1px solid #070707;
+   display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 50px;
 }
 
-.avalability {
+.modeLink {
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  background: #9b1c1c;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
 
+.modeActive {
+  background: #0f766e;
+  font-weight: 600;
+}
+
+.availability {
+      padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 999px;
+  background: #9b1c1c;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.availability[aria-pressed="true"] {
+    background:#0F766E;
+    color: #fff;
 }
 
 .buttonLogout {

@@ -1,24 +1,24 @@
 "use client";
 
-import { useState } from "react";
-import style from "../components/toggle.module.css"
+import style from "./toggle.module.css";
 
 type ToggleButtonProps = {
-    offLabel: string;
-    onLabel: string;
-    className: string;
+  offLabel: string;
+  onLabel: string;
+  className?: string;
+  isOn: boolean;          // 🆕 l'état vient du parent
+  onToggle: () => void;   // 🆕 la fonction à appeler au clic
 };
 
- export default function ToggleButton({offLabel, onLabel, className} : ToggleButtonProps) {
-    const [isOn, setIsOn] = useState(false);
-
-    return (
-            <button className={style.toggleButton}
-            type="button" 
-            aria-pressed={isOn}
-            onClick={() => setIsOn(!isOn)}
-            >
-                {isOn ? onLabel : offLabel}
-            </button>
-    )
- }
+export default function ToggleButton({ offLabel, onLabel, className, isOn, onToggle }: ToggleButtonProps) {
+  return (
+    <button
+      type="button"
+      className={`${style.toggleButton} ${className ?? ""}`}
+      aria-pressed={isOn}
+      onClick={onToggle}
+    >
+      {isOn ? onLabel : offLabel}
+    </button>
+  );
+}

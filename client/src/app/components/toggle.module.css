@@ -4,12 +4,3 @@
     align-items: center;
 }
 
-.availability {
-    background: #991B1B;
-    color: #fff;
-}
-
-.availability[aria-pressed="true"] {
-    background:#0F766E;
-    color: #fff;
-}
