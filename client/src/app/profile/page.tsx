@@ -1,5 +1,6 @@
 import AccountHeader from "../components/AccountHeader";
-import style from "../account/account.module.css";
+import style from "../profile/profile.module.css";
+import SpecialityToggle from "../components/specialityToggle";
 
 export default function account() {
     return(
@@ -14,7 +15,7 @@ export default function account() {
                     <div className={style.presentationCard}>
                        <div className={style.profileHeader}>
                             <article className={style.avatar}><p>K</p></article>
-                            <article className={style.name}>Karim D.</article>
+                            <article className={style.names}>Karim D.</article>
                         </div> 
 
                         <div className={style.name}>
@@ -27,16 +28,16 @@ export default function account() {
                             <p>Choisissez vos stacks</p>
                             
                             <ul className={style.stackList}>
-                                <li>Angular</li>
-                                <li>Docker</li>
-                                <li>Express</li>
-                                <li>JavaScript</li>
-                                <li>Next.js</li>
-                                <li>Node.js</li>
-                                <li>PostgreSQL</li>
-                                <li>React</li>
-                                <li>TypeScript</li>
-                                <li>Vue.js</li>
+                                <li><input type="checkbox" /> Angular</li>
+                                <li><input type="checkbox" /> Docker</li>
+                                <li><input type="checkbox" /> Express</li>
+                                <li><input type="checkbox" /> JavaScript</li>
+                                <li><input type="checkbox" /> Next.js</li>
+                                <li><input type="checkbox" /> Node.js</li>
+                                <li><input type="checkbox" /> PostgreSQL</li>
+                                <li><input type="checkbox" /> React</li>
+                                <li><input type="checkbox" /> TypeScript</li>
+                                <li><input type="checkbox" /> Vue.js</li>
                             </ul>
                         </div>
 
@@ -44,25 +45,25 @@ export default function account() {
                             <p>Choisissez vos spécialités</p>
 
                             <ul>
-                                <li>Front-end</li>
-                                <li>Back-end</li>
-                                <li>Full-stack</li>
-                                <li>Mobile</li>
-                                <li>DevOps</li>
-                                <li>Data</li>
+                                <li><SpecialityToggle label="Front-end"/></li>
+                                <li><SpecialityToggle label="Back-end"/></li>
+                                <li><SpecialityToggle label="Full-stack"/></li>
+                                <li><SpecialityToggle label="Mobile"/></li>
+                                <li><SpecialityToggle label="DevOps"/></li>
+                                <li><SpecialityToggle label="Data"/></li>
                             </ul>
                         </div>
 
                         <div className={style.price}>
                             <p>Tarif horaire</p>
-                           <p>45</p>
+                           <p className={style.amount}>45</p>
                            <p>€ / heure</p>
                            <p>Définissez votre tarif horaire. Le prix de la commande est figé lors de l'accord</p> 
                         </div>
 
                         <div className={style.button}>
-                             <button>Enregistrer</button>
-                            <button>Annuler</button>
+                             <button className={style.register}>Enregistrer</button>
+                            <button className={style.cancel}>Annuler</button>
                         </div>
                        
                     </div>
