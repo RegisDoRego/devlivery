@@ -84,7 +84,12 @@ export default function Login() {
             aria-label="mot de passe"
           />
 
-          <button type="submit" className={style.okButton} aria-label="Entrer">
+          <button
+            type="submit"
+            disabled={isLoading}
+            className={style.okButton}
+            aria-label="Entrer"
+          >
             Se connecter
           </button>
         </form>
