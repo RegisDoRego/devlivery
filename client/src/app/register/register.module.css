@@ -60,3 +60,7 @@
   font-weight: 700;
   text-decoration: underline;
 }
+.error {
+  color: #b91c1c;
+  font-weight: 600;
+}

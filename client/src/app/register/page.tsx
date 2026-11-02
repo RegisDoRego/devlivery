@@ -135,8 +135,13 @@ export default function Register() {
             className={style.input}
             aria-label="confirmation mot de passe"
           />
+          {errorMessage && (
+            <p role="alert" className={style.error}>
+              {errorMessage}
+            </p>
+          )}
           <button type="submit" className={style.okButton} aria-label="Entrer">
-            OK
+            Créer votre compte
           </button>
         </form>
       </div>
