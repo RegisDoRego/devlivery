@@ -1,40 +1,40 @@
 .devCards {
-border: 1px solid #E3E8EF;
-border-radius: 10px;
-background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: 10px;
+  background: #fff;
 }
 
 .header {
-display: flex;
+  display: flex;
 }
 
 .name {
-margin: 10px;
-font-size: 1.25rem;
-font-weight: 100;
+  margin: 10px;
+  font-size: 1.25rem;
+  font-weight: 100;
 }
 
 .specialities {
-margin: 10px;
-font-size: 1rem;
+  margin: 10px;
+  font-size: 1rem;
 }
 
 .stackChoice {
-list-style: none;
+  list-style: none;
 }
 
 .stackChoice li {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-border: 2px solid #E3E8EF;
-border-radius: 8px;
-background: #fff;
-color: #050505;
-font-size: 1.25rem;
-font-weight: 100;
-margin: 10px;
-padding: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #e3e8ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #050505;
+  font-size: 1.25rem;
+  font-weight: 100;
+  margin: 10px;
+  padding: 5px;
 }
 
 .avatar {
@@ -62,16 +62,16 @@ padding: 5px;
 .price,
 .note,
 .responseTime {
-font-weight: bold;
+  font-weight: bold;
 }
 
 .button {
-display: block;
- background: #0f766e;
- color: #fff;
- padding: 10px;
- margin: 10px auto;
- border-radius: 8px;
- width: 10vw;
- 
+  display: block;
+  background: #0f766e;
+  color: #fff;
+  padding: 10px;
+  margin: 10px auto;
+  border-radius: 8px;
+  width: 10vw;
+  text-align: center;
 }
