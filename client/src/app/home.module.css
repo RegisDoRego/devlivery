@@ -1,13 +1,10 @@
 .page {
-
   --foreground: #ffffff00;
   display: flex;
   flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
- 
-  
 }
 
 .main {
@@ -17,14 +14,12 @@
   max-width: 100vw;
   background-color: var(--foreground);
   padding: 120px 60px;
- 
-  
 }
 
 .fonctioning {
   border: 1px solid #c23f2e4f;
   border-radius: 20px;
-  background: #F1F5F9;
+  background: #f1f5f9;
   width: 50vw;
   padding: 2.5rem;
   gap: 2rem;
@@ -32,7 +27,6 @@
   margin: 0 auto;
   width: 100%;
   max-width: 1100px;
-
 }
 
 .title {
@@ -43,10 +37,10 @@
 }
 
 .cards {
- display: grid;
- grid-template-columns: 1fr 1fr;
- margin:0 auto;
- gap: 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 auto;
+  gap: 2rem;
 }
 
 .tracking {
@@ -56,9 +50,8 @@
   margin: 0 0 40px;
 }
 
-
 .tracking li {
-  position: relative; 
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -77,14 +70,13 @@
   font-size: 0.8rem;
   font-weight: 700;
   z-index: 1;
- 
 }
 
 .emdash {
- position: absolute;
-  top: 14px;         
+  position: absolute;
+  top: 14px;
   left: 50%;
-  width: 100%;        
+  width: 100%;
   height: 2px;
   background: #0f766e;
 }
@@ -93,7 +85,7 @@
 .openCard {
   background: #fff;
   border-radius: 14px;
-  border: 1px solid #E3E8EF;
+  border: 1px solid #e3e8ef;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -105,17 +97,16 @@
 }
 
 .subtitle {
-margin: 0 15px;
-font-weight:100;
-
+  margin: 0 15px;
+  font-weight: 100;
 }
 
 .step {
- display: flex;
- align-items: flex-start;
- gap: 14px;
- margin: 0;
- line-height: 1.5;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 0;
+  line-height: 1.5;
 }
 
 .stepIcon {
@@ -136,19 +127,19 @@ font-weight:100;
 .devdispo {
   border: 1px solid #c23f2e4f;
   border-radius: 20px;
-  background: #F1F5F9;
+  background: #f1f5f9;
   width: 50vw;
   padding: 2.5rem;
   gap: 2rem;
   margin-bottom: 1rem;
   margin: 0 auto;
-   width: 100%;
+  width: 100%;
   max-width: 1100px;
 }
 
 .devList {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);  /* 4 colonnes égales */
+  grid-template-columns: repeat(4, 1fr); /* 4 colonnes égales */
   gap: 24px;
   list-style: none;
   padding: 0;
