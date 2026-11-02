@@ -34,7 +34,7 @@ export async function register(req: Request, res: Response) {
   // vérifier dans la BDD si l'email n'existe pas déjà ?
   const searchedUser = await prisma.user.findFirst({ where: { email } });
   if (searchedUser) {
-    throw new ConflictError("User already exists");
+    throw new ConflictError("This email address is already in use");
   }
 
   // hash du mot passe

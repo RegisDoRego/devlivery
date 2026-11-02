@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
-import { useRouter } from "next/navigation";
 import style from "./register.module.css";
 import Link from "next/link";
 import type { APIError } from "@/types/api";
@@ -16,19 +15,12 @@ export default function Register() {
   const [errorMessage, setErrorMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const router = useRouter();
-
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage("");
     setIsLoading(true);
 
     try {
-      if (password !== confirm) {
-        setErrorMessage("Les mots de passe ne correspondent pas !");
-        return;
-      }
-
       const response = await fetch(
         (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
           "/api/auth/register",
@@ -142,8 +134,8 @@ export default function Register() {
               {errorMessage}
             </p>
           )}
-          <button type="submit" className={style.okButton} aria-label="Entrer">
-            Créer votre compte
+          <button type="submit" className={style.okButton} disabled={isLoading}>
+            {isLoading ? "Creating account..." : "Créer votre compte"}
           </button>
         </form>
       </div>
