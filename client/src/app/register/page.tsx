@@ -46,7 +46,11 @@ export default function Register() {
         },
       );
       if (!response.ok) {
-        setErrorMessage("L'enregistrement a échoué");
+        setErrorMessage(
+          response.status === 409
+            ? "Cet e-mail est déjà utilisé"
+            : "L'enregistrement a échoué",
+        );
         return;
       }
 
