@@ -3,17 +3,17 @@
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import style from "./register.module.css";
-
-
+import Link from "next/link";
 
 export default function Register() {
-  const [firstname, setFirstname] = useState('');
-  const [lastname, setLastname] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
+  const [firstname, setFirstname] = useState("");
+  const [lastname, setLastname] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const router = useRouter();
 
@@ -28,25 +28,45 @@ export default function Register() {
         return;
       }
 
-    const response = await fetch((process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") + "/api/auth/register", {
-        method: 'POST',
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
+          "/api/auth/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            firstname,
+            lastname,
+            email,
+            password,
+            confirm,
+          }),
         },
-        body: JSON.stringify({ firstname, lastname, email, password, confirm }),
-      });
+      );
       if (!response.ok) {
         setErrorMessage("L'enregistrement a échoué");
         return;
       }
 
-      router.push("/");
+      setIsSuccess(true);
     } catch {
       setErrorMessage("Impossible de contacter le serveur");
     } finally {
       setIsLoading(false);
     }
   };
+  if (isSuccess) {
+    return (
+      <section className={style.formRegister} aria-label="Inscription réussie">
+        <div className={`${style.formCard} ${style.success}`}>
+          <p role="status">Votre compte a bien été créé.</p>
+          <Link href="/login">Se connecter</Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

@@ -1,5 +1,5 @@
 .formRegister {
-  flex: 1;                   
+  flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -8,10 +8,10 @@
 
 .formCard {
   width: 100%;
-  max-width: 440px;         
+  max-width: 440px;
   background: #0f766e;
   border-radius: 16px;
-  padding: 2rem;             
+  padding: 2rem;
 }
 
 .title {
@@ -49,4 +49,14 @@
   color: #ffffff;
   background: #26998f;
   border-color: #ffffff;
+}
+
+.success {
+  color: #fff;
+}
+
+.success a {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
 }
