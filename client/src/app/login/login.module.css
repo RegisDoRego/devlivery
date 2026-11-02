@@ -65,6 +65,10 @@
   font-weight: 600;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
+.toastError {
+  background: #b91c1c;
+}
+
 @keyframes slideDown {
   from {
     transform: translate(-50%, -150%);

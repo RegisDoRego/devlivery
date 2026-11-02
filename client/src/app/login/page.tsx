@@ -36,7 +36,11 @@ export default function Login() {
       console.log(response.status, data);
 
       if (!response.ok) {
-        setErrorMessage(data.error ?? "Échec de la connexion");
+        setErrorMessage(
+          response.status === 401
+            ? "E-mail ou mot de passe incorrect"
+            : "Échec de la connexion",
+        );
         return;
       }
 
@@ -82,6 +86,11 @@ export default function Login() {
             OK
           </button>
         </form>
+        {errorMessage && (
+          <p role="alert" className={`${style.toast} ${style.toastError}`}>
+            {errorMessage}
+          </p>
+        )}
         {successMessage && (
           <p role="status" className={style.toast}>
             {successMessage}
