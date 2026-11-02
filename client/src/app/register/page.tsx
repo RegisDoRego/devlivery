@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type SubmitEvent } from "react";
+import { useState, useEffect, type SubmitEvent } from "react";
 import style from "./register.module.css";
 import Link from "next/link";
 import type { APIError } from "@/types/api";
@@ -13,11 +13,22 @@ export default function Register() {
   const [confirm, setConfirm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+
+  useEffect(() => {
+    if (!successMessage) return;
+
+    const timer = setTimeout(() => {
+      setSuccessMessage("");
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [successMessage]);
 
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage("");
+    setSuccessMessage("");
     setIsLoading(true);
 
     try {
@@ -44,24 +55,13 @@ export default function Register() {
         return;
       }
 
-      setIsSuccess(true);
+      setSuccessMessage("Your account has been successfully created!");
     } catch {
       setErrorMessage("Impossible de contacter le serveur");
     } finally {
       setIsLoading(false);
     }
   };
-  if (isSuccess) {
-    return (
-      <section className={style.formRegister} aria-label="Inscription réussie">
-        <div className={`${style.formCard} ${style.success}`}>
-          <p role="status">Votre compte a bien été créé.</p>
-          <Link href="/login">Se connecter</Link>
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section
       className={style.formRegister}
@@ -138,6 +138,14 @@ export default function Register() {
             {isLoading ? "Creating account..." : "Créer votre compte"}
           </button>
         </form>
+        {successMessage && (
+          <>
+            <p role="status" className={style.toast}>
+              {successMessage}
+            </p>
+            <Link href="/login">Se connecter</Link>
+          </>
+        )}
       </div>
     </section>
   );
