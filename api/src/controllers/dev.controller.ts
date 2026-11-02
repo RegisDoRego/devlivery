@@ -19,7 +19,14 @@ export async function getAll(req: Request, res: Response) {
 export async function getDev(req: Request, res: Response) {
   const id = Number(req.params.id);
 
-  const dev = await prisma.developerProfile.findUnique({ where: { id: id } });
+  const dev = await prisma.developerProfile.findUnique({
+    where: { id: id },
+    include: {
+      user: { omit: { password: true } },
+      stacks: { include: { stack: true } },
+      specialities: true,
+    },
+  });
 
   if (!dev) {
     throw new NotFoundError("Développeur introuvable");
