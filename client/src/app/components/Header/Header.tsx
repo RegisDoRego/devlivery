@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import style from "../components/header.module.css";
+import style from "./header.module.css";
 
 export default function Header() {
   const pathname = usePathname();
