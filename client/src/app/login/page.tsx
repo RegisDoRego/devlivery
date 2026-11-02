@@ -32,9 +32,6 @@ export default function Login() {
         },
       );
 
-      const data = await response.json();
-      console.log(response.status, data);
-
       if (!response.ok) {
         setErrorMessage(
           response.status === 401
@@ -88,7 +85,7 @@ export default function Login() {
           />
 
           <button type="submit" className={style.okButton} aria-label="Entrer">
-            OK
+            Se connecter
           </button>
         </form>
         {errorMessage && (
