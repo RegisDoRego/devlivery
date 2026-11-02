@@ -45,7 +45,12 @@ export default function Login() {
       }
 
       setSuccessMessage("Connexion réussie ! Redirection en cours...");
-      setTimeout(() => router.push("/"), 1500);
+      setTimeout(() => {
+        router.push("/");
+        setSuccessMessage("");
+        setEmail("");
+        setPassword("");
+      }, 1500);
     } catch {
       setErrorMessage("Impossible de contacter le serveur");
     } finally {
