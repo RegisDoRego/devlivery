@@ -8,6 +8,8 @@ import session from "express-session";
 
 export const app: Express = express();
 
+app.set("trust proxy", 1);
+
 app.use(helmet());
 app.use(cors({
     origin: "http://localhost:3000",
@@ -23,7 +25,7 @@ app.use(session({
     // Known limit: default MemoryStore, sessions are lost when the API restarts; use a database store if that hurts
     cookie: {
         httpOnly: true,
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
         maxAge: 30 * 60 * 1000,
     },
 }));

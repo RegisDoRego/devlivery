@@ -3,14 +3,15 @@
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import style from "./register.module.css";
-import type { NextApiRequest, NextApiResponse } from "next";
 
-export default function Register(req: NextApiRequest, res: NextApiResponse) {
-  const [firstname, setFirstname] = useState("");
-  const [lastname, setLastname] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+
+
+export default function Register() {
+  const [firstname, setFirstname] = useState('');
+  const [lastname, setLastname] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -27,8 +28,8 @@ export default function Register(req: NextApiRequest, res: NextApiResponse) {
         return;
       }
 
-      const response = await fetch("http://localhost:3001/api/auth/register", {
-        method: "POST",
+    const response = await fetch((process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") + "/api/auth/register", {
+        method: 'POST',
         headers: {
           "Content-Type": "application/json",
         },

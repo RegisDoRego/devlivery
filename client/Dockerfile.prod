@@ -1,0 +1,21 @@
+FROM node:24-bookworm
+
+WORKDIR /app
+RUN corepack enable
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+
+COPY . .
+
+# Les variables NEXT_PUBLIC_* sont lues à la CONSTRUCTION et écrites en dur dans le JavaScript envoyé aux navigateurs.
+# Les mettre dans un .env sur le serveur ne servirait donc à rien : elles doivent être fournies ici, au build.
+ARG NEXT_PUBLIC_API_URL=""
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN pnpm build
+
+ENV NODE_ENV=production
+EXPOSE 3000
+CMD ["pnpm", "start"]
