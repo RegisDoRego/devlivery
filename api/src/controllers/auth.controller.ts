@@ -96,6 +96,7 @@ export function logout(req: Request, res: Response, next: NextFunction) {
   req.session.destroy((err) => {
     if (err) return next(err);
 
+    res.clearCookie("connect.sid");
     res.status(204).send();
   });
 }
