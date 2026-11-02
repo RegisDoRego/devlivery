@@ -1,5 +1,5 @@
 .formLogin {
-  flex: 1;                   
+  flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -8,10 +8,10 @@
 
 .formCard {
   width: 100%;
-  max-width: 440px;         
+  max-width: 440px;
   background: #0f766e;
   border-radius: 16px;
-  padding: 2rem;             
+  padding: 2rem;
 }
 
 .title {
@@ -49,4 +49,27 @@
   color: #ffffff;
   background: #26998f;
   border-color: #ffffff;
+}
+
+.toast {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: slideDown 0.4s ease-out;
+  z-index: 100;
+  background: #0f766e;
+  color: #ffffff;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+@keyframes slideDown {
+  from {
+    transform: translate(-50%, -150%);
+  }
+  to {
+    transform: translate(-50%, 0);
+  }
 }
