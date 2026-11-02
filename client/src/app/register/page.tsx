@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, type SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
 import style from "./register.module.css";
-import Link from "next/link";
 import type { APIError } from "@/types/api";
 
 export default function Register() {
@@ -13,22 +13,23 @@ export default function Register() {
   const [confirm, setConfirm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+  const [isRegistered, setIsRegistered] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
-    if (!successMessage) return;
+    if (!isSuccess) return;
 
     const timer = setTimeout(() => {
-      setSuccessMessage("");
+      router.push("/login");
     }, 3000);
 
     return () => clearTimeout(timer);
-  }, [successMessage]);
+  }, [isSuccess, router]);
 
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage("");
-    setSuccessMessage("");
     setIsLoading(true);
 
     try {
@@ -55,13 +56,30 @@ export default function Register() {
         return;
       }
 
-      setSuccessMessage("Your account has been successfully created!");
+      setIsSuccess(true);
+      setIsRegistered(true);
+      setFirstname("");
+      setLastname("");
+      setEmail("");
+      setPassword("");
+      setConfirm("");
     } catch {
       setErrorMessage("Impossible de contacter le serveur");
     } finally {
       setIsLoading(false);
     }
   };
+  if (isSuccess) {
+    return (
+      <section className={style.formRegister}>
+        <div className={`${style.formCard} ${style.success}`}>
+          <h2>Inscription réussie !</h2>
+          <p>Votre compte a bien été créé.</p>
+          <p>Vous allez être redirigé vers la page de connexion...</p>
+        </div>
+      </section>
+    );
+  }
   return (
     <section
       className={style.formRegister}
@@ -138,14 +156,6 @@ export default function Register() {
             {isLoading ? "Creating account..." : "Créer votre compte"}
           </button>
         </form>
-        {successMessage && (
-          <>
-            <p role="status" className={style.toast}>
-              {successMessage}
-            </p>
-            <Link href="/login">Se connecter</Link>
-          </>
-        )}
       </div>
     </section>
   );
