@@ -4,6 +4,7 @@ import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import style from "./register.module.css";
 import Link from "next/link";
+import type { APIError } from "@/types/api";
 
 export default function Register() {
   const [firstname, setFirstname] = useState("");
@@ -46,11 +47,8 @@ export default function Register() {
         },
       );
       if (!response.ok) {
-        setErrorMessage(
-          response.status === 409
-            ? "Cet e-mail est déjà utilisé"
-            : "L'enregistrement a échoué",
-        );
+        const error: APIError = await response.json();
+        setErrorMessage(error.error);
         return;
       }
 
