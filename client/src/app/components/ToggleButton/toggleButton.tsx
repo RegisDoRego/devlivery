@@ -1,6 +1,6 @@
 "use client";
 
-import style from "./toggle.module.css";
+import style from "./toggleButton.module.css";
 
 type ToggleButtonProps = {
   offLabel: string;
