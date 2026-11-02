@@ -1,0 +1,133 @@
+.devProfile {
+ max-width: 1200px;   
+  margin: 0 auto;     
+  padding: 2rem 1.5rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;  
+  gap: 30px; 
+  align-items: start;  
+}
+
+  .presentationCard {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  border: 2px solid #e3e8ef;
+  border-radius: 20px;
+  background: #fff;
+  padding: 2.5rem;
+}
+
+.profileHeader {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.avatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50px;
+  background: #0f766e;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 100;
+  margin: 20px;
+  padding: 25px;
+}
+
+.names {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.name {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.firstName,
+.lastName {
+  padding: 14px 16px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+}
+
+
+/* Stacks  */
+.stackList {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  
+  list-style: none;
+}
+
+/* Spécialités */
+.specialities ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); 
+  gap: 16px;
+  margin-top: 16px;
+  padding: 0;                              
+  list-style: none;                      
+}
+
+/* Tarif */
+.price {
+  display: flex;
+  flex-wrap: wrap;          
+  align-items: center;
+  gap: 12px;
+  
+}
+
+.price p:first-child,
+.price p:last-child {
+  width: 100%;   
+             
+}
+
+.amount {
+  padding: 10px 40px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+}
+/* Boutons */
+.button {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  
+}
+
+.register {
+background: #0f766e;
+color: #fff;
+padding:10px;
+border-radius: 8px;
+border: 1px solid;
+}
+
+.cancel {
+border: none;
+background: none;
+text-decoration: underline;
+  color: #0f766e
+}
+
+.sideCard {
+  border: 2px solid #E3E8EF;
+  border-radius: 20px;
+  background: #fff;
+  padding: 2.5rem;
+ 
+}
