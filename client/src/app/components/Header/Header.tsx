@@ -56,7 +56,7 @@ export default function Header() {
         <section className={style.auth} aria-label="Authentification">
           {user ? (
             <>
-              <span>Bonjour {user.firstname}</span>
+              <span className={style.greeting}>Bonjour {user.firstname}</span>
               <button onClick={handleLogout} className={style.buttonLogin}>
                 Déconnexion
               </button>
