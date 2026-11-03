@@ -12,7 +12,7 @@ export default function Home() {
 
   useEffect(() => {
     async function loadDevs() {
-      const response = await getAllAvailable();
+      const response = await getAllAvailable(4);
       setDevs(response);
     }
     loadDevs();

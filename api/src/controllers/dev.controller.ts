@@ -51,10 +51,13 @@ export async function getDev(req: Request, res: Response) {
 }
 
 export async function getAllAvailable(req: Request, res: Response) {
-  // Récupérer tous les devs depuis la BDD
+  const limit = Number(req.query.limit);
+  const hasLimit = Number.isInteger(limit) && limit > 0;
+  // Récupérer tous les devs dispo depuis la BDD
   const devs = await prisma.developerProfile.findMany({
     where: { availability: "available" },
-    take: 4,
+    ...(hasLimit && { take: limit }),
+    orderBy: { id: "asc" },
     include: {
       user: {
         omit: {

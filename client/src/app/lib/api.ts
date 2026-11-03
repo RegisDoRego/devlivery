@@ -1,4 +1,4 @@
-import { Devs } from "../../types/types";
+import { Devs, Stack } from "../../types/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
 
@@ -23,7 +23,7 @@ export async function getDevById(id: number): Promise<Devs> {
   return response.json();
 }
 
-export async function getAllStacks(): Promise<Devs> {
+export async function getAllStacks(): Promise<Stack[]> {
   const response = await fetch(`${API_URL}/stacks`);
 
   if (!response.ok) {
@@ -32,8 +32,9 @@ export async function getAllStacks(): Promise<Devs> {
   return response.json();
 }
 
-export async function getAllAvailable(): Promise<Devs> {
-  const response = await fetch(`${API_URL}/devs/avail`);
+export async function getAllAvailable(limit?: number): Promise<Devs[]> {
+  const query = limit ? `?limit=${limit}` : "";
+  const response = await fetch(`${API_URL}/devs/avail${query}`);
 
   if (!response.ok) {
     throw new Error(`Développeurs introuvables (${response.status})`);
