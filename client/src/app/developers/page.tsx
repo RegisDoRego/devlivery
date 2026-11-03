@@ -2,31 +2,25 @@
 import style from "./devList.module.css";
 import DevProfile from "../components/DevProfile";
 import { useState, useEffect } from "react";
-import { Types, Stack } from "@/types/types";
+import { Devs, Stack } from "@/types/types";
+import { getAllDevs, getAllStacks } from "../lib/api";
 
 export default function devList() {
-  const [devs, setDevs] = useState<Types[]>([]);
+  const [devs, setDevs] = useState<Devs[]>([]);
   const [stacks, setStacks] = useState<Stack[]>([]);
 
   useEffect(() => {
     async function loadDevs() {
-      const response = await fetch(
-        (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
-          "/api/devs",
-      );
-      const data = await response.json();
-      setDevs(data);
+      const response = await getAllDevs();
+      setDevs(response);
     }
     loadDevs();
   }, []);
 
+
   useEffect(() => {
     async function loadStacks() {
-      const response = await fetch(
-        (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
-          "/api/stacks",
-      );
-      const data = await response.json();
+      const data = await getAllStacks();
       setStacks(data);
     }
     loadStacks();
@@ -54,8 +48,7 @@ export default function devList() {
           {stacks.map((stack) => (
             <option key={stack.id}>{stack.name}</option>
           ))}
-          <option value="node">Node.js</option>
-          <option value="vue">Vue.js</option>
+          
         </select>
 
         <p>

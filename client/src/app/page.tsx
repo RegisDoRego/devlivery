@@ -43,10 +43,10 @@ export default function Home() {
             <div className={style.devDispo}>
                <Link className={style.seeMore} href="/TODO">Voir plus</Link>
               <ul className={style.devList}>
+                {/* <li><DevProfile /></li>
                 <li><DevProfile /></li>
                 <li><DevProfile /></li>
-                <li><DevProfile /></li>
-                <li><DevProfile /></li>
+                <li><DevProfile /></li> */}
               </ul>
             </div> 
 

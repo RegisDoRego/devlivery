@@ -6,7 +6,7 @@ export async function getAll(req: Request, res: Response) {
   // Récupérer tous les devs depuis la BDD
   const devs = await prisma.developerProfile.findMany({
     include: {
-      user: { omit: { password: true } },
+      user: { omit: { password: true, email: true, stripeCustomerId: true, stripePaymentMethodId: true } },
       stacks: { include: { stack: true } },
       specialities: true,
     },
@@ -22,7 +22,7 @@ export async function getDev(req: Request, res: Response) {
   const dev = await prisma.developerProfile.findUnique({
     where: { id: id },
     include: {
-      user: { omit: { password: true } },
+      user: { omit: { password: true, email: true, stripeCustomerId: true, stripePaymentMethodId: true } },
       stacks: { include: { stack: true } },
       specialities: true,
     },

@@ -1,4 +1,4 @@
-export type Types = {
+export type Devs = {
   id: number;
   priceHour: string;
   availability: "available" | "unavailable";
