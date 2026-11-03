@@ -1,21 +1,31 @@
 "use client";
 
-import { useState, type SubmitEvent } from "react";
+import { useState, useEffect, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import style from "./register.module.css";
-
-
+import type { APIError } from "@/types/api";
 
 export default function Register() {
-  const [firstname, setFirstname] = useState('');
-  const [lastname, setLastname] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
+  const [firstname, setFirstname] = useState("");
+  const [lastname, setLastname] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-
+  const [isRegistered, setIsRegistered] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    if (!isSuccess) return;
+
+    const timer = setTimeout(() => {
+      router.push("/login");
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [isSuccess, router]);
 
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -23,31 +33,53 @@ export default function Register() {
     setIsLoading(true);
 
     try {
-      if (password !== confirm) {
-        setErrorMessage("Les mots de passe ne correspondent pas !");
-        return;
-      }
-
-    const response = await fetch((process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") + "/api/auth/register", {
-        method: 'POST',
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
+          "/api/auth/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            firstname,
+            lastname,
+            email,
+            password,
+            confirm,
+          }),
         },
-        body: JSON.stringify({ firstname, lastname, email, password, confirm }),
-      });
+      );
       if (!response.ok) {
-        setErrorMessage("L'enregistrement a échoué");
+        const error: APIError = await response.json();
+        setErrorMessage(error.error);
         return;
       }
 
-      router.push("/");
+      setIsSuccess(true);
+      setIsRegistered(true);
+      setFirstname("");
+      setLastname("");
+      setEmail("");
+      setPassword("");
+      setConfirm("");
     } catch {
       setErrorMessage("Impossible de contacter le serveur");
     } finally {
       setIsLoading(false);
     }
   };
-
+  if (isSuccess) {
+    return (
+      <section className={style.formRegister}>
+        <div className={`${style.formCard} ${style.success}`}>
+          <h2>Inscription réussie !</h2>
+          <p>Votre compte a bien été créé.</p>
+          <p>Vous allez être redirigé vers la page de connexion...</p>
+        </div>
+      </section>
+    );
+  }
   return (
     <section
       className={style.formRegister}
@@ -115,8 +147,13 @@ export default function Register() {
             className={style.input}
             aria-label="confirmation mot de passe"
           />
-          <button type="submit" className={style.okButton} aria-label="Entrer">
-            OK
+          {errorMessage && (
+            <p role="alert" className={style.error}>
+              {errorMessage}
+            </p>
+          )}
+          <button type="submit" className={style.okButton} disabled={isLoading}>
+            {isLoading ? "Creating account..." : "Créer votre compte"}
           </button>
         </form>
       </div>

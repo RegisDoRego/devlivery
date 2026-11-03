@@ -56,3 +56,30 @@ Content-Type: application/json
  "email": "alice.test@example.com",
   "password": "Test1234!"
 }
+
+### Login mauvais mot de passe — attendu : 401 (Invalid credentials)
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice.test@example.com",
+  "password": "MauvaisMdp1!"
+}
+
+### Login email inconnu — attendu : 401 (même message que ci-dessus)
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "inconnu@example.com",
+  "password": "Test1234!"
+}
+
+### Login email invalide — attendu : 400 (Zod)
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "adresse-invalide",
+  "password": "Test1234!"
+}

@@ -1,6 +1,6 @@
 "use client";
 import style from "./devList.module.css";
-import DevProfile from "../components/DevProfile";
+import DevProfile from "../components/DevProfile/DevProfile";
 import { useState, useEffect } from "react";
 import { Devs, Stack } from "@/types/types";
 import { getAllDevs, getAllStacks } from "../lib/api";
@@ -16,7 +16,6 @@ export default function devList() {
     }
     loadDevs();
   }, []);
-
 
   useEffect(() => {
     async function loadStacks() {
@@ -48,7 +47,6 @@ export default function devList() {
           {stacks.map((stack) => (
             <option key={stack.id}>{stack.name}</option>
           ))}
-          
         </select>
 
         <p>
