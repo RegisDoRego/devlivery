@@ -24,6 +24,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: ${DATABASE_URL}
+      CLIENT_URL: ${CLIENT_URL}
       SESSION_SECRET: ${SESSION_SECRET}
     depends_on:
       db:

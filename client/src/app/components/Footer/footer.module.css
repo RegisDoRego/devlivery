@@ -1,0 +1,17 @@
+.footer {
+  position: sticky;
+  margin-top: 422;
+  padding: 50;
+  z-index: 10;
+  background: #0f172a;
+  color: #fff;
+}
+
+.legal {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  font-weight: bold;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}

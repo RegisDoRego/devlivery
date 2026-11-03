@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import type { Types } from "../../types/types";
+import type { Devs } from "../../../types/types";
 import style from "./devProfile.module.css";
 
 interface DevProfileProps {
-  dev: Types;
+  dev: Devs;
 }
 
 export default function DevProfile({ dev }: DevProfileProps) {

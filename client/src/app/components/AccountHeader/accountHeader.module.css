@@ -2,14 +2,14 @@
   position: sticky;
   z-index: 10;
   background: #ffffff;
-  border-bottom: 1px solid #F5F7FA;
+  border-bottom: 1px solid #f5f7fa;
   width: 100vw;
 }
 
 .toggleButton {
-display: flex;
-gap: 20px;
-margin-left: auto;
+  display: flex;
+  gap: 20px;
+  margin-left: auto;
 }
 
 .awaiting {
@@ -27,7 +27,7 @@ margin-left: auto;
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #0F766E;
+  background: #0f766e;
   color: #fff;
   font-size: 0.8rem;
   padding: 10px;
@@ -49,7 +49,6 @@ margin-left: auto;
   list-style: none;
 }
 
-
 /* Boutons toggle et Déconnexion */
 .button {
   display: flex;
@@ -59,7 +58,7 @@ margin-left: auto;
 
 .switchStatus {
   border: 1px solid #070707;
-   display: flex;
+  display: flex;
   gap: 4px;
   padding: 4px;
   border-radius: 50px;
@@ -80,7 +79,7 @@ margin-left: auto;
 }
 
 .availability {
-      padding: 0.6rem 1.2rem;
+  padding: 0.6rem 1.2rem;
   border: none;
   border-radius: 999px;
   background: #9b1c1c;
@@ -90,8 +89,8 @@ margin-left: auto;
 }
 
 .availability[aria-pressed="true"] {
-    background:#0F766E;
-    color: #fff;
+  background: #0f766e;
+  color: #fff;
 }
 
 .buttonLogout {
@@ -99,19 +98,22 @@ margin-left: auto;
   border-radius: 8px;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
   color: #ffffff;
-  background: #0F766E;
+  background: #0f766e;
 }
 
 .buttonLogout:hover {
-  color: #0F766E;
+  color: #0f766e;
   background: #ffffff;
-  border: 1px solid #0F766E;
+  border: 1px solid #0f766e;
 }
 
 .warningText {
-  background: #991B1B;
+  background: #991b1b;
   color: #fff;
   padding: 10px;
 }

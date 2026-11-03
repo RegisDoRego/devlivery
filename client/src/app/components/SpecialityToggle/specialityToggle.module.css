@@ -2,20 +2,19 @@
   padding: 16px;
   border: 1px solid #e3e8ef;
   border-radius: 10px;
-  color:#080808;
+  color: #080808;
   cursor: pointer;
 }
 
 .avalability[aria-pressed="true"] {
- background: #0E766E;
+  background: #0e766e;
   padding: 16px;
   border: 1px solid #e3e8ef;
 }
-
 
 /* sélectionnée */
 .speciality[aria-pressed="true"] {
   background: #0e766e;
   border-color: #0e766e;
-  color: #fff;             
+  color: #fff;
 }
