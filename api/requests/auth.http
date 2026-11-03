@@ -17,6 +17,7 @@ Content-Type: application/json
 
 ### Inscription — attendu : 201 si le compte est absent, sinon 409
 # Cette requête crée un compte si nécessaire. La relancer vérifie le doublon.
+
 POST http://localhost:3001/api/auth/register
 Content-Type: application/json
 
