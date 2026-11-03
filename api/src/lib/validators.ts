@@ -20,7 +20,7 @@ export function isValidPassword(password: string) {
     return false;
   }
 
-  // Vérifier que le mot de passe ait au moins un caractère spéciale
+  // Vérifier que le mot de passe ait au moins un caractère spécial
   if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
     return false;
   }

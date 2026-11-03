@@ -79,18 +79,10 @@ export default function Home() {
             Voir plus
           </Link>
           <ul className={style.devList}>
-            <li>
-              <DevProfile />
-            </li>
-            <li>
-              <DevProfile />
-            </li>
-            <li>
-              <DevProfile />
-            </li>
-            <li>
-              <DevProfile />
-            </li>
+            {/* <li><DevProfile /></li>
+                <li><DevProfile /></li>
+                <li><DevProfile /></li>
+                <li><DevProfile /></li> */}
           </ul>
         </div>
       </div>
