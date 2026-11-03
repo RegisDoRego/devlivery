@@ -9,7 +9,6 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
 
   const router = useRouter();
 
@@ -41,13 +40,7 @@ export default function Login() {
         return;
       }
 
-      setSuccessMessage("Connexion réussie ! Redirection en cours...");
-      setTimeout(() => {
-        router.push("/");
-        setSuccessMessage("");
-        setEmail("");
-        setPassword("");
-      }, 1500);
+      router.push("/");
     } catch {
       setErrorMessage("Impossible de contacter le serveur");
     } finally {
@@ -96,11 +89,6 @@ export default function Login() {
         {errorMessage && (
           <p role="alert" className={`${style.toast} ${style.toastError}`}>
             {errorMessage}
-          </p>
-        )}
-        {successMessage && (
-          <p role="status" className={style.toast}>
-            {successMessage}
           </p>
         )}
       </div>
