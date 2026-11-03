@@ -1,7 +1,7 @@
 import style from "./home.module.css";
-import Hero from "./components/Hero";
+import Hero from "./components/Hero/Hero";
 import Link from "next/link";
-import DevProfile from "./components/DevProfile";
+import DevProfile from "./components/DevProfile/DevProfile";
 
 export default function Home() {
   return (
@@ -11,47 +11,89 @@ export default function Home() {
         <section className={style.fonctioning}>
           <h2 className={style.title}>Comment ça marche</h2>
 
-       <ol className={style.tracking}>
-        <li><span className={style.tracker}>1</span><span className={style.emdash}></span>À la recherche d'un développeur</li>
-        <li><span className={style.tracker}>2</span><span className={style.emdash}></span>En cours</li>
-        <li><span className={style.tracker}>3</span><span className={style.emdash}></span>Terminée, à valider</li>
-        <li><span className={style.tracker}>4</span>Clôturée et payée</li>
-      </ol>
+          <ol className={style.tracking}>
+            <li>
+              <span className={style.tracker}>1</span>
+              <span className={style.emdash}></span>À la recherche d'un
+              développeur
+            </li>
+            <li>
+              <span className={style.tracker}>2</span>
+              <span className={style.emdash}></span>En cours
+            </li>
+            <li>
+              <span className={style.tracker}>3</span>
+              <span className={style.emdash}></span>Terminée, à valider
+            </li>
+            <li>
+              <span className={style.tracker}>4</span>Clôturée et payée
+            </li>
+          </ol>
 
-        <div className={style.cards}>
-          <div className={style.directCard}>
-            <p className={style.subtitle}>Demande directe</p>
-            <p className={style.cardDescription}>Vous choisissez un développeur</p>
-            <p className={style.step}><span className={style.stepIcon}>1</span> Choisissez un développeur disponible: vous voyez son tarif.</p>
-            <p className={style.step}><span className={style.stepIcon}>2</span> Il accepte dans les 15 min; le tarif est alors réservé sur votre carte</p>
-            <p className={style.step}><span className={style.stepIcon}>3</span>Vous échangez par messages, puis vous validez: le paiement est encaissé.</p>
-          </div>
+          <div className={style.cards}>
+            <div className={style.directCard}>
+              <p className={style.subtitle}>Demande directe</p>
+              <p className={style.cardDescription}>
+                Vous choisissez un développeur
+              </p>
+              <p className={style.step}>
+                <span className={style.stepIcon}>1</span> Choisissez un
+                développeur disponible: vous voyez son tarif.
+              </p>
+              <p className={style.step}>
+                <span className={style.stepIcon}>2</span> Il accepte dans les 15
+                min; le tarif est alors réservé sur votre carte
+              </p>
+              <p className={style.step}>
+                <span className={style.stepIcon}>3</span>Vous échangez par
+                messages, puis vous validez: le paiement est encaissé.
+              </p>
+            </div>
 
-          <div className={style.openCard}>
-            <p className={style.subtitle}>Commande ouverte</p>
-            <p className={style.cardDescription}>Les développeurs se proposent</p>
-            <p className={style.step}><span className={style.stepIcon}>1</span> Décrivez votre problème et publiez-le.</p>
-            <p className={style.step}><span className={style.stepIcon}>2</span> Les développeurs disponibles se proposent, chacun avec son tarif; vous choisissez.</p>
-            <p className={style.step}><span className={style.stepIcon}>3</span> Vous échangez par messages, puis vous validez: le paiement est encaissé.</p>
+            <div className={style.openCard}>
+              <p className={style.subtitle}>Commande ouverte</p>
+              <p className={style.cardDescription}>
+                Les développeurs se proposent
+              </p>
+              <p className={style.step}>
+                <span className={style.stepIcon}>1</span> Décrivez votre
+                problème et publiez-le.
+              </p>
+              <p className={style.step}>
+                <span className={style.stepIcon}>2</span> Les développeurs
+                disponibles se proposent, chacun avec son tarif; vous
+                choisissez.
+              </p>
+              <p className={style.step}>
+                <span className={style.stepIcon}>3</span> Vous échangez par
+                messages, puis vous validez: le paiement est encaissé.
+              </p>
+            </div>
           </div>
+        </section>
+      </section>
+      <div className={style.devdispo}>
+        <h2 className={style.title}>Développeurs disponibles</h2>
+        <div className={style.devDispo}>
+          <Link className={style.seeMore} href="/TODO">
+            Voir plus
+          </Link>
+          <ul className={style.devList}>
+            <li>
+              <DevProfile />
+            </li>
+            <li>
+              <DevProfile />
+            </li>
+            <li>
+              <DevProfile />
+            </li>
+            <li>
+              <DevProfile />
+            </li>
+          </ul>
         </div>
-      </section>
-
-      </section>
-       <div className={style.devdispo}> 
-            <h2 className={style.title}>Développeurs disponibles</h2>
-            <div className={style.devDispo}>
-               <Link className={style.seeMore} href="/TODO">Voir plus</Link>
-              <ul className={style.devList}>
-                <li><DevProfile /></li>
-                <li><DevProfile /></li>
-                <li><DevProfile /></li>
-                <li><DevProfile /></li>
-              </ul>
-            </div> 
-
-            
-          </div>
+      </div>
     </div>
   );
 }

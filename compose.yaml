@@ -20,6 +20,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
       SESSION_SECRET: ${SESSION_SECRET}
+      CLIENT_URL: ${CLIENT_URL}
     volumes:
       - ./api/src:/app/src
 

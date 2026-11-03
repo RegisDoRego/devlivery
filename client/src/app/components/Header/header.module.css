@@ -2,7 +2,7 @@
   position: sticky;
   z-index: 10;
   background: #ffffff;
-  border-bottom: 1px solid #F5F7FA;
+  border-bottom: 1px solid #f5f7fa;
 }
 
 .nav {
@@ -22,10 +22,10 @@
   font-weight: 600;
 }
 
-
 /* Boutons Connexion / S'inscrire */
 .auth {
   display: flex;
+  align-items: center;
   gap: 1rem;
   margin-left: auto;
   font-size: larger;
@@ -37,7 +37,10 @@
   border-radius: 8px;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
 }
 
 .buttonLogin {
@@ -48,16 +51,21 @@
 
 .buttonLogin:hover {
   color: #ffffff;
-  background: #0F766E;
+  background: #0f766e;
 }
 
 .buttonRegister {
   color: #ffffff;
-  background: #0F766E;
+  background: #0f766e;
 }
 
 .buttonRegister:hover {
-  color: #0F766E;
+  color: #0f766e;
   background: #ffffff;
-  border: 1px solid #0F766E;
+  border: 1px solid #0f766e;
+}
+
+.greeting {
+  font-weight: 600;
+  color: #0f766e;
 }

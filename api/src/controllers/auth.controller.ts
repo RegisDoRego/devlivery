@@ -73,14 +73,14 @@ export async function login(req: Request, res: Response) {
 
   // rechercher l'utilisateur dans la BDD selon son email
   const searchedUser = await prisma.user.findFirst({ where: { email } });
-  if (!searchedUser) {
-    throw new UnauthorizedError("User does not exist");
-  }
-
   // searchedUser.password --> mot de passe hashé et stocké dans la BDD
   // password --> mot de passe en clair reçu du body
-  if (!(await argon2.verify(searchedUser.password, password))) {
-    throw new UnauthorizedError("Password invalid");
+  // Même message dans les deux cas : on ne révèle pas si l'email existe
+  if (
+    !searchedUser ||
+    !(await argon2.verify(searchedUser.password, password))
+  ) {
+    throw new UnauthorizedError("Invalid credentials");
   }
 
   req.session.userId = searchedUser.id;
@@ -96,6 +96,7 @@ export function logout(req: Request, res: Response, next: NextFunction) {
   req.session.destroy((err) => {
     if (err) return next(err);
 
+    res.clearCookie("connect.sid");
     res.status(204).send();
   });
 }
