@@ -1,0 +1,29 @@
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/devs"
+
+export type Devs = {
+  id: number;
+  firstname: string;
+  lastname: string;
+  email: string;
+  priceHour: number;
+  availability: string;
+};
+
+export async function getAllDevs():Promise<Devs[]>{
+    const response = await fetch(`${API_URL}/devs`);
+
+    if(!response.ok){
+        throw new Error(`Impossible de récupérer les dévelopeurs(${response.status})`);    
+    }
+
+    return response.json();
+}
+
+export async function getDevById(id:number): Promise<Devs> {
+    const response = await fetch(`${API_URL}/devs/${id}`);
+
+    if(!response.ok) {
+        throw new Error(`Développeur ${id} introuvable (${response.status})`);
+    }
+    return response.json();
+}
