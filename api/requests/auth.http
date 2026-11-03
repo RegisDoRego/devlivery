@@ -83,3 +83,18 @@ Content-Type: application/json
   "email": "adresse-invalide",
   "password": "Test1234!"
 }
+
+### Login Alice — attendu : "hasDeveloperProfile": false
+GET http://localhost:3001/api/auth/me
+
+### Login Rose — attendu : 200
+POST  http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "rose.berger@gmail.com",
+  "password": "Password123!"
+}
+
+### Login Rose — attendu : "hasDeveloperProfile": true
+GET http://localhost:3001/api/auth/me
