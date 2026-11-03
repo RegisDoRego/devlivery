@@ -6,34 +6,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import ToggleButton from "../ToggleButton/toggleButton";
-import { useRouter } from "next/navigation";
 
-export default function account() {
+export default function Account() {
   const pathname = usePathname();
   const isDeveloper = pathname.startsWith("/dashboard/developer");
   const [isAvailable, setIsAvailable] = useState(false);
-  const [isLogout, setIsLogout] = useState(false);
-  const router = useRouter();
-
-  const handleLogout = async () => {
-    try {
-      const response = await fetch("http://localhost:3001/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
-
-      if (response.ok) {
-        setIsLogout(true);
-        setTimeout(() => {
-          router.push("/");
-        }, 2000);
-      } else {
-        console.error("Erreur lors de la déconnexion");
-      }
-    } catch (error) {
-      console.error("Erreur réseau :", error);
-    }
-  };
 
   return (
     <header className={style.header}>
@@ -101,12 +78,9 @@ export default function account() {
             onToggle={() => setIsAvailable(!isAvailable)}
           />
 
-          <button className={style.buttonLogout} onClick={handleLogout}>
+          <Link href="/" className={style.buttonLogout}>
             Déconnexion
-          </button>
-          {isLogout && (
-            <p className={style.logoutMessage}>Vous avez été déconnecté.</p>
-          )}
+          </Link>
         </section>
       </nav>
 
