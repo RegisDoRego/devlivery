@@ -26,7 +26,7 @@ export default function DevProfile({ dev }: DevProfileProps) {
 
       <div className={style.stacks}>
         <ul className={style.stackChoice}>
-          {dev.stacks.map(({ stack }) => (
+          {dev.stacks.slice(0, 2).map(({ stack }) => (
             <li key={stack.id}>{stack.name}</li>
           ))}
         </ul>
