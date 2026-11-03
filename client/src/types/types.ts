@@ -14,3 +14,10 @@ export type Stack = {
   id: number;
   name: string;
 };
+
+export type AuthUser = {
+  email: string;
+  firstname: string;
+  lastname: string;
+  hasDeveloperProfile: boolean;
+};

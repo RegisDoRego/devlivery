@@ -1,6 +1,6 @@
-import { Devs } from "../../types/types";
+import { Devs, AuthUser } from "../../types/types";
 
-const API_URL = `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api"}`;
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/api`;
 
 export async function getAllDevs():Promise<Devs[]>{
     const response = await fetch(`${API_URL}/devs`);
@@ -30,3 +30,18 @@ export async function getAllStacks() {
       const data = await response.json();
         return data;    
     }
+
+export async function getMe(): Promise<AuthUser | null> {
+    const response = await fetch(`${API_URL}/auth/me`, {
+        credentials: "include"
+    });
+
+    if (response.status === 401) {
+        return null;
+    }
+
+    if(!response.ok) {
+        throw new Error(`Utilisateur introuvable (${response.status})`);
+    }
+    return response.json();
+}
