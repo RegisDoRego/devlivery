@@ -23,12 +23,20 @@ export async function getDevById(id: number): Promise<Devs> {
   return response.json();
 }
 
-export async function getAllStacks() {
+export async function getAllStacks(): Promise<Devs> {
   const response = await fetch(`${API_URL}/stacks`);
 
   if (!response.ok) {
     throw new Error(`Stack introuvable (${response.status})`);
   }
-  const data = await response.json();
-  return data;
+  return response.json();
+}
+
+export async function getAllAvailable(): Promise<Devs> {
+  const response = await fetch(`${API_URL}/devs/avail`);
+
+  if (!response.ok) {
+    throw new Error(`Développeurs introuvables (${response.status})`);
+  }
+  return response.json();
 }
