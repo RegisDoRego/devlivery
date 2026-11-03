@@ -117,3 +117,13 @@
   color: #fff;
   padding: 10px;
 }
+.logoutMessage {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #0f766e;
+  color: #ffffff;
+  border: 1px solid #0f766e;
+  border-radius: 1rem;
+  text-align: center;
+  font-size: 1rem;
+}
