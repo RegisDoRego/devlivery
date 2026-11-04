@@ -15,6 +15,8 @@ io.on("connection", (socket) => {
 
   socket.on("message:send", (content) => {
     console.log("Message reçu :", content);
+
+    io.emit("message:new", content);
   });
 });
 
