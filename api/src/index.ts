@@ -1,6 +1,8 @@
 import { app } from "./app.ts";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
+import type { Request } from "express";
+import { sessionMiddleware } from "./middlewares/session.middleware.ts";
 
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
@@ -8,6 +10,20 @@ const io = new Server(httpServer, {
     origin: process.env.CLIENT_URL || "http://localhost:3000",
     credentials: true,
   },
+});
+
+io.engine.use(sessionMiddleware);
+
+io.use((socket, next) => {
+  const { userId } = (socket.request as Request).session;
+
+  if (!userId) {
+    next(new Error("Unauthorized"));
+    return;
+  }
+
+  socket.data.userId = userId;
+  next();
 });
 
 io.on("connection", (socket) => {
@@ -22,7 +38,10 @@ io.on("connection", (socket) => {
     "message:send",
     ({ orderId, content }: { orderId: number; content: string }) => {
       console.log("Message reçu :", orderId, content);
-      io.to(`order:${orderId}`).emit("message:new", content);
+      io.to(`order:${orderId}`).emit("message:new", {
+        authorId: socket.data.userId,
+        content,
+      });
     },
   );
 });

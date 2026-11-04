@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { io, type Socket } from "socket.io-client";
 
+type ChatMessage = { authorId: number; content: string };
+
 export default function ChatTestPage() {
   const socketRef = useRef<Socket | null>(null);
   const [text, setText] = useState("");
-  const [messages, setMessages] = useState<string[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [orderId, setOrderId] = useState(12);
 
   useEffect(() => {
@@ -21,8 +23,12 @@ export default function ChatTestPage() {
       socket.emit("order:join", orderId);
     });
 
-    socket.on("message:new", (content: string) => {
-      setMessages((previous) => [...previous, content]);
+    socket.on("message:new", (message: ChatMessage) => {
+      setMessages((previous) => [...previous, message]);
+    });
+
+    socket.on("connect_error", (error) => {
+      console.log("Connexion refusée :", error.message);
     });
 
     return () => {
@@ -44,7 +50,9 @@ export default function ChatTestPage() {
 
       <ul>
         {messages.map((message, index) => (
-          <li key={index}>{message}</li>
+          <li key={index}>
+            Utilisateur {message.authorId} : {message.content}
+          </li>
         ))}
       </ul>
 
