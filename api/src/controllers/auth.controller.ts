@@ -141,6 +141,6 @@ export async function me(req: Request, res: Response) {
     firstname: user.firstname,
     lastname: user.lastname,
     email: user.email,
-    accountType: user.developerProfile,
+    accountType: accountType,
   });
 }
