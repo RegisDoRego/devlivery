@@ -64,3 +64,12 @@
   color: #b91c1c;
   font-weight: 600;
 }
+.choice {
+  border: none;
+  display: flex;
+  gap: 1.5rem;
+  color: #ffffff;
+  justify-content: center;
+  text-align: center;
+  padding: 1rem;
+}
