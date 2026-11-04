@@ -7,10 +7,9 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import ToggleButton from "../ToggleButton/toggleButton";
 
-export default function account() {
+export default function Account() {
   const pathname = usePathname();
   const isDeveloper = pathname.startsWith("/dashboard/developer");
-
   const [isAvailable, setIsAvailable] = useState(false);
 
   return (

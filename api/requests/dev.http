@@ -5,3 +5,7 @@ content-type: application/json
 ### GET one devs - attendu - 200 OK
 GET http://localhost:3001/api/devs/2
 content-type: application/json
+
+### GET all available devs - attendu - 200 OK
+GET  http://localhost:3001/api/devs/avail
+content-type: application/json

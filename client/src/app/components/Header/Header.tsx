@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import style from "./header.module.css";
@@ -9,7 +9,8 @@ import style from "./header.module.css";
 export default function Header() {
   const pathname = usePathname();
   const [user, setUser] = useState<{ firstname: string } | null>(null);
-
+  const [isLogout, setIsLogout] = useState(false);
+  const router = useRouter();
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
   // Demande à l'API qui est connecté, à chaque changement de page
@@ -21,11 +22,24 @@ export default function Header() {
   }, [pathname, apiUrl]);
 
   const handleLogout = async () => {
-    await fetch(apiUrl + "/api/auth/logout", {
-      method: "POST",
-      credentials: "include",
-    });
-    setUser(null);
+    try {
+      const response = await fetch(apiUrl + "/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        setUser(null);
+        setIsLogout(true);
+
+        setTimeout(() => {
+          router.replace("/");
+          setIsLogout(false);
+        }, 2000);
+      }
+    } catch (error) {
+      console.error("Erreur lors de la déconnexion :", error);
+    }
   };
 
   if (
@@ -51,13 +65,20 @@ export default function Header() {
         <section className={style.info} aria-label="Informations générales">
           <Link href="/TODO">Comment ça marche</Link>
           <Link href="/developers">Développeurs</Link>
+          {isLogout && (
+            <p className={style.logoutMessage}>Vous avez été déconnecté.</p>
+          )}
         </section>
 
         <section className={style.auth} aria-label="Authentification">
           {user ? (
             <>
               <span className={style.greeting}>Bonjour {user.firstname}</span>
-              <button onClick={handleLogout} className={style.buttonLogin}>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className={style.buttonLogin}
+              >
                 Déconnexion
               </button>
             </>
