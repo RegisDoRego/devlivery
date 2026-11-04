@@ -14,10 +14,9 @@ export type Stack = {
   id: number;
   name: string;
 };
-
-export type AuthUser = {
-  email: string;
+export type AuthenticatedUser = {
   firstname: string;
   lastname: string;
-  hasDeveloperProfile: boolean;
+  email: string;
+  accountType: "client" | "developer";
 };
