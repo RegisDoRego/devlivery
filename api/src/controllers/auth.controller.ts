@@ -123,6 +123,7 @@ async function getAuthenticatedUser(req: Request) {
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
+    include: { developerProfile: true },
   });
 
   if (!user) {
@@ -134,10 +135,12 @@ async function getAuthenticatedUser(req: Request) {
 
 export async function me(req: Request, res: Response) {
   const user = await getAuthenticatedUser(req);
+  const accountType = user.developerProfile ? "developer" : "client";
 
   res.status(200).json({
     firstname: user.firstname,
     lastname: user.lastname,
     email: user.email,
+    accountType: user.developerProfile,
   });
 }
