@@ -13,11 +13,18 @@ const io = new Server(httpServer, {
 io.on("connection", (socket) => {
   console.log("Client connected", socket.id);
 
-  socket.on("message:send", (content) => {
-    console.log("Message reçu :", content);
-
-    io.emit("message:new", content);
+  socket.on("order:join", (orderId: number) => {
+    socket.join(`order:${orderId}`);
+    console.log(socket.id, "a rejoint", `order:${orderId}`);
   });
+
+  socket.on(
+    "message:send",
+    ({ orderId, content }: { orderId: number; content: string }) => {
+      console.log("Message reçu :", orderId, content);
+      io.to(`order:${orderId}`).emit("message:new", content);
+    },
+  );
 });
 
 const port = process.env.PORT || 3001;

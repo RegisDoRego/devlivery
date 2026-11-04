@@ -7,6 +7,7 @@ export default function ChatTestPage() {
   const socketRef = useRef<Socket | null>(null);
   const [text, setText] = useState("");
   const [messages, setMessages] = useState<string[]>([]);
+  const [orderId, setOrderId] = useState(12);
 
   useEffect(() => {
     const socket = io(
@@ -17,6 +18,7 @@ export default function ChatTestPage() {
 
     socket.on("connect", () => {
       console.log("Connecté au serveur, mon id :", socket.id);
+      socket.emit("order:join", orderId);
     });
 
     socket.on("message:new", (content: string) => {
@@ -26,13 +28,13 @@ export default function ChatTestPage() {
     return () => {
       socket.disconnect();
     };
-  }, []);
+  }, [orderId]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (text.trim() === "") return;
 
-    socketRef.current?.emit("message:send", text);
+    socketRef.current?.emit("message:send", { orderId, content: text });
     setText("");
   };
 
@@ -52,7 +54,25 @@ export default function ChatTestPage() {
           onChange={(event) => setText(event.target.value)}
           placeholder="Votre message"
         />
-        <button type="submit">Envoyer</button>
+        <p>Commande actuelle : {orderId}</p>
+        <button
+          type="button"
+          onClick={() => {
+            setOrderId(12);
+            setMessages([]);
+          }}
+        >
+          Commande 12
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setOrderId(47);
+            setMessages([]);
+          }}
+        >
+          Commande 47
+        </button>
       </form>
     </main>
   );
