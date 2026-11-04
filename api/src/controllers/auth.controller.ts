@@ -23,12 +23,12 @@ export async function register(req: Request, res: Response) {
 
   // compare password / confirm
   if (password != confirm) {
-    throw new BadRequestError("Password and confirmation do not match");
+    throw new BadRequestError("Password and confirmation does not match");
   }
 
   // password valide ?
   if (!isValidPassword(password)) {
-    throw new BadRequestError("Password invalid");
+    throw new BadRequestError("Invalid password");
   }
 
   // vérifier dans la BDD si l'email n'existe pas déjà ?
@@ -123,7 +123,10 @@ async function getAuthenticatedUser(req: Request) {
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: { developerProfile: true },
+    include: {
+      // Charge le profile developer si il existe (null si l'utilisateur est un client)
+      developerProfile: { select: { id: true } },
+    },
   });
 
   if (!user) {
@@ -141,6 +144,6 @@ export async function me(req: Request, res: Response) {
     firstname: user.firstname,
     lastname: user.lastname,
     email: user.email,
-    accountType: accountType,
+    hasDeveloperProfile: user.developerProfile !== null,
   });
 }

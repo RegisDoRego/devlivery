@@ -1,9 +1,23 @@
+"use client";
 import style from "./home.module.css";
 import Hero from "./components/Hero/Hero";
 import Link from "next/link";
 import DevProfile from "./components/DevProfile/DevProfile";
+import { useEffect, useState } from "react";
+import { Devs } from "@/types/types";
+import { getAllAvailable } from "@/app/lib/api";
 
 export default function Home() {
+  const [devs, setDevs] = useState<Devs[]>([]);
+
+  useEffect(() => {
+    async function loadDevs() {
+      const response = await getAllAvailable(4);
+      setDevs(response);
+    }
+    loadDevs();
+  }, []);
+
   return (
     <div className={style.page}>
       <Hero />
@@ -79,10 +93,11 @@ export default function Home() {
             Voir plus
           </Link>
           <ul className={style.devList}>
-            {/* <li><DevProfile /></li>
-                <li><DevProfile /></li>
-                <li><DevProfile /></li>
-                <li><DevProfile /></li> */}
+            {devs.map((dev) => (
+              <li key={dev.id}>
+                <DevProfile dev={dev} />
+              </li>
+            ))}
           </ul>
         </div>
       </div>

@@ -3,15 +3,16 @@ import style from "./devList.module.css";
 import DevProfile from "../components/DevProfile/DevProfile";
 import { useState, useEffect } from "react";
 import { Devs, Stack } from "@/types/types";
-import { getAllDevs, getAllStacks } from "../lib/api";
+import { getAllAvailable, getAllDevs, getAllStacks } from "../lib/api";
 
-export default function devList() {
+export default function DevList() {
   const [devs, setDevs] = useState<Devs[]>([]);
   const [stacks, setStacks] = useState<Stack[]>([]);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     async function loadDevs() {
-      const response = await getAllDevs();
+      const response = await getAllAvailable();
       setDevs(response);
     }
     loadDevs();
@@ -24,6 +25,12 @@ export default function devList() {
     }
     loadStacks();
   }, []);
+
+  const filteredDevs = search
+    ? devs.filter((dev) =>
+        dev.stacks.some(({ stack }) => stack.name === search),
+      )
+    : devs;
 
   return (
     <section className={style.devList}>
@@ -42,21 +49,31 @@ export default function devList() {
         <label className={style.stackName} htmlFor="stack">
           Stack
         </label>
-        <select className={style.stackSelect} id="stack" name="stack">
-          <option value="">Toutes les stacks</option>
+        <select
+          className={style.stackSelect}
+          id="stack"
+          name="stack"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+          }}
+        >
+          <option value={""}>Toutes les stacks</option>
           {stacks.map((stack) => (
             <option key={stack.id}>{stack.name}</option>
           ))}
         </select>
 
         <p>
-          <span className={style.results}>6 développeurs disponibles</span>
+          <span className={style.results}>
+            {filteredDevs.length} développeurs disponibles
+          </span>
         </p>
       </div>
 
       <div className={style.devProfile}>
         <ul className={style.devProfileList}>
-          {devs.map((dev) => (
+          {filteredDevs.map((dev) => (
             <li key={dev.id}>
               <DevProfile dev={dev} />
             </li>
