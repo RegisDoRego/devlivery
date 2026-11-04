@@ -2,12 +2,24 @@
 
 import Link from "next/link";
 import style from "./orders.module.css";
+import { useState, useEffect, type SubmitEvent } from "react";
 
 export default function NewOrderPage() {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [stack, setStack] = useState("");
+
+  const handleSubmit = (e: SubmitEvent) => {
+    e.preventDefault();
+    console.log(title, description, stack);
+  };
+
   return (
     <section className={style.page}>
       <div>
-        <Link href="/">← Retour</Link>
+        <Link className={style.cancel} href="/">
+          ← Retour
+        </Link>
         <h1>Nouvelle commande</h1>
       </div>
 
@@ -34,26 +46,40 @@ export default function NewOrderPage() {
       </div>
 
       <div className={style.card}>
-        <form className={style.form}>
+        <form className={style.form} onSubmit={handleSubmit}>
           <label htmlFor="title">Titre</label>
           <input
             id="title"
             name="title"
-            defaultValue=""
+            value={title}
+            onChange={(event) => {
+              setTitle(event.target.value);
+            }}
             placeholder="Titre de la commande"
           />
           <label htmlFor="description">Description</label>
           <textarea
             id="description"
             name="description"
-            defaultValue=""
+            value={description}
+            onChange={(event) => {
+              setDescription(event.target.value);
+            }}
             cols={50}
             rows={10}
             placeholder="Décrivez le problème"
           ></textarea>
-          <label>Stack concernée</label>
-          <select>
-            <option value="">Choisir une stack</option>
+          <label htmlFor="stack">Stack concernée</label>
+          <select
+            className={style.select}
+            id="stack"
+            name="stack"
+            value={stack}
+            onChange={(event) => {
+              setStack(event.target.value);
+            }}
+          >
+            <option value={""}>Choisir une stack</option>
             <option>Typescript</option>
             <option>NodeJS</option>
             <option>React</option>
