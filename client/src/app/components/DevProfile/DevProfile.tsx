@@ -2,6 +2,8 @@
 import Link from "next/link";
 import type { Devs } from "../../../types/types";
 import style from "./devProfile.module.css";
+import ToggleButton from "../ToggleButton/toggleButton";
+import { useState } from "react";
 
 interface DevProfileProps {
   dev: Devs;
@@ -9,6 +11,8 @@ interface DevProfileProps {
 
 export default function DevProfile({ dev }: DevProfileProps) {
   const { firstname, lastname } = dev.user;
+  const [isHidden, setIsHidden] = useState(true);
+  const visibleStacks = isHidden ? dev.stacks.slice(0, 2) : dev.stacks;
 
   return (
     <article className={style.devCards}>
@@ -26,9 +30,18 @@ export default function DevProfile({ dev }: DevProfileProps) {
 
       <div className={style.stacks}>
         <ul className={style.stackChoice}>
-          {dev.stacks.slice(0, 2).map(({ stack }) => (
+          {visibleStacks.map(({ stack }) => (
             <li key={stack.id}>{stack.name}</li>
           ))}
+          {dev.stacks.length > 2 && (
+            <ToggleButton
+              className={style.availability}
+              offLabel="Voir"
+              onLabel="Réduire"
+              isOn={!isHidden}
+              onToggle={() => setIsHidden((prev) => !prev)}
+            />
+          )}
         </ul>
       </div>
 
