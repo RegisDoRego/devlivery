@@ -1,0 +1,51 @@
+### Créer une commande sans être connecté — attendu : 401
+POST http://localhost:3001/api/auth/logout
+
+###
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Formulaire de contact qui ne s'envoie plus",
+  "description": "Le bouton Envoyer ne fait plus rien depuis la mise à jour.",
+  "stackId": 1
+}
+
+### Login Alice (cliente) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice.test@example.com",
+  "password": "Test1234!"
+}
+
+### Créer une commande — attendu : 201, avec status "searching" et isOpen true
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Formulaire de contact qui ne s'envoie plus",
+  "description": "Le bouton Envoyer ne fait plus rien depuis la mise à jour.",
+  "stackId": 1
+}
+
+### Titre vide — attendu : 400 (Zod)
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "   ",
+  "description": "Une description",
+  "stackId": 1
+}
+
+### Stack inexistante — attendu : 404
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Une commande",
+  "description": "Une description",
+  "stackId": 999
+}
