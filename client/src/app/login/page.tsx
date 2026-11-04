@@ -40,7 +40,7 @@ export default function Login() {
         return;
       }
 
-      router.push("/");
+      router.push("/dashboard/client");
     } catch {
       setErrorMessage("Impossible de contacter le serveur");
     } finally {
