@@ -1,14 +1,14 @@
 import type { Request, Response } from "express";
 import { prisma } from "../models/index.ts";
 import { z } from "zod";
-import { NotFoundError } from "../lib/errors.ts";
+import { NotFoundError, UnauthorizedError } from "../lib/errors.ts";
 
 export async function createOrder(req: Request, res: Response) {
     // 1.QUI? L'utilisateur connecté
     const clientId = req.session.userId;
 
     if (!clientId){
-        throw new NotFoundError("User not authenticated");
+        throw new UnauthorizedError("User not authenticated");
     } 
 
     // 2.QUOI? Les informations du client a valider
@@ -48,5 +48,42 @@ export async function createOrder(req: Request, res: Response) {
         },
     });
     res.status(201).json({ ...newOrder, message: "Order created successfully" });
+}
+
+export async function getOpenOrders(req: Request, res: Response) {
+    // 1.QUI? L'utilisateur connecté
+    const userId = req.session.userId;
+
+    if (!userId){
+        throw new UnauthorizedError("User not authenticated");
+    } 
+
+    // 2. QUOI? Le filtre stackId (optionnel) à valider
+        const openOrdersQuerySchema = z.object({
+            stackId: z.coerce.number().int().positive().optional(),
+    });
+
+        const {stackId} = await openOrdersQuerySchema.parseAsync(req.query);
+
+    // 3. Récupérer les commandes ouvertes dans la BDD
+    const openOrders= await prisma.order.findMany({
+        where: {
+            isOpen: true,
+            status: "searching",
+            clientId: {not: userId},
+            // Le ternaire pose la question : y a-t-il un filtre ? Si stackId vaut 3, on fabrique l’objet { stackId: 3 } et on recopie sa propriété dans le where. Sinon, on fabrique un objet vide, et le where ne contient aucune condition sur la stack
+             ...(stackId !== undefined ? { stackId } : {}),
+        },
+
+        include: {
+            stack: true,
+            },
+
+        orderBy:{
+            createdAt: "desc",
+        }
+    });
+
+    res.status(200).json(openOrders);
 
 }
