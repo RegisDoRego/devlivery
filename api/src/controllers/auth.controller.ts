@@ -23,12 +23,12 @@ export async function register(req: Request, res: Response) {
 
   // compare password / confirm
   if (password != confirm) {
-    throw new BadRequestError("Password and confirmation do not match");
+    throw new BadRequestError("Password and confirmation does not match");
   }
 
   // password valide ?
   if (!isValidPassword(password)) {
-    throw new BadRequestError("Password invalid");
+    throw new BadRequestError("Invalid password");
   }
 
   // vérifier dans la BDD si l'email n'existe pas déjà ?
@@ -71,8 +71,11 @@ export async function login(req: Request, res: Response) {
   // validation du body par Zod
   const { email, password } = await loginUserBodySchema.parseAsync(req.body);
 
-  // rechercher l'utilisateur dans la BDD selon son email
-  const searchedUser = await prisma.user.findFirst({ where: { email } });
+  // rechercher l'utilisateur dans la BDD selon son email en vérifiant si il a un profil développeur pour le récupérer également
+  const searchedUser = await prisma.user.findFirst({
+    where: { email },
+    include: { developerProfile: true },
+  });
   // searchedUser.password --> mot de passe hashé et stocké dans la BDD
   // password --> mot de passe en clair reçu du body
   // Même message dans les deux cas : on ne révèle pas si l'email existe
@@ -85,7 +88,14 @@ export async function login(req: Request, res: Response) {
 
   req.session.userId = searchedUser.id;
 
-  res.status(200).json({ message: "success" });
+  //On détermine le type de compte, est-ce que le profil développeur est présent ? oui = dev sinon client
+  const accountType = searchedUser.developerProfile ? "developer" : "client";
+
+  //Le front pourra récupérer le type de compte
+  res.status(200).json({
+    message: "success",
+    accountType,
+  });
 }
 
 // --------------------------------
@@ -113,6 +123,10 @@ async function getAuthenticatedUser(req: Request) {
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
+    include: {
+      // Charge le profile developer si il existe (null si l'utilisateur est un client)
+      developerProfile: { select: { id: true } },
+    },
   });
 
   if (!user) {
@@ -124,10 +138,12 @@ async function getAuthenticatedUser(req: Request) {
 
 export async function me(req: Request, res: Response) {
   const user = await getAuthenticatedUser(req);
+  const accountType = user.developerProfile ? "developer" : "client";
 
   res.status(200).json({
     firstname: user.firstname,
     lastname: user.lastname,
     email: user.email,
+    hasDeveloperProfile: user.developerProfile !== null,
   });
 }

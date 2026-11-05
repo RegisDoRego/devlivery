@@ -1,6 +1,6 @@
-import { Devs, Stack } from "../../types/types";
+import { Devs, AuthenticatedUser, Stack } from "../../types/types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api`;
 
 export async function getAllDevs(): Promise<Devs[]> {
   const response = await fetch(`${API_URL}/devs`);
@@ -23,13 +23,14 @@ export async function getDevById(id: number): Promise<Devs> {
   return response.json();
 }
 
-export async function getAllStacks(): Promise<Stack[]> {
+export async function getAllStacks() {
   const response = await fetch(`${API_URL}/stacks`);
 
   if (!response.ok) {
     throw new Error(`Stack introuvable (${response.status})`);
   }
-  return response.json();
+  const data = await response.json();
+  return data;
 }
 
 export async function getAllAvailable(limit?: number): Promise<Devs[]> {
