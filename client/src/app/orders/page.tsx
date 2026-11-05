@@ -16,6 +16,13 @@ export default function NewOrderPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const router = useRouter();
 
+  const resetForm = () => {
+    setTitle("");
+    setDescription("");
+    setStackId("");
+    setErrorMessage("");
+  };
+
   useEffect(() => {
     fetch(
       (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
@@ -61,15 +68,14 @@ export default function NewOrderPage() {
       if (!response.ok) {
         const error: APIError = await response.json();
         setErrorMessage(error.error);
-        return;
+        return <p>{errorMessage}</p>;
       }
 
       setIsSuccess(true);
-      setTitle("");
-      setDescription("");
-      setStackId("");
+      resetForm();
     } catch {
       setErrorMessage("Impossible de contacter le serveur");
+      return <p>{errorMessage}</p>;
     } finally {
       setIsLoading(false);
     }
@@ -182,7 +188,7 @@ export default function NewOrderPage() {
             >
               {isLoading ? "Envoi en cours..." : "Publier la commande"}
             </button>
-            <button className={style.cancel} type="submit">
+            <button className={style.cancel} type="button" onClick={resetForm}>
               Annuler
             </button>
           </div>
