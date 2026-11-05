@@ -11,6 +11,7 @@ import type { AuthenticatedUser } from "@/types/types";
 export default function Account() {
   const pathname = usePathname();
   const [isAvailable, setIsAvailable] = useState(false);
+  const [isLoadingAvailability, setIsLoadingAvailability] = useState(true);
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
   // Le mode actuellement sélectionné
   const isDeveloper = pathname.startsWith("/dashboard/developer");
@@ -31,12 +32,42 @@ export default function Account() {
         return res.json();
       })
       ////setUser(data) met à jour notre state user
-      .then((data: AuthenticatedUser) => setUser(data))
+      .then((data: AuthenticatedUser) => {
+        console.log("Données reçues depuis /auth/me :", data);
+        setUser(data);
+        setIsAvailable(data.availability === "available");
+        setIsLoadingAvailability(false);
+      })
       .catch((error) => {
         console.error("Erreur récupération utilisateur :", error);
         setUser(null);
+        setIsLoadingAvailability(false);
       });
   }, []);
+
+  const handleToggleAvailability = async () => {
+    // Si le développeur est disponible, on demande à passer indisponible.
+    // S'il est indisponible, on demande à passer disponible.
+    const newAvailability = isAvailable ? "unavailable" : "available";
+    try {
+      const response = await fetch(`${apiUrl}/developers/me/availability`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          availability: newAvailability,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error("Impossible de modifier la disponibilité");
+      }
+      setIsAvailable(newAvailability === "available");
+    } catch (error) {
+      console.error("Erreur lors du changement de disponibilité :", error);
+    }
+  };
 
   return (
     <header className={style.header}>
@@ -105,7 +136,7 @@ export default function Account() {
                   offLabel="Indisponible"
                   onLabel="Disponible"
                   isOn={isAvailable}
-                  onToggle={() => setIsAvailable(!isAvailable)}
+                  onToggle={handleToggleAvailability}
                 />
               )}
 

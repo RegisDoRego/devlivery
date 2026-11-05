@@ -124,8 +124,13 @@ async function getAuthenticatedUser(req: Request) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
-      // Charge le profile developer si il existe (null si l'utilisateur est un client)
-      developerProfile: { select: { id: true } },
+      // Charge le profile developer si il existe et sa disponibilité (null si l'utilisateur est un client)
+      developerProfile: {
+        select: {
+          id: true,
+          availability: true,
+        },
+      },
     },
   });
 
@@ -146,5 +151,6 @@ export async function me(req: Request, res: Response) {
     email: user.email,
     hasDeveloperProfile: user.developerProfile !== null,
     role: accountType,
+    availability: user.developerProfile?.availability,
   });
 }

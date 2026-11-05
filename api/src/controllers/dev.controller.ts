@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { prisma } from "../models/index.ts";
-import { NotFoundError } from "../lib/errors.ts";
+import { NotFoundError, UnauthorizedError } from "../lib/errors.ts";
 
 export async function getAll(req: Request, res: Response) {
   // Récupérer tous les devs depuis la BDD
@@ -74,4 +74,27 @@ export async function getAllAvailable(req: Request, res: Response) {
 
   // On retourne toutes les stacks
   res.status(200).json(devs);
+}
+
+export async function updateAvailability(req: Request, res: Response) {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    throw new UnauthorizedError("Utilisateur non authentifié");
+  }
+
+  const { availability } = req.body;
+
+  if (!["available", "unavailable"].includes(availability)) {
+    throw new Error("Disponibilité invalide");
+  }
+
+  const dev = await prisma.developerProfile.update({
+    where: { userId },
+    data: { availability },
+  });
+
+  res.status(200).json({
+    availability: dev.availability,
+  });
 }
