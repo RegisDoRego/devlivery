@@ -3,16 +3,95 @@
 import Link from "next/link";
 import style from "./orders.module.css";
 import { useState, useEffect, type SubmitEvent } from "react";
+import type { APIError } from "@/types/api";
+import { useRouter } from "next/navigation";
 
 export default function NewOrderPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [stack, setStack] = useState("");
+  const [stackId, setStackId] = useState("");
+  const [stacks, setStacks] = useState<{ id: number; name: string }[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
+  const router = useRouter();
 
-  const handleSubmit = (e: SubmitEvent) => {
-    e.preventDefault();
-    console.log(title, description, stack);
+  const resetForm = () => {
+    setTitle("");
+    setDescription("");
+    setStackId("");
+    setErrorMessage("");
   };
+
+  useEffect(() => {
+    fetch(
+      (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
+        "/api/stacks",
+    )
+      .then((res) => res.json())
+      .then(setStacks)
+      .catch(() => setErrorMessage("Impossible de charger les stacks"));
+  }, []);
+
+  useEffect(() => {
+    if (!isSuccess) return;
+
+    const timer = setTimeout(() => {
+      router.push("/");
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [isSuccess, router]);
+
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setErrorMessage("");
+    setIsLoading(true);
+
+    try {
+      const response = await fetch(
+        (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001") +
+          "/api/orders",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            title,
+            description,
+            stackId: Number(stackId),
+          }),
+        },
+      );
+      if (!response.ok) {
+        const error: APIError = await response.json();
+        setErrorMessage(error.error);
+        return <p>{errorMessage}</p>;
+      }
+
+      setIsSuccess(true);
+      resetForm();
+    } catch {
+      setErrorMessage("Impossible de contacter le serveur");
+      return <p>{errorMessage}</p>;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  if (isSuccess) {
+    return (
+      <section className={style.formOrder}>
+        <div className={`${style.formCard} ${style.success}`}>
+          <h2>Commande enregistrée !</h2>
+          <p>
+            Plus qu'à l'assigner ou à attendre qu'un développeur se propose.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className={style.page}>
@@ -74,15 +153,17 @@ export default function NewOrderPage() {
             className={style.select}
             id="stack"
             name="stack"
-            value={stack}
+            value={stackId}
             onChange={(event) => {
-              setStack(event.target.value);
+              setStackId(event.target.value);
             }}
           >
-            <option value={""}>Choisir une stack</option>
-            <option>Typescript</option>
-            <option>NodeJS</option>
-            <option>React</option>
+            <option value="">Choisir une stack</option>
+            {stacks.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
           </select>
           <p>
             Commande ouverte : les développeurs disponibles se proposent et vos
@@ -100,10 +181,14 @@ export default function NewOrderPage() {
             </p>
           </div>
           <div className={style.buttons}>
-            <button className={style.publish} type="submit">
-              Publier la commande
+            <button
+              className={style.publish}
+              type="submit"
+              disabled={isLoading}
+            >
+              {isLoading ? "Envoi en cours..." : "Publier la commande"}
             </button>
-            <button className={style.cancel} type="submit">
+            <button className={style.cancel} type="button" onClick={resetForm}>
               Annuler
             </button>
           </div>

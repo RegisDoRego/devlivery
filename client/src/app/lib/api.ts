@@ -7,7 +7,7 @@ export async function getAllDevs(): Promise<Devs[]> {
 
   if (!response.ok) {
     throw new Error(
-      `Impossible de récupérer les dévelopeurs(${response.status})`,
+      `Impossible de récupérer les développeurs(${response.status})`,
     );
   }
 
