@@ -94,7 +94,7 @@ export async function login(req: Request, res: Response) {
   //Le front pourra récupérer le type de compte
   res.status(200).json({
     message: "success",
-    accountType,
+    role: accountType,
   });
 }
 
