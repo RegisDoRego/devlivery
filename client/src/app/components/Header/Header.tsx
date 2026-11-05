@@ -5,25 +5,25 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import style from "./header.module.css";
+import { API_URL } from "@/app/lib/api";
 
 export default function Header() {
   const pathname = usePathname();
   const [user, setUser] = useState<{ firstname: string } | null>(null);
   const [isLogout, setIsLogout] = useState(false);
   const router = useRouter();
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
   // Demande à l'API qui est connecté, à chaque changement de page
   useEffect(() => {
-    fetch(apiUrl + "/api/auth/me", { credentials: "include" })
+    fetch(`${API_URL}/auth/me`, { credentials: "include" })
       .then((res) => (res.ok ? res.json() : null))
       .then(setUser)
       .catch(() => setUser(null));
-  }, [pathname, apiUrl]);
+  }, [pathname]);
 
   const handleLogout = async () => {
     try {
-      const response = await fetch(apiUrl + "/api/auth/logout", {
+      const response = await fetch(`${API_URL}/auth/logout`, {
         method: "POST",
         credentials: "include",
       });

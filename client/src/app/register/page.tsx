@@ -6,6 +6,7 @@ import style from "./register.module.css";
 import type { APIError } from "@/types/api";
 import type { Stack } from "@/types/types";
 import Link from "next/link";
+import { API_URL } from "@/app/lib/api";
 
 const devSpecialities = [
   { value: "front", label: "Front-end" },
@@ -57,12 +58,9 @@ export default function Register() {
 
     const fetchStacksFromApi = async () => {
       try {
-        const responseFromApi = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/api/stacks`,
-          {
-            signal: controller.signal,
-          },
-        );
+        const responseFromApi = await fetch(`${API_URL}/stacks`, {
+          signal: controller.signal,
+        });
         if (!responseFromApi.ok) {
           throw new Error(`Erreur HTTP ${responseFromApi.status}`);
         }
@@ -99,23 +97,19 @@ export default function Register() {
     setIsLoading(true);
 
     try {
-      const response = await fetch(
-        (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
-          "/api/auth/register",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            firstname,
-            lastname,
-            email,
-            password,
-            confirm,
-          }),
+      const response = await fetch(`${API_URL}/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({
+          firstname,
+          lastname,
+          email,
+          password,
+          confirm,
+        }),
+      });
       if (!response.ok) {
         const error: APIError = await response.json();
         setErrorMessage(error.error);
