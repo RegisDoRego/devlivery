@@ -37,7 +37,7 @@ export default function NewOrderPage() {
     if (!isSuccess) return;
 
     const timer = setTimeout(() => {
-      router.push("/");
+      router.push("/orders/open");
     }, 3000);
 
     return () => clearTimeout(timer);
