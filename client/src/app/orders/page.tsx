@@ -9,17 +9,28 @@ import { useRouter } from "next/navigation";
 export default function NewOrderPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [stack, setStack] = useState("");
+  const [stackId, setStackId] = useState("");
+  const [stacks, setStacks] = useState<{ id: number; name: string }[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
+    fetch(
+      (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
+        "/api/stacks",
+    )
+      .then((res) => res.json())
+      .then(setStacks)
+      .catch(() => setErrorMessage("Impossible de charger les stacks"));
+  }, []);
+
+  useEffect(() => {
     if (!isSuccess) return;
 
     const timer = setTimeout(() => {
-      router.push("/orders");
+      router.push("/");
     }, 3000);
 
     return () => clearTimeout(timer);
@@ -43,7 +54,7 @@ export default function NewOrderPage() {
           body: JSON.stringify({
             title,
             description,
-            stack,
+            stackId: Number(stackId),
           }),
         },
       );
@@ -56,7 +67,7 @@ export default function NewOrderPage() {
       setIsSuccess(true);
       setTitle("");
       setDescription("");
-      setStack("");
+      setStackId("");
     } catch {
       setErrorMessage("Impossible de contacter le serveur");
     } finally {
@@ -136,15 +147,17 @@ export default function NewOrderPage() {
             className={style.select}
             id="stack"
             name="stack"
-            value={stack}
+            value={stackId}
             onChange={(event) => {
-              setStack(event.target.value);
+              setStackId(event.target.value);
             }}
           >
-            <option value={""}>Choisir une stack</option>
-            <option>Typescript</option>
-            <option>NodeJS</option>
-            <option>React</option>
+            <option value="">Choisir une stack</option>
+            {stacks.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
           </select>
           <p>
             Commande ouverte : les développeurs disponibles se proposent et vos
