@@ -23,6 +23,10 @@ export default function ChatTestPage() {
       socket.emit("order:join", orderId);
     });
 
+    socket.on("message:history", (history: ChatMessage[]) =>
+      setMessages(history),
+    );
+
     socket.on("message:new", (message: ChatMessage) => {
       setMessages((previous) => [...previous, message]);
     });

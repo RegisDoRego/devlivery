@@ -17,9 +17,19 @@ async function saveMessage(message: {
 }
 
 export function registerMessageHandlers(io: Server, socket: Socket) {
-  socket.on("order:join", (orderId: number) => {
+  socket.on("order:join", async (orderId: number) => {
     socket.join(`order:${orderId}`);
     console.log(socket.id, "a rejoint", `order:${orderId}`);
+    try {
+      const history = await prisma.message.findMany({
+        where: { orderId },
+        orderBy: { createdAt: "asc" },
+      });
+      socket.emit("message:history", history);
+    } catch (error) {
+      console.error("History not loaded", error);
+      socket.emit("message:error", "History not loaded");
+    }
   });
 
   socket.on(
