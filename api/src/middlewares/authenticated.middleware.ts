@@ -6,6 +6,7 @@ export function isAuthenticated(
   res: Response,
   next: NextFunction,
 ) {
+  // on vérifie que req.session.id existe sinon il n'est pas autorisé
   if (!req.session.userId) {
     throw new UnauthorizedError("Not authorized");
   }

@@ -1,6 +1,6 @@
-import { Devs, AuthUser, Stack } from "../../types/types";
+import { Devs, AuthenticatedUser, Stack } from "../../types/types";
 
-const API_URL = `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/api`;
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api`;
 
 export async function getAllDevs(): Promise<Devs[]> {
   const response = await fetch(`${API_URL}/devs`);
@@ -23,17 +23,7 @@ export async function getDevById(id: number): Promise<Devs> {
   return response.json();
 }
 
-export async function getAllAvailable(limit?: number): Promise<Devs[]> {
-  const query = limit ? `?limit=${limit}` : "";
-  const response = await fetch(`${API_URL}/devs/avail${query}`);
-
-  if (!response.ok) {
-    throw new Error(`Développeurs introuvables (${response.status})`);
-  }
-  return response.json();
-}
-
-export async function getAllStacks(): Promise<Stack[]> {
+export async function getAllStacks() {
   const response = await fetch(`${API_URL}/stacks`);
 
   if (!response.ok) {
@@ -43,17 +33,12 @@ export async function getAllStacks(): Promise<Stack[]> {
   return data;
 }
 
-export async function getMe(): Promise<AuthUser | null> {
-  const response = await fetch(`${API_URL}/auth/me`, {
-    credentials: "include",
-  });
-
-  if (response.status === 401) {
-    return null;
-  }
+export async function getAllAvailable(limit?: number): Promise<Devs[]> {
+  const query = limit ? `?limit=${limit}` : "";
+  const response = await fetch(`${API_URL}/devs/avail${query}`);
 
   if (!response.ok) {
-    throw new Error(`Utilisateur introuvable (${response.status})`);
+    throw new Error(`Développeurs introuvables (${response.status})`);
   }
   return response.json();
 }
