@@ -3,6 +3,7 @@
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import style from "./login.module.css";
+import { API_URL } from "@/app/lib/api";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -18,18 +19,14 @@ export default function Login() {
     setIsLoading(true);
 
     try {
-      const response = await fetch(
-        (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
-          "/auth/login",
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, password }),
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({ email, password }),
+      });
 
       if (!response.ok) {
         setErrorMessage(
