@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { Server } from "socket.io";
 import type { Request } from "express";
 import { sessionMiddleware } from "./middlewares/session.middleware.ts";
+import { registerMessageHandlers } from "./controllers/message.controller.ts";
 
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
@@ -28,22 +29,7 @@ io.use((socket, next) => {
 
 io.on("connection", (socket) => {
   console.log("Client connected", socket.id);
-
-  socket.on("order:join", (orderId: number) => {
-    socket.join(`order:${orderId}`);
-    console.log(socket.id, "a rejoint", `order:${orderId}`);
-  });
-
-  socket.on(
-    "message:send",
-    ({ orderId, content }: { orderId: number; content: string }) => {
-      console.log("Message reçu :", orderId, content);
-      io.to(`order:${orderId}`).emit("message:new", {
-        authorId: socket.data.userId,
-        content,
-      });
-    },
-  );
+  registerMessageHandlers(io, socket);
 });
 
 const port = process.env.PORT || 3001;

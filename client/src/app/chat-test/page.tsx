@@ -27,6 +27,10 @@ export default function ChatTestPage() {
       setMessages((previous) => [...previous, message]);
     });
 
+    socket.on("message:error", (reason: string) => {
+      console.log("Message refusé :", reason);
+    });
+
     socket.on("connect_error", (error) => {
       console.log("Connexion refusée :", error.message);
     });
@@ -66,11 +70,11 @@ export default function ChatTestPage() {
         <button
           type="button"
           onClick={() => {
-            setOrderId(12);
+            setOrderId(1);
             setMessages([]);
           }}
         >
-          Commande 12
+          Commande {orderId}
         </button>
         <button
           type="button"
