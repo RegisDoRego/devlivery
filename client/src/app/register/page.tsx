@@ -4,7 +4,7 @@ import { useState, useEffect, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import style from "./register.module.css";
 import type { APIError } from "@/types/api";
-import type { Stack } from "../../types";
+import type { Stack } from "@/types/types";
 import Link from "next/link";
 
 const devSpecialities = [

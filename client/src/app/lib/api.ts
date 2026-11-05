@@ -1,4 +1,4 @@
-import { Devs, AuthUser, Stack } from "../../types/types";
+import { Devs, AuthenticatedUser, Stack } from "../../types/types";
 
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
@@ -32,4 +32,14 @@ export async function getAllStacks() {
   }
   const data = await response.json();
   return data;
+}
+
+export async function getAllAvailable(limit?: number): Promise<Devs[]> {
+  const query = limit ? `?limit=${limit}` : "";
+  const response = await fetch(`${API_URL}/devs/avail${query}`);
+
+  if (!response.ok) {
+    throw new Error(`Développeurs introuvables (${response.status})`);
+  }
+  return response.json();
 }
