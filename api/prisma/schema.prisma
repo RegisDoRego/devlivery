@@ -73,6 +73,7 @@ model User {
   orders           Order[]
   // messages         Message[]
   //  ratings          Rating[]
+  messages         Message[]
 
   @@map("users")
 }
@@ -150,6 +151,7 @@ model Order {
   //   payment   Payment?
   //   messages  Message[]
   //   ratings   Rating[]
+  messages  Message[]
 
   @@map("orders")
 }
@@ -187,19 +189,19 @@ model Order {
 //   @@map("payments")
 // }
 
-// model Message {
-//   id        Int      @id @default(autoincrement())
-//   orderId   Int      @map("order_id")
-//   authorId  Int      @map("author_id")
-//   content   String   @db.Text
-//   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+model Message {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @map("order_id")
+  authorId  Int      @map("author_id")
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-//   order  Order @relation(fields: [orderId], references: [id])
-//   author User  @relation(fields: [authorId], references: [id])
+  order  Order @relation(fields: [orderId], references: [id])
+  author User  @relation(fields: [authorId], references: [id])
 
-//   @@index([orderId])
-//   @@map("messages")
-// }
+  @@index([orderId])
+  @@map("messages")
+}
 
 // model Rating {
 //   id        Int      @id @default(autoincrement())
