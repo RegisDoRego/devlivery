@@ -3,16 +3,78 @@
 import Link from "next/link";
 import style from "./orders.module.css";
 import { useState, useEffect, type SubmitEvent } from "react";
+import type { APIError } from "@/types/api";
+import { useRouter } from "next/navigation";
 
 export default function NewOrderPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [stack, setStack] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
+  const router = useRouter();
 
-  const handleSubmit = (e: SubmitEvent) => {
+  useEffect(() => {
+    if (!isSuccess) return;
+
+    const timer = setTimeout(() => {
+      router.push("/orders");
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [isSuccess, router]);
+
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log(title, description, stack);
+    setErrorMessage("");
+    setIsLoading(true);
+
+    try {
+      const response = await fetch(
+        (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001") +
+          "/api/orders",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            title,
+            description,
+            stack,
+          }),
+        },
+      );
+      if (!response.ok) {
+        const error: APIError = await response.json();
+        setErrorMessage(error.error);
+        return;
+      }
+
+      setIsSuccess(true);
+      setTitle("");
+      setDescription("");
+      setStack("");
+    } catch {
+      setErrorMessage("Impossible de contacter le serveur");
+    } finally {
+      setIsLoading(false);
+    }
   };
+  if (isSuccess) {
+    return (
+      <section className={style.formOrder}>
+        <div className={`${style.formCard} ${style.success}`}>
+          <h2>Commande enregistrée !</h2>
+          <p>
+            Plus qu'à l'assigner ou à attendre qu'un développeur se propose.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className={style.page}>
@@ -100,8 +162,12 @@ export default function NewOrderPage() {
             </p>
           </div>
           <div className={style.buttons}>
-            <button className={style.publish} type="submit">
-              Publier la commande
+            <button
+              className={style.publish}
+              type="submit"
+              disabled={isLoading}
+            >
+              {isLoading ? "Envoi en cours..." : "Publier la commande"}
             </button>
             <button className={style.cancel} type="submit">
               Annuler
