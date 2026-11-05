@@ -20,7 +20,7 @@ export default function Login() {
     try {
       const response = await fetch(
         (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
-          "/api/auth/login",
+          "/auth/login",
         {
           method: "POST",
           credentials: "include",

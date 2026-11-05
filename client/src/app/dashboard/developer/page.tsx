@@ -107,7 +107,7 @@ export default function DashboardClient() {
             <li className={style.order}>
               <div className={style.orderInfo}>
                 <p className={style.orderTitle}>
-                  Composant React qui s'aaffiche en boucle
+                  Composant React qui s'affiche en boucle
                 </p>
                 <p className={style.orderData}>
                   React, TypeScript · publiée il y a 12 min · aucune proposition

@@ -1,6 +1,6 @@
 import { Devs, AuthenticatedUser, Stack } from "../../types/types";
 
-const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api`;
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
 export async function getAllDevs(): Promise<Devs[]> {
   const response = await fetch(`${API_URL}/devs`);
@@ -35,6 +35,7 @@ export async function getAllStacks() {
 
 export async function getAllAvailable(limit?: number): Promise<Devs[]> {
   const query = limit ? `?limit=${limit}` : "";
+  console.log("URL API :", `${API_URL}/devs/avail${query}`);
   const response = await fetch(`${API_URL}/devs/avail${query}`);
 
   if (!response.ok) {

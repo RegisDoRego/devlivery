@@ -58,7 +58,7 @@ export default function Register() {
     const fetchStacksFromApi = async () => {
       try {
         const responseFromApi = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/api/stacks`,
+          `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/stacks`,
           {
             signal: controller.signal,
           },
@@ -101,7 +101,7 @@ export default function Register() {
     try {
       const response = await fetch(
         (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
-          "/api/auth/register",
+          "/auth/register",
         {
           method: "POST",
           headers: {

@@ -42,49 +42,53 @@ export default function Account() {
         </ul>
 
         <section className={style.toggleButton} aria-label="Boutons de statuts">
-          <p className={style.awaiting}>
-            En attente <span className={style.badge}>1</span>
-          </p>
+          {isDeveloper && (
+            <>
+              <p className={style.awaiting}>
+                En attente <span className={style.badge}>1</span>
+              </p>
 
-          <div className={style.switchStatus}>
-            <Link
-              className={
-                isDeveloper
-                  ? style.modeLink
-                  : `${style.modeLink} ${style.modeActive}`
-              }
-              href="/dashboard/client"
-            >
-              Client
-            </Link>
+              <div className={style.switchStatus}>
+                <Link
+                  className={
+                    isDeveloper
+                      ? style.modeLink
+                      : `${style.modeLink} ${style.modeActive}`
+                  }
+                  href="/dashboard/client"
+                >
+                  Client
+                </Link>
 
-            <Link
-              className={
-                isDeveloper
-                  ? `${style.modeLink} ${style.modeActive}`
-                  : style.modeLink
-              }
-              href="/dashboard/developer"
-            >
-              Développeur
-            </Link>
-          </div>
+                <Link
+                  className={
+                    isDeveloper
+                      ? `${style.modeLink} ${style.modeActive}`
+                      : style.modeLink
+                  }
+                  href="/dashboard/developer"
+                >
+                  Développeur
+                </Link>
+              </div>
 
-          <ToggleButton
-            className={style.availability}
-            offLabel="Indisponible"
-            onLabel="Disponible"
-            isOn={isAvailable}
-            onToggle={() => setIsAvailable(!isAvailable)}
-          />
+              <ToggleButton
+                className={style.availability}
+                offLabel="Indisponible"
+                onLabel="Disponible"
+                isOn={isAvailable}
+                onToggle={() => setIsAvailable(!isAvailable)}
+              />
 
-          <Link href="/" className={style.buttonLogout}>
-            Déconnexion
-          </Link>
+              <Link href="/" className={style.buttonLogout}>
+                Déconnexion
+              </Link>
+            </>
+          )}
         </section>
       </nav>
 
-      {!isAvailable && (
+      {isDeveloper && !isAvailable && (
         <p className={style.warningText}>
           ⚠️ Vous etes INDISPONIBLE. Les clients ne voient pas votre fiche, ne
           peuvent pas vous envoyer de demande et vous ne pouvez pas vous
