@@ -3,13 +3,17 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { io, type Socket } from "socket.io-client";
 
-type ChatMessage = { authorId: number; content: string };
+type ChatMessage = {
+  id: number;
+  authorId: number;
+  content: string;
+};
 
-export default function ChatTestPage() {
+export default function Chat({ orderId }: { orderId: number }) {
   const socketRef = useRef<Socket | null>(null);
   const [text, setText] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [orderId, setOrderId] = useState(12);
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     const socket = io(
@@ -19,24 +23,24 @@ export default function ChatTestPage() {
     socketRef.current = socket;
 
     socket.on("connect", () => {
-      console.log("Connecté au serveur, mon id :", socket.id);
       socket.emit("order:join", orderId);
     });
 
-    socket.on("message:history", (history: ChatMessage[]) =>
-      setMessages(history),
-    );
+    socket.on("message:history", (history: ChatMessage[]) => {
+      setErrorMessage("");
+      setMessages(history);
+    });
 
     socket.on("message:new", (message: ChatMessage) => {
       setMessages((previous) => [...previous, message]);
     });
 
     socket.on("message:error", (reason: string) => {
-      console.log("Message refusé :", reason);
+      setErrorMessage(reason);
     });
 
-    socket.on("connect_error", (error) => {
-      console.log("Connexion refusée :", error.message);
+    socket.on("connect_error", () => {
+      setErrorMessage("Connexion refusée");
     });
 
     return () => {
@@ -53,12 +57,14 @@ export default function ChatTestPage() {
   };
 
   return (
-    <main>
-      <h1>Test du chat</h1>
+    <section>
+      <h2>Messages</h2>
+
+      {errorMessage && <p role="alert">{errorMessage}</p>}
 
       <ul>
-        {messages.map((message, index) => (
-          <li key={index}>
+        {messages.map((message) => (
+          <li key={message.id}>
             Utilisateur {message.authorId} : {message.content}
           </li>
         ))}
@@ -70,26 +76,8 @@ export default function ChatTestPage() {
           onChange={(event) => setText(event.target.value)}
           placeholder="Votre message"
         />
-        <p>Commande actuelle : {orderId}</p>
-        <button
-          type="button"
-          onClick={() => {
-            setOrderId(1);
-            setMessages([]);
-          }}
-        >
-          Commande {orderId}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setOrderId(47);
-            setMessages([]);
-          }}
-        >
-          Commande 47
-        </button>
+        <button type="submit">Envoyer</button>
       </form>
-    </main>
+    </section>
   );
 }
