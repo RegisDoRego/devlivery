@@ -7,3 +7,4 @@ export const router : Router = Router();
 
 router.post("/orders", isAuthenticated, orderController.createOrder);
 router.get("/orders", isAuthenticated, isDeveloper, orderController.getOpenOrders);
+router.get("/orders/:id", isAuthenticated, orderController.getOrderById);
