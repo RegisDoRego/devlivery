@@ -1,0 +1,51 @@
+"use client";
+import style from "./dev.module.css";
+import { Devs } from "@/types/types";
+import { getDevById } from "@/app/lib/api";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+
+export default function ViewDev() {
+  const { id } = useParams<{ id: string }>();
+  const [dev, setDev] = useState<Devs | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadDev() {
+      try {
+        const response = await getDevById(Number(id));
+        setDev(response);
+      } catch {
+        setError("Développeur introuvable");
+      }
+    }
+    loadDev();
+  }, [id]);
+
+  if (error) return <p>{error}</p>;
+  if (!dev) return <p>Chargement…</p>;
+
+  const { firstname, lastname } = dev.user;
+
+  return (
+    <section className={style.devBoard}>
+      <h1>Profil développeur</h1>
+      <article className={style.orderCard}>
+        <h3>
+          {firstname} {lastname.charAt(0)}.
+        </h3>
+        {dev.stacks.map(({ stack }) => (
+          <p key={stack.id}>{stack.name}</p>
+        ))}
+        <p>
+          Spécialités : {dev.specialities.map((s) => s.speciality).join(" / ")}
+        </p>
+        <p>Tarif horaire : {Number(dev.priceHour)} €</p>
+        <p>Note moyenne ·⭐ 4,8</p>
+        <button className={style.button}>
+          Proposer une commande {Number(dev.priceHour)} €
+        </button>
+      </article>
+    </section>
+  );
+}
