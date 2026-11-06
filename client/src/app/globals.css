@@ -20,6 +20,15 @@
   --bg: #f8fafc; /* fond de page */
   --white: #ffffff;
 
+  /* Statuts : l'état est toujours écrit aussi, jamais la couleur seule */
+  --success-bg: #f0fdf4; /* disponible, réussite */
+  --success-text: #166534;
+  --success-border: #86efac;
+  --warning-bg: #fef3c7; /* délais, recherche */
+  --warning-text: #92400e;
+  --alert-bg: #fef2f2; /* messages d'erreur, texte en --red-800 */
+  --alert-border: #fca5a5;
+
   /* Formes */
   --radius-field: 8px;
   --radius-button: 10px;

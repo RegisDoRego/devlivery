@@ -71,8 +71,8 @@
 /* Erreur : rouge de la charte, sur fond rose pâle */
 .error {
   padding: 10px 12px;
-  background: #fef2f2;
-  border: 1px solid #fca5a5;
+  background: var(--alert-bg);
+  border: 1px solid var(--alert-border);
   border-radius: var(--radius-field);
   color: var(--red-800);
   font-weight: 600;
