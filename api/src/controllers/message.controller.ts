@@ -1,18 +1,18 @@
 import type { Server, Socket } from "socket.io";
 import { prisma } from "../models/index.ts";
-import type { Message } from "../generated/prisma/client.ts";
 
 async function saveMessage(message: {
   content: string;
   authorId: number;
   orderId: number;
-}): Promise<Message> {
+}) {
   return await prisma.message.create({
     data: {
       content: message.content,
       authorId: message.authorId,
       orderId: message.orderId,
     },
+    include: { author: { select: { firstname: true, lastname: true } } },
   });
 }
 
@@ -29,6 +29,23 @@ async function canAccessOrder(
   return order !== null;
 }
 
+// Only "Firstname L." leaves the server: the full last name is never sent (RG13)
+function toChatMessage(message: {
+  id: number;
+  authorId: number;
+  content: string;
+  createdAt: Date;
+  author: { firstname: string; lastname: string };
+}) {
+  return {
+    id: message.id,
+    authorId: message.authorId,
+    content: message.content,
+    createdAt: message.createdAt,
+    authorName: `${message.author.firstname} ${message.author.lastname.charAt(0).toUpperCase()}.`,
+  };
+}
+
 export function registerMessageHandlers(io: Server, socket: Socket) {
   socket.on("order:join", async (orderId: number) => {
     try {
@@ -41,8 +58,9 @@ export function registerMessageHandlers(io: Server, socket: Socket) {
       const history = await prisma.message.findMany({
         where: { orderId },
         orderBy: { createdAt: "asc" },
+        include: { author: { select: { firstname: true, lastname: true } } },
       });
-      socket.emit("message:history", history);
+      socket.emit("message:history", history.map(toChatMessage));
     } catch (error) {
       console.error("History not loaded", error);
       socket.emit("message:error", "History not loaded");
@@ -62,7 +80,7 @@ export function registerMessageHandlers(io: Server, socket: Socket) {
           authorId: socket.data.userId,
           content,
         });
-        io.to(`order:${orderId}`).emit("message:new", saved);
+        io.to(`order:${orderId}`).emit("message:new", toChatMessage(saved));
       } catch (error) {
         console.error("Message not saved", error);
         socket.emit("message:error", "Message not sent");

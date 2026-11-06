@@ -6,6 +6,7 @@ import { io, type Socket } from "socket.io-client";
 type ChatMessage = {
   id: number;
   authorId: number;
+  authorName: string;
   content: string;
 };
 
@@ -65,7 +66,7 @@ export default function Chat({ orderId }: { orderId: number }) {
       <ul>
         {messages.map((message) => (
           <li key={message.id}>
-            Utilisateur {message.authorId} : {message.content}
+            {message.authorName} : {message.content}
           </li>
         ))}
       </ul>
