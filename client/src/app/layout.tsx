@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Inter } from "next/font/google";
 import Header from "./components/Header/Header";
 import Footer from "./components/Footer/Footer";
@@ -16,7 +17,10 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body>
-        <Header />
+        {/* usePathname() in Header is only known at request time on dynamic routes (/orders/[id]) */}
+        <Suspense fallback={null}>
+          <Header />
+        </Suspense>
         <main>{children}</main>
         <Footer />
       </body>
