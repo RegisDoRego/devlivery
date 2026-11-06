@@ -16,10 +16,26 @@ export async function register(req: Request, res: Response) {
     email: z.email(),
     password: z.string(),
     confirm: z.string(),
+    // Inscription client ou développeur
+    accountType: z.enum(["client", "developer"]),
+    priceHour: z.number().positive().optional(),
+    specialities: z
+      .array(z.enum(["front", "back", "fullstack", "mobile", "devops", "data"]))
+      .optional(),
+    stacks: z.array(z.number().int().positive()).optional(),
   });
 
-  const { firstname, lastname, email, password, confirm } =
-    await registerUserBodySchema.parseAsync(req.body);
+  const {
+    firstname,
+    lastname,
+    email,
+    password,
+    confirm,
+    accountType,
+    priceHour,
+    specialities,
+    stacks,
+  } = await registerUserBodySchema.parseAsync(req.body);
 
   // compare password / confirm
   if (password != confirm) {
@@ -29,6 +45,15 @@ export async function register(req: Request, res: Response) {
   // password valide ?
   if (!isValidPassword(password)) {
     throw new BadRequestError("Invalid password");
+  }
+  if (accountType === "developer") {
+    if (priceHour === undefined || !specialities?.length || !stacks?.length) {
+      throw new BadRequestError("Missing developer information");
+    }
+
+    if (specialities.length > 2) {
+      throw new BadRequestError("Maximum 2 specialities allowed");
+    }
   }
 
   // vérifier dans la BDD si l'email n'existe pas déjà ?
@@ -48,9 +73,29 @@ export async function register(req: Request, res: Response) {
       lastname,
       email,
       password: hashedPassword,
+
+      ...(accountType === "developer" && {
+        developerProfile: {
+          create: {
+            priceHour: priceHour!,
+            specialities: {
+              create: specialities!.map((speciality) => ({
+                speciality,
+              })),
+            },
+            stacks: {
+              create: stacks!.map((stackId) => ({
+                stack: {
+                  connect: { id: stackId },
+                },
+              })),
+            },
+          },
+        },
+      }),
     },
     omit: {
-      password: true, // Le champ 'password' ne sera pas renvoyé dans la variable 'newUser'
+      password: true,
     },
   });
 

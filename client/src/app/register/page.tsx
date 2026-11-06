@@ -108,6 +108,14 @@ export default function Register() {
           email,
           password,
           confirm,
+          accountType,
+          ...(accountType === "developer"
+            ? {
+                priceHour: Number(priceHour),
+                specialities,
+                stacks: selectedStacks,
+              }
+            : {}),
         }),
       });
       if (!response.ok) {
