@@ -50,7 +50,7 @@ Content-Type: application/json
   "stackId": 999
 }
 
-# ---------------------------------------------
+# ------------------getOpenOrders---------------------------
 
 ### Alice dépose deux commandes
 
@@ -131,3 +131,85 @@ POST http://localhost:3001/api/auth/logout
 
 ### Fil sans être connecté — attendu : 401
 GET http://localhost:3001/api/orders
+
+-----------------------getOrderById-----------------------
+
+### ─── PRÉPARATION ───
+
+### Login Alice (cliente) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice.test@example.com",
+  "password": "Test1234!"
+}
+
+### Alice crée une commande — attendu : 201 (NOTE L'ID RENVOYÉ)
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Commande pour tester getOrderById",
+  "description": "Test des droits d'accès.",
+  "stackId": 1
+}
+
+### ─── CAS 1 : LE CLIENT ───
+
+### Alice consulte SA commande — attendu : 200
+GET http://localhost:3001/api/orders/1
+
+### Commande inexistante — attendu : 404
+GET http://localhost:3001/api/orders/99999
+
+### Id invalide — attendu : 400 (Zod)
+GET http://localhost:3001/api/orders/abc
+
+### ─── CAS 3 : UN DÉVELOPPEUR, COMMANDE OUVERTE ───
+
+### Login Rose (développeuse) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "rose.berger@gmail.com",
+  "password": "Password123!"
+}
+
+### Rose consulte la commande ouverte d'Alice — attendu : 200
+GET http://localhost:3001/api/orders/1
+
+### ─── REFUS : UN AUTRE CLIENT ───
+
+### Inscription de Bob (simple client) — attendu : 201 (ou 409 s'il existe déjà)
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Bob",
+  "lastname": "Client",
+  "email": "bob.test@example.com",
+  "password": "Test1234!",
+  "confirm": "Test1234!"
+}
+
+### Login Bob — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "bob.test@example.com",
+  "password": "Test1234!"
+}
+
+### Bob consulte la commande d'Alice — attendu : 403 (ni client, ni développeur)
+GET http://localhost:3001/api/orders/1
+
+### ─── SANS ÊTRE CONNECTÉ ───
+
+### Logout — attendu : 204
+POST http://localhost:3001/api/auth/logout
+
+### Consultation sans connexion — attendu : 401
+GET http://localhost:3001/api/orders/1
