@@ -1,6 +1,34 @@
+"use client";
 import style from "./open.module.css";
+import { useEffect, useState } from "react";
+import { getOpenOrders, getAllStacks } from "@/app/lib/api";
+import { Orders, Stack } from "@/types/types";
 
-export default function openOrders() {
+export default function OpenOrders() {
+  const [orders, setOrders] = useState<Orders[]>([]);
+  const [stacks, setStacks] = useState<Stack[]>([]);
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    async function loadOrders() {
+      const response = await getOpenOrders();
+      setOrders(response);
+    }
+    loadOrders();
+  }, []);
+
+  useEffect(() => {
+    async function loadStacks() {
+      const data = await getAllStacks();
+      setStacks(data);
+    }
+    loadStacks();
+  }, []);
+
+  const filteredOrders = search
+    ? orders.filter((order) => order.stack.id === Number(search))
+    : orders;
+
   return (
     <section className={style.hero}>
       <div className={style.pitch}>
@@ -18,43 +46,41 @@ export default function openOrders() {
       <div>
         <form className={style.card}>
           <label htmlFor="stack">Stack</label>
-          <select id="stack" name="stack" className={style.stackChoice}>
+          <select
+            id="stack"
+            name="stack"
+            className={style.stackChoice}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          >
             <option value="">Toutes les stacks</option>
-            <option value="">React</option>
-            <option value="">NodeJS</option>
-            <option value="">Typescript</option>
+            {stacks.map((stack) => (
+              <option key={stack.id} value={stack.id}>
+                {stack.name}
+              </option>
+            ))}
           </select>
-          <p>6 commandes</p>
-          <button>Effacer le filtre</button>
+          <p>{filteredOrders.length} commandes</p>
+          <button type="button" onClick={() => setSearch("")}>
+            Effacer le filtre
+          </button>
 
           <p>Mise à jour automatique toutes les 10 s</p>
         </form>
       </div>
       <div className={style.orderList}>
-        <article className={style.orderCard}>
-          <p>React</p>
-          <p>Publiée il y a 3 min</p>
-          <h4>Mon useEffect boucle à l'infini</h4>
-          <p>
-            Le composant se ré-affiche sans arrêt dès que je mets à jour le
-            state du formulaire.
-          </p>
-          <p>Léa M. ·⭐ 4,8 comme cliente</p>
-          <div className={style.progress}></div>{" "}
-          <p>Etape 1 sur 4 · A la recherche d'un développeur</p>
-          <button className={style.button}>Me proposer 45 €</button>
-        </article>
-        <article className={style.orderCard}>
-          <p>NodeJS</p>
-          <p>Publiée il y a 20 min</p>
-          <h4>Ma requête SQL met 8 secondes à répondre</h4>
-          <p>
-            Une jointure sur trois tables ralentit toute la page de liste des
-            produits.
-          </p>
-          <div className={style.progress}></div> <p>Etape 2 sur 4 · En cours</p>
-          <p className={style.takenButton}>Cette commande vient d'être prise</p>
-        </article>
+        {filteredOrders.map((order) => (
+          <article className={style.orderCard} key={order.id}>
+            <p>{order.stack.name}</p>
+            <p>Publiée il y a 3 min</p>
+            <h4>{order.title}</h4>
+            <p>{order.description}</p>
+            <p>Léa M. ·⭐ 4,8 comme cliente</p>
+            <div className={style.progress}></div>{" "}
+            <p>Etape 1 sur 4 · A la recherche d'un développeur</p>
+            <button className={style.button}>Me proposer 45 €</button>
+          </article>
+        ))}
       </div>
     </section>
   );

@@ -12,6 +12,7 @@
 
 html {
   height: 100%;
+  scroll-behavior: smooth;
 }
 
 html,
@@ -26,7 +27,7 @@ body {
   display: flex;
   flex-direction: column;
   color: var(--foreground);
-  background: #F8FAFC;
+  background: #f8fafc;
   background-image: url("/filigrane-bureau.png");
   background-repeat: repeat;
   -webkit-font-smoothing: antialiased;
@@ -35,9 +36,7 @@ body {
 
 * {
   box-sizing: border-box;
-  
- 
- 
+
   padding: 0;
   margin: 0;
 }

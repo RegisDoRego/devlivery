@@ -23,7 +23,9 @@ export default function Home() {
       <Hero />
       <section className={style.main}>
         <section className={style.fonctioning}>
-          <h2 className={style.title}>Comment ça marche</h2>
+          <h2 className={style.title} id="steps">
+            Comment ça marche
+          </h2>
 
           <ol className={style.tracking}>
             <li>
@@ -87,9 +89,11 @@ export default function Home() {
         </section>
       </section>
       <div className={style.devdispo}>
-        <h2 className={style.title}>Développeurs disponibles</h2>
+        <h2 className={style.title} id="sample">
+          Développeurs disponibles
+        </h2>
         <div className={style.devDispo}>
-          <Link className={style.seeMore} href="/TODO">
+          <Link className={style.seeMore} href="/developers">
             Voir plus
           </Link>
           <ul className={style.devList}>

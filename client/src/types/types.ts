@@ -20,3 +20,11 @@ export type AuthenticatedUser = {
   email: string;
   accountType: "client" | "developer";
 };
+
+export type Orders = {
+  id: number;
+  title: string;
+  description: string;
+  stackId: number;
+  stack: Stack;
+};

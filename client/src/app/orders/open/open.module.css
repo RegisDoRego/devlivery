@@ -91,6 +91,7 @@
 }
 
 .orderList {
+  display: flex;
   border: 1px solid #c23f2e4f;
   border-radius: 20px;
   background: #f1f5f9;
@@ -109,6 +110,7 @@
   border-radius: 10px;
   background: #fff;
   max-width: 20rem;
+  padding: 2rem;
 }
 .button .takenButton {
   font-weight: bold;
