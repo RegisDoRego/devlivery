@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { io, type Socket } from "socket.io-client";
+import styles from "./chat.module.css";
 
 type ChatMessage = {
   id: number;
   authorId: number;
   authorName: string;
   content: string;
+  createdAt: string;
 };
 
 export default function Chat({ orderId }: { orderId: number }) {
@@ -58,26 +60,49 @@ export default function Chat({ orderId }: { orderId: number }) {
   };
 
   return (
-    <section>
-      <h2>Messages</h2>
+    <section className={styles.chat}>
+      <h2 className={styles.title}>Messages</h2>
+      <p className={styles.rule}>Les échanges se font uniquement ici.</p>
 
-      {errorMessage && <p role="alert">{errorMessage}</p>}
+      {errorMessage && (
+        <p role="alert" className={styles.error}>
+          {errorMessage}
+        </p>
+      )}
 
-      <ul>
+      <ul className={styles.messages}>
+        {messages.length === 0 && !errorMessage && (
+          <li className={styles.empty}>Aucun message pour l’instant.</li>
+        )}
         {messages.map((message) => (
-          <li key={message.id}>
-            {message.authorName} : {message.content}
+          <li key={message.id} className={styles.message}>
+            <div className={styles.meta}>
+              <span className={styles.author}>{message.authorName}</span>
+              <time className={styles.time} dateTime={message.createdAt}>
+                {new Date(message.createdAt).toLocaleString("fr-FR", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </time>
+            </div>
+            {message.content}
           </li>
         ))}
       </ul>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className={styles.form}>
         <input
+          className={styles.input}
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder="Votre message"
+          aria-label="Votre message"
         />
-        <button type="submit">Envoyer</button>
+        <button type="submit" className={styles.send}>
+          Envoyer
+        </button>
       </form>
     </section>
   );
