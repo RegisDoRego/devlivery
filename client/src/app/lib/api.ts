@@ -1,4 +1,4 @@
-import { Devs, AuthenticatedUser, Stack } from "../../types/types";
+import { Devs, AuthenticatedUser, Stack, Orders } from "../../types/types";
 
 export const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api`;
 
@@ -7,7 +7,7 @@ export async function getAllDevs(): Promise<Devs[]> {
 
   if (!response.ok) {
     throw new Error(
-      `Impossible de récupérer les dévelopeurs(${response.status})`,
+      `Impossible de récupérer les développeurs(${response.status})`,
     );
   }
 
@@ -39,6 +39,19 @@ export async function getAllAvailable(limit?: number): Promise<Devs[]> {
 
   if (!response.ok) {
     throw new Error(`Développeurs introuvables (${response.status})`);
+  }
+  return response.json();
+}
+
+export async function getOpenOrders(): Promise<Orders[]> {
+  const response = await fetch(`${API_URL}/orders`, {
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Impossible de récupérer les commandes(${response.status})`,
+    );
   }
   return response.json();
 }

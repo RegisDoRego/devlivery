@@ -7,7 +7,7 @@ datasource db {
   provider = "postgresql"
 }
 
-// ---------- Enums ----------
+---------- Enums ----------
 
 enum Availability {
   available

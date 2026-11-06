@@ -1,0 +1,140 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+}
+
+.pitch {
+  display: flex;
+  flex-direction: column;
+  width: 50vw;
+  padding: 2.5rem;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.emdash {
+  color: red;
+  margin: 0.5rem;
+  font-weight: 900;
+}
+
+.motto {
+  text-transform: uppercase;
+  color: #475569;
+  font-weight: 600;
+  background: #f8fafc;
+}
+
+.title {
+  margin: 5px;
+}
+
+.text {
+  color: #475569;
+  font-size: larger;
+  font-weight: 400;
+  padding: 5px;
+  background: #f8fafc;
+}
+
+.buttons {
+  margin-top: auto;
+  display: flex;
+}
+
+.buttonClient,
+.buttonDev {
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 900;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+  margin: 0.5rem;
+}
+
+.buttonDev {
+  color: #070707;
+  background: #fff;
+  border: 1px solid #070707;
+}
+
+.buttonDev:hover {
+  color: #ffffff;
+  background: #0f766e;
+}
+
+.buttonClient {
+  color: #ffffff;
+  background: #0f766e;
+}
+
+.buttonClient:hover {
+  color: #0f766e;
+  background: #ffffff;
+  border: 1px solid #0f766e;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: 16px;
+  width: 50vw;
+  padding: 2rem;
+  gap: 2rem;
+  margin-bottom: 1.25rem;
+  max-width: 1100px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.orderList {
+  display: flex;
+  border: 1px solid #c23f2e4f;
+  border-radius: 20px;
+  background: #f1f5f9;
+  border: 2px solid #e3e8ef;
+  padding: 2.5rem;
+  gap: 2rem;
+  margin-bottom: 1rem;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 80vw;
+}
+
+/* stylisation des cards */
+.orderCard {
+  border: 1px solid #e3e8ef;
+  border-radius: 10px;
+  background: #fff;
+  max-width: 20rem;
+  padding: 2rem;
+}
+.button .takenButton {
+  font-weight: bold;
+}
+
+.button {
+  display: block;
+  background: #0f766e;
+  color: #fff;
+  padding: 10px;
+  margin: 10px auto;
+  border-radius: 8px;
+  width: 90%;
+  text-align: center;
+}
+
+.takenButton {
+  display: block;
+  background: #fff;
+  font-weight: bold;
+  padding: 10px;
+  margin: 10px auto;
+  border-radius: 8px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 2px 2px 8px rgba(15, 23, 42, 0.08);
+}

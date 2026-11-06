@@ -1,14 +1,14 @@
 import type { Request, Response } from "express";
 import { prisma } from "../models/index.ts";
 import { z } from "zod";
-import { NotFoundError } from "../lib/errors.ts";
+import { NotFoundError, UnauthorizedError, ForbiddenError } from "../lib/errors.ts";
 
 export async function createOrder(req: Request, res: Response) {
     // 1.QUI? L'utilisateur connecté
     const clientId = req.session.userId;
 
     if (!clientId){
-        throw new NotFoundError("User not authenticated");
+        throw new UnauthorizedError("User not authenticated");
     } 
 
     // 2.QUOI? Les informations du client a valider
@@ -48,5 +48,87 @@ export async function createOrder(req: Request, res: Response) {
         },
     });
     res.status(201).json({ ...newOrder, message: "Order created successfully" });
-
 }
+
+export async function getOpenOrders(req: Request, res: Response) {
+    // 1.QUI? L'utilisateur connecté
+    const userId = req.session.userId;
+
+    if (!userId){
+        throw new UnauthorizedError("User not authenticated");
+    } 
+
+    // 2. QUOI? Le filtre stackId (optionnel) à valider
+        const openOrdersQuerySchema = z.object({
+            stackId: z.coerce.number().int().positive().optional(),
+    });
+
+        const {stackId} = await openOrdersQuerySchema.parseAsync(req.query);
+
+    // 3. Récupérer les commandes ouvertes dans la BDD
+    const openOrders= await prisma.order.findMany({
+        where: {
+            isOpen: true,
+            status: "searching",
+            clientId: {not: userId},
+            // Le ternaire pose la question : y a-t-il un filtre ? Si stackId vaut 3, on fabrique l’objet { stackId: 3 } et on recopie sa propriété dans le where (... #spread). Sinon, on fabrique un objet vide, et le where ne contient aucune condition sur la stack
+             ...(stackId !== undefined ? { stackId } : {}),
+        },
+
+        include: {
+            stack: true,
+            },
+
+        orderBy:{
+            createdAt: "asc",
+        }
+    });
+
+    res.status(200).json(openOrders);
+}
+
+export async function getOrderById(req: Request, res: Response) {
+// Qui? L'utilisateur connecté
+    const userId= req.session.userId;
+
+    if(!userId){
+        throw new UnauthorizedError("User not authenticated");
+    }
+
+// Quoi? L'id de la commande à valider
+    const orderByIdSchema = z.object({
+        id: z.coerce.number().int().positive(),
+    });
+
+    const {id} = await orderByIdSchema.parseAsync(req.params);
+
+// Rechercher la commande en base avec son id, la stack et le client
+    const orderById = await prisma.order.findUnique({
+        where: { id: id },
+            
+        include: {
+            stack: true,
+            client: { select: { firstname: true, lastname: true } },
+        },
+    });
+
+    if(!orderById){
+        throw new NotFoundError("Order not found");
+    }
+// Verifier l'acces client, developer authorisé ou developer sur la commande ouverte
+    const profile = await prisma.developerProfile.findUnique({
+        where : { userId: userId },
+    });
+                
+    const isClient = orderById.clientId === userId;
+    const isAllowedDeveloper = profile !== null && orderById.developerId === profile.id;
+    const canViewOrder = profile !== null && orderById.isOpen === true;
+    
+    if (!(isClient || isAllowedDeveloper || canViewOrder)) {
+        throw new ForbiddenError("User not authorized to view this order");
+    }
+
+    res.status(200).json(orderById);
+}
+
+    

@@ -22,3 +22,11 @@ export type AuthenticatedUser = {
   role: "client" | "developer";
   availability?: "available" | "unavailable";
 };
+
+export type Orders = {
+  id: number;
+  title: string;
+  description: string;
+  stackId: number;
+  stack: Stack;
+};
