@@ -45,7 +45,9 @@ services:
       context: ./client
       dockerfile: Dockerfile.prod
       args:
-        NEXT_PUBLIC_API_URL: "https://devlivery.duckdns.org"   # pas vide : le code utilise `||`, "" retomberait sur localhost:3001. Même domaine que le site, Caddy route /api et /socket.io vers l'API
+        # Adresse publique du site, lue dans le .env du serveur (ex. https://mon-domaine.fr), identique à CLIENT_URL.
+        # Jamais vide : le code utilise `||`, une valeur vide retomberait sur localhost:3001. Le proxy doit router /api et /socket.io vers l'API.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?Définir NEXT_PUBLIC_API_URL dans le .env, ex. https://mon-domaine.fr}
     restart: unless-stopped
     networks:
       web:
