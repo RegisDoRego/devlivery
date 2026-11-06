@@ -1,6 +1,7 @@
 import { Inter } from "next/font/google";
 import Header from "./components/Header/Header";
 import Footer from "./components/Footer/Footer";
+import { Suspense } from "react";
 import "./globals.css";
 
 const inter = Inter({
@@ -16,7 +17,9 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body>
-        <Header />
+        <Suspense fallback={null}>
+          <Header />
+        </Suspense>
         <main>{children}</main>
         <Footer />
       </body>
