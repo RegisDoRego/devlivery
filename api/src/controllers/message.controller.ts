@@ -1,5 +1,6 @@
 import type { Server, Socket } from "socket.io";
 import { prisma } from "../models/index.ts";
+import type { OrderStatus } from "../generated/prisma/client.ts";
 
 async function saveMessage(message: {
   content: string;
@@ -16,13 +17,19 @@ async function saveMessage(message: {
   });
 }
 
+// CDC UC17: the thread opens when the order starts, stays readable once closed, and takes new messages only while the work goes on
+const READ_STATUSES = ["in_progress", "awaiting_validation", "closed"] as const;
+const WRITE_STATUSES = ["in_progress", "awaiting_validation"] as const;
+
 async function canAccessOrder(
   userId: number,
   orderId: number,
+  statuses: readonly OrderStatus[],
 ): Promise<boolean> {
   const order = await prisma.order.findFirst({
     where: {
       id: orderId,
+      status: { in: [...statuses] },
       OR: [{ clientId: userId }, { developer: { userId } }],
     },
   });
@@ -49,7 +56,7 @@ function toChatMessage(message: {
 export function registerMessageHandlers(io: Server, socket: Socket) {
   socket.on("order:join", async (orderId: number) => {
     try {
-      if (!(await canAccessOrder(socket.data.userId, orderId))) {
+      if (!(await canAccessOrder(socket.data.userId, orderId, READ_STATUSES))) {
         socket.emit("message:error", "Access denied");
         return;
       }
@@ -71,7 +78,9 @@ export function registerMessageHandlers(io: Server, socket: Socket) {
     "message:send",
     async ({ orderId, content }: { orderId: number; content: string }) => {
       try {
-        if (!(await canAccessOrder(socket.data.userId, orderId))) {
+        if (
+          !(await canAccessOrder(socket.data.userId, orderId, WRITE_STATUSES))
+        ) {
           socket.emit("message:error", "Access denied");
           return;
         }
