@@ -1,6 +1,9 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* Polices de la charte graphique, chargées dans layout.tsx */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,6 +29,7 @@ body {
   min-width: 100dvw;
   display: flex;
   flex-direction: column;
+  font-family: var(--font-sans);
   color: var(--foreground);
   background: #f8fafc;
   background-image: url("/filigrane-bureau.png");
@@ -39,6 +43,22 @@ body {
 
   padding: 0;
   margin: 0;
+}
+
+/* Les champs et boutons n'héritent pas de la police par défaut : on le leur demande */
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* JetBrains Mono : code, identifiants et données techniques seulement */
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
 }
 
 a {

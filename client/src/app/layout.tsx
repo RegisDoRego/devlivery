@@ -1,12 +1,22 @@
 import { Suspense } from "react";
-import { Inter } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import Header from "./components/Header/Header";
 import Footer from "./components/Footer/Footer";
 import "./globals.css";
 
+// Charte graphique : Inter pour l'interface, JetBrains Mono pour le code et les données techniques
 const inter = Inter({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
+  variable: "--font-inter",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  display: "swap",
+  variable: "--font-jetbrains-mono",
 });
 
 export default function RootLayout({
@@ -15,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body>
         {/* usePathname() in Header is only known at request time on dynamic routes (/orders/[id]) */}
         <Suspense fallback={null}>
