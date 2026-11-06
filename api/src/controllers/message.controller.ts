@@ -18,10 +18,15 @@ async function saveMessage(message: {
 }
 
 // CDC UC17: the thread opens when the order starts, stays readable once closed, and takes new messages only while the work goes on
-const READ_STATUSES = ["in_progress", "awaiting_validation", "closed"] as const;
+export const READ_STATUSES = [
+  "in_progress",
+  "awaiting_validation",
+  "closed",
+] as const;
 const WRITE_STATUSES = ["in_progress", "awaiting_validation"] as const;
 
-async function canAccessOrder(
+// Also used by GET /orders/:id so the page shows the chat under the same rule as the socket
+export async function canAccessOrder(
   userId: number,
   orderId: number,
   statuses: readonly OrderStatus[],

@@ -23,11 +23,17 @@ export type AuthenticatedUser = {
   availability?: "available" | "unavailable";
 };
 
+// Statuts d'une commande, comme l'enum OrderStatus de Prisma
+export type OrderStatus =
+  "searching" | "in_progress" | "awaiting_validation" | "closed" | "cancelled";
+
 export type Orders = {
   id: number;
   title: string;
   description: string;
   stackId: number;
+  status: OrderStatus;
   stack: Stack;
-  client: Client;
+  client: { firstname: string; lastname: string };
+  canChat?: boolean; // envoyé seulement par GET /orders/:id
 };

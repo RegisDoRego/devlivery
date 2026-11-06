@@ -6,6 +6,7 @@ import {
   UnauthorizedError,
   ForbiddenError,
 } from "../lib/errors.ts";
+import { canAccessOrder, READ_STATUSES } from "./message.controller.ts";
 
 export async function createOrder(req: Request, res: Response) {
   // 1.QUI? L'utilisateur connecté
@@ -132,5 +133,8 @@ export async function getOrderById(req: Request, res: Response) {
     throw new ForbiddenError("User not authorized to view this order");
   }
 
-  res.status(200).json(orderById);
+  // Chat : seulement le client et le développeur de la commande, une fois celle-ci démarrée (même règle que le socket)
+  const canChat = await canAccessOrder(userId, id, READ_STATUSES);
+
+  res.status(200).json({ ...orderById, canChat });
 }

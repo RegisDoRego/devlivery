@@ -8,6 +8,19 @@
   margin: 0 auto;
 }
 
+/* Deux colonnes : la commande à gauche, la messagerie à droite ; une seule colonne sur petit écran */
+.layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+/* min-width: 0 empêche un long message de faire déborder la colonne */
+.chatColumn {
+  min-width: 0;
+}
+
 .orderCard {
   display: flex;
   flex-direction: column;
@@ -21,6 +34,12 @@
 
 .orderCard p {
   color: var(--slate-600);
+}
+
+/* Étape en cours : écrite en clair, jamais la couleur seule */
+.orderCard .step {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .button {
@@ -37,4 +56,13 @@
 
 .button:hover {
   background: var(--teal-800);
+}
+
+/* Messagerie pas encore ouverte : encadré d'information gris */
+.chatClosed {
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-box);
+  color: var(--slate-600);
 }
