@@ -1,77 +1,103 @@
+/* Carte développeur : valeurs de la maquette « Liste des développeurs » */
 .devCards {
-  border: 1px solid #e3e8ef;
-  border-radius: 10px;
-  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%; /* remplit la case de la grille : cartes de même hauteur */
+  padding: 22px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 .header {
   display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--slate-200);
+  color: var(--slate-700);
+  font-size: 19px;
+  font-weight: 700;
 }
 
 .name {
-  margin: 10px;
-  font-size: 1.25rem;
-  font-weight: 100;
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .specialities {
-  margin: 10px;
-  font-size: 1rem;
+  font-size: 14px;
+  color: var(--slate-600);
 }
 
+/* Tags de stack : neutres, coins de 6 px */
 .stackChoice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
   list-style: none;
 }
 
 .stackChoice li {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #e3e8ef;
-  border-radius: 8px;
-  background: #fff;
-  color: #050505;
-  font-size: 1.25rem;
-  font-weight: 100;
-  margin: 10px;
-  padding: 5px;
+  padding: 3px 10px;
+  border: 1px solid var(--slate-300);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--slate-700);
+  font-size: 13px;
+  font-weight: 500;
 }
 
-.avatar {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50px;
-  background: #0f766e;
-  color: #fff;
-  font-size: 1.25rem;
-  font-weight: 100;
-  margin: 20px;
-  padding: 25px;
+/* Bouton « Voir / Réduire » des stacks : un simple lien */
+.availability {
+  border: none;
+  background: none;
+  color: var(--teal-700);
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .infos {
   display: flex;
-  padding: 10px;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 15px;
+  color: var(--ink);
 }
 
 .price,
 .note,
 .responseTime {
-  font-weight: bold;
+  font-weight: 700;
 }
 
 .button {
-  display: block;
-  background: #0f766e;
-  color: #fff;
-  padding: 10px;
-  margin: 10px auto;
-  border-radius: 8px;
-  width: 10vw;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: auto; /* pousse le bouton en bas de la carte */
+  border-radius: var(--radius-button);
+  background: var(--teal-700);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.button:hover {
+  background: var(--teal-800);
 }
