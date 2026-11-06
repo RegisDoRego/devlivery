@@ -45,7 +45,7 @@ export default function Login() {
       {
         /*si on est dev vers dashboard dev, si pas de profil dev dashboard client */
       }
-      if (data.accountType === "developer") {
+      if (data.role === "developer") {
         router.push("/dashboard/developer");
       } else {
         router.push("/dashboard/client");

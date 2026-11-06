@@ -18,5 +18,7 @@ export type AuthenticatedUser = {
   firstname: string;
   lastname: string;
   email: string;
-  accountType: "client" | "developer";
+  hasDeveloperProfile: boolean;
+  role: "client" | "developer";
+  availability?: "available" | "unavailable";
 };
