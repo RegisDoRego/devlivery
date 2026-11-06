@@ -3,6 +3,7 @@ import style from "./open.module.css";
 import { useEffect, useState } from "react";
 import { getOpenOrders, getAllStacks } from "@/app/lib/api";
 import { Orders, Stack } from "@/types/types";
+import Link from "next/link";
 
 export default function OpenOrders() {
   const [orders, setOrders] = useState<Orders[]>([]);
@@ -78,6 +79,7 @@ export default function OpenOrders() {
             <p>Léa M. ·⭐ 4,8 comme cliente</p>
             <div className={style.progress}></div>{" "}
             <p>Etape 1 sur 4 · A la recherche d'un développeur</p>
+            <Link href={`/orders/${order.id}`}>Voir</Link>
             <button className={style.button}>Me proposer 45 €</button>
           </article>
         ))}

@@ -29,4 +29,5 @@ export type Orders = {
   description: string;
   stackId: number;
   stack: Stack;
+  client: Client;
 };

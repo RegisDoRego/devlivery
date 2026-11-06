@@ -1,11 +1,12 @@
 "use client";
-
-import { Suspense } from "react";
+import style from "./view.module.css";
+import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Chat from "../../components/Chat/Chat";
+import { Orders } from "@/types/types";
+import { getOrderById } from "@/app/lib/api";
 
-export default function OrderPage() {
-  // useParams() is only known at request time: it must sit under a Suspense boundary to build
+export default function ViewOrder() {
   return (
     <Suspense fallback={null}>
       <OrderContent />
@@ -15,16 +16,44 @@ export default function OrderPage() {
 
 function OrderContent() {
   const { id } = useParams<{ id: string }>();
-  const orderId = Number(id);
+  const [order, setOrder] = useState<Orders | null>(null);
+  const [error, setError] = useState("");
 
-  if (!Number.isInteger(orderId) || orderId <= 0) {
-    return <p>Commande introuvable</p>;
-  }
+  useEffect(() => {
+    async function loadOrder() {
+      try {
+        const response = await getOrderById(Number(id));
+        setOrder(response);
+      } catch (err) {
+        console.error(err);
+        setError("Commande introuvable");
+      }
+    }
+    loadOrder();
+  }, [id]);
+
+  if (error) return <p>{error}</p>;
+  if (!order) return <p>Chargement…</p>;
+
+  const { id: orderId, title, description, stack, client } = order;
 
   return (
-    <main>
-      <h1>Commande n°{orderId}</h1>
-      <Chat orderId={orderId} />
-    </main>
+    <section className={style.orderBoard}>
+      <h1>Commande</h1>
+      <article className={style.orderCard}>
+        <h3>{title}</h3>
+        <p>{stack.name}</p> <p>Publiée il y a 10 min</p>
+        <p>{description}</p>
+        <p>
+          {client.firstname} {client.lastname.charAt(0)} ·⭐ 4,8 comme cliente
+        </p>
+        <div className={style.progress}></div>{" "}
+        <p>Etape 1 sur 4 · A la recherche d'un développeur</p>
+        <button className={style.button}>Me proposer 45 €</button>
+      </article>
+      <article>
+        <Chat orderId={orderId} />
+      </article>
+    </section>
   );
 }

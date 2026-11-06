@@ -55,3 +55,14 @@ export async function getOpenOrders(): Promise<Orders[]> {
   }
   return response.json();
 }
+
+export async function getOrderById(id: number): Promise<Orders> {
+  const response = await fetch(`${API_URL}/orders/${id}`, {
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Impossible de récupérer la commande(${response.status})`);
+  }
+  return response.json();
+}
