@@ -23,6 +23,7 @@ services:
       CLIENT_URL: ${CLIENT_URL}
     volumes:
       - ./api/src:/app/src
+      - ./api/prisma:/app/prisma
 
 
   client: 
