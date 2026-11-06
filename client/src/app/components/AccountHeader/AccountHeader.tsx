@@ -3,6 +3,7 @@
 import style from "./accountHeader.module.css";
 import Image from "next/image";
 import Link from "next/link";
+import { API_URL } from "@/app/lib/api";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import ToggleButton from "../ToggleButton/toggleButton";
@@ -19,11 +20,8 @@ export default function Account() {
   const hasDeveloperProfile = user?.hasDeveloperProfile ?? false;
 
   useEffect(() => {
-    //On récupère l'adresse du backend depuis ton fichier .env
-    const apiUrl = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api`;
-
     //On demande au backend les informations de l'utilisateur connecté
-    fetch(`${apiUrl}/auth/me`, {
+    fetch(`${API_URL}/auth/me`, {
       credentials: "include",
     })
       .then((res) => {
@@ -50,7 +48,7 @@ export default function Account() {
     // S'il est indisponible, on demande à passer disponible.
     const newAvailability = isAvailable ? "unavailable" : "available";
     try {
-      const response = await fetch(`${apiUrl}/developers/me/availability`, {
+      const response = await fetch(`${API_URL}/developers/me/availability`, {
         method: "PATCH",
         credentials: "include",
         headers: {

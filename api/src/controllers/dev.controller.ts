@@ -1,6 +1,11 @@
 import type { Request, Response } from "express";
 import { prisma } from "../models/index.ts";
-import { NotFoundError, UnauthorizedError } from "../lib/errors.ts";
+import {
+  NotFoundError,
+  UnauthorizedError,
+  BadRequestError,
+  ForbiddenError,
+} from "../lib/errors.ts";
 
 export async function getAll(req: Request, res: Response) {
   // Récupérer tous les devs depuis la BDD
@@ -75,25 +80,38 @@ export async function getAllAvailable(req: Request, res: Response) {
   // On retourne toutes les stacks
   res.status(200).json(devs);
 }
-
+// Met à jour la disponibilité d'un développeur
 export async function updateAvailability(req: Request, res: Response) {
+  // On va chercher l'id dans la session
   const userId = req.session.userId;
 
+  //Pas de session, l'utilisateur n'est pas connecté
   if (!userId) {
     throw new UnauthorizedError("Utilisateur non authentifié");
+  }
+  // On regarde si l'utilisateur a un profil développeur
+  const profile = await prisma.developerProfile.findUnique({
+    where: { userId },
+  });
+  // On lance une erreur s'il n'a pas de profil développeur
+  if (!profile) {
+    throw new ForbiddenError("Profil développeur requis");
   }
 
   const { availability } = req.body;
 
+  // On accepte que les valeurs available et unavailable sinon erreur
   if (!["available", "unavailable"].includes(availability)) {
-    throw new Error("Disponibilité invalide");
+    throw new BadRequestError("Disponibilité invalide");
   }
 
+  // On met à jour la disponibilité en BDD
   const dev = await prisma.developerProfile.update({
     where: { userId },
     data: { availability },
   });
 
+  // On renvoie la nouvelle disponibilité
   res.status(200).json({
     availability: dev.availability,
   });
