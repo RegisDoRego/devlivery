@@ -1,11 +1,11 @@
 ### GET all devs - attendu - 200 OK
-GET http://localhost:3001/api/devs
+GET http://localhost:3001/api/developers
 content-type: application/json
 
 ### GET one devs - attendu - 200 OK
-GET http://localhost:3001/api/devs/2
+GET http://localhost:3001/api/developers/2
 content-type: application/json
 
 ### GET all available devs - attendu - 200 OK
-GET  http://localhost:3001/api/devs/avail
+GET  http://localhost:3001/api/developers/avail
 content-type: application/json
