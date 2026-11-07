@@ -23,6 +23,11 @@ export type AuthenticatedUser = {
   availability?: "available" | "unavailable";
 };
 
+export type Client = {
+  firstname: string;
+  lastname: string;
+};
+
 export type Orders = {
   id: number;
   title: string;

@@ -1,6 +1,7 @@
 import type { Server, Socket } from "socket.io";
 import { prisma } from "../models/index.ts";
 import type { OrderStatus } from "../generated/prisma/client.ts";
+import { notifyUser } from "../lib/notify.ts";
 
 async function saveMessage(message: {
   content: string;
@@ -25,15 +26,15 @@ async function canAccessOrder(
   userId: number,
   orderId: number,
   statuses: readonly OrderStatus[],
-): Promise<boolean> {
-  const order = await prisma.order.findFirst({
+) {
+  return prisma.order.findFirst({
     where: {
       id: orderId,
       status: { in: [...statuses] },
       OR: [{ clientId: userId }, { developer: { userId } }],
     },
+    include: { developer: { select: { userId: true } } },
   });
-  return order !== null;
 }
 
 // Only "Firstname L." leaves the server: the full last name is never sent (RG13)
@@ -78,9 +79,12 @@ export function registerMessageHandlers(io: Server, socket: Socket) {
     "message:send",
     async ({ orderId, content }: { orderId: number; content: string }) => {
       try {
-        if (
-          !(await canAccessOrder(socket.data.userId, orderId, WRITE_STATUSES))
-        ) {
+        const order = await canAccessOrder(
+          socket.data.userId,
+          orderId,
+          WRITE_STATUSES,
+        );
+        if (!order) {
           socket.emit("message:error", "Access denied");
           return;
         }
@@ -89,6 +93,19 @@ export function registerMessageHandlers(io: Server, socket: Socket) {
           authorId: socket.data.userId,
           content,
         });
+        const recipientId =
+          order.clientId === socket.data.userId
+            ? order.developer?.userId
+            : order.clientId;
+
+        if (recipientId) {
+          notifyUser(recipientId, {
+            type: "message:new",
+            orderId,
+            text: `Nouveau message de ${toChatMessage(saved).authorName}`,
+            createdAt: new Date(),
+          });
+        }
         io.to(`order:${orderId}`).emit("message:new", toChatMessage(saved));
       } catch (error) {
         console.error("Message not saved", error);
@@ -96,4 +113,8 @@ export function registerMessageHandlers(io: Server, socket: Socket) {
       }
     },
   );
+
+  socket.on("order:leave", (orderId: number) => {
+    socket.leave(`order:${orderId}`);
+  });
 }
