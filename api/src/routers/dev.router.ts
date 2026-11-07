@@ -10,5 +10,4 @@ router.get("/developers", devController.getAll);
 router.get("/developers/avail", devController.getAllAvailable);
 router.get("/developers/:id", devController.getDev);
 router.patch("/developers/me/availability", devController.updateAvailability);
-
-// router.patch("/developers/me", isAuthenticated, isDeveloper, devController.updateMyProfile);
+router.patch("/developers/me", isAuthenticated, isDeveloper, devController.updateMyProfile);
