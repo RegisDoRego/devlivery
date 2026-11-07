@@ -90,7 +90,7 @@ export default function Account() {
             <Link href="/TODO">Historique</Link>
           </li>
           <li>
-            <Link href="/profile" aria-current="page">
+            <Link href="/dashboard/profile" aria-current="page">
               Mon profil
             </Link>
           </li>

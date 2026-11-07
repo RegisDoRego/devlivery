@@ -1,8 +1,8 @@
-import AccountHeader from "../components/AccountHeader/AccountHeader";
+import AccountHeader from "../../components/AccountHeader/AccountHeader";
 import style from "../profile/profile.module.css";
-import SpecialityToggle from "../components/SpecialityToggle/specialityToggle";
+import SpecialityToggle from "../../components/SpecialityToggle/specialityToggle";
 
-export default function account() {
+export default function ProfilePage() {
   return (
     <>
       <AccountHeader />
