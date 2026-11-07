@@ -1,4 +1,5 @@
-import { Devs, AuthenticatedUser, Stack, Orders } from "../../types/types";
+import { Devs, Orders, UpdateProfileData } from "../../types/types";
+
 
 export const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api`;
 
@@ -56,3 +57,30 @@ export async function getOpenOrders(): Promise<Orders[]> {
   return response.json();
 }
 
+
+export async function getMyProfile(): Promise<Devs> {
+  const response = await fetch(`${API_URL}/developers/me`, {
+    credentials:"include",
+  });
+
+  if (!response.ok) {
+    throw new Error("Impossible de récupérer l'utilisateur connecté");
+  }
+  return response.json();
+}
+
+export async function updateMyProfile(data: UpdateProfileData): Promise<Devs> {
+  const response = await fetch(`${API_URL}/developers/me`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+
+  });
+
+  if (!response.ok) {
+    throw new Error("Impossible de mettre à jour vos informations")
+  }
+
+  return response.json();
+  }

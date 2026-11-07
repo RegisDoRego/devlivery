@@ -2,6 +2,7 @@ import style from "../developer/developer.module.css";
 import AccountHeader from "../../components/AccountHeader/AccountHeader";
 import Link from "next/link";
 import UserWelcomeTitle from "../../components/UserWelcomeTitle/UserWelcomeTitle";
+import DeveloperStats from "@/app/components/DeveloperStats/DeveloperStats";
 
 export default function DashboardClient() {
   return (
@@ -18,9 +19,7 @@ export default function DashboardClient() {
       </div>
 
       <div className={style.orderCards}>
-        <article className={style.card}>
-          Tarif Horaire<span>45 €</span>
-        </article>
+        <DeveloperStats />
         <article className={style.card}>
           Commandes réalisées<span>1</span>
         </article>

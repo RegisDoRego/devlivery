@@ -30,3 +30,9 @@ export type Orders = {
   stackId: number;
   stack: Stack;
 };
+
+export type UpdateProfileData = {
+  priceHour: number;
+  specialities: string[];
+  stacks: number[];
+};

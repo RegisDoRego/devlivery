@@ -1,8 +1,53 @@
+"use client"
+
 import AccountHeader from "../../components/AccountHeader/AccountHeader";
 import style from "../profile/profile.module.css";
 import SpecialityToggle from "../../components/SpecialityToggle/specialityToggle";
+import React, { useState, useEffect } from "react";
+import { Devs } from "@/types/types";
+import { getMyProfile, updateMyProfile} from "@/app/lib/api";
 
 export default function ProfilePage() {
+
+  const [profile, setProfile] = useState<Devs | null>(null);
+  const [priceHour, setPriceHour] = useState("");
+
+  useEffect(() => {
+    async function loadProfile() {
+      try{
+        const response = await getMyProfile();
+      setProfile(response); 
+      setPriceHour(response.priceHour);
+
+      } catch (error) {
+        console.error("Erreur lors du chargement du profil:", error);
+      }
+    }
+    loadProfile();
+  }, []);
+
+    if (!profile) {
+  return <p>Chargement du profil…</p>;
+}
+
+async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+  event.preventDefault();
+
+  if (!profile) return;
+
+  try {
+    const updatedProfile = await updateMyProfile({
+      priceHour: Number(priceHour),
+      specialities: profile.specialities.map((item) => item.speciality),
+      stacks: profile.stacks.map((item) => item.stack.id), 
+    });
+
+  setProfile(updatedProfile);
+  } catch(error) {
+        console.error("Erreur lors de l'enregistrement du profil :", error);
+  }
+}
+
   return (
     <>
       <AccountHeader />
@@ -15,17 +60,17 @@ export default function ProfilePage() {
         </p>
 
         <section className={style.layout}>
-          <div className={style.presentationCard}>
+          <form className={style.presentationCard} onSubmit={handleSubmit}>
             <div className={style.profileHeader}>
               <article className={style.avatar}>
-                <p>K</p>
+                <p>{profile.user.firstname[0]}</p>
               </article>
-              <article className={style.names}>Karim D.</article>
+              <article className={style.names}>{profile.user.firstname} {profile.user.lastname[0]}.</article>
             </div>
 
             <div className={style.name}>
-              <article className={style.firstName}>Karim</article>
-              <article className={style.lastName}>Delmas</article>
+              <article className={style.firstName}>{profile.user.firstname}</article>
+              <article className={style.lastName}>{profile.user.lastname}</article>
             </div>
 
             <div className={style.stacks}>
@@ -93,7 +138,15 @@ export default function ProfilePage() {
 
             <div className={style.price}>
               <p>Tarif horaire</p>
-              <p className={style.amount}>45</p>
+
+              <input
+              type="number" 
+              className={style.amount}
+              value={priceHour}
+              onChange={(event) => setPriceHour(event.target.value)}
+              />
+  
+
               <p>€ / heure</p>
               <p>
                 Définissez votre tarif horaire. Le prix de la commande est figé
@@ -102,16 +155,23 @@ export default function ProfilePage() {
             </div>
 
             <div className={style.button}>
-              <button className={style.register}>Enregistrer</button>
-              <button className={style.cancel}>Annuler</button>
+              <button 
+              type="submit"
+              className={style.register}>Enregistrer
+              </button>
+
+              <button 
+              type="button"
+              className={style.cancel}>Annuler
+              </button>
             </div>
-          </div>
+          </form>
 
           <div className={style.sideCard}>
             <article className={style.avatar}>
-              <p>K</p>
+              <p>{profile.user.firstname[0]}</p>
             </article>
-            <article className={style.name}>Karim D.</article>
+            <article className={style.name}>{profile.user.firstname} {profile.user.lastname[0]}.</article>
           </div>
         </section>
       </main>
