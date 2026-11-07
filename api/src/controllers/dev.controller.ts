@@ -116,3 +116,36 @@ export async function updateAvailability(req: Request, res: Response) {
     availability: dev.availability,
   });
 }
+
+export async function getMyProfile(req: Request, res: Response) {
+  // On va chercher l'id dans la session
+  const userId = req.session.userId;
+  
+  //Pas de session, l'utilisateur n'est pas connecté
+  if (!userId) {
+    throw new UnauthorizedError("Utilisateur non authentifié");
+  }
+
+  // On regarde si l'utilisateur a un profil développeur
+  const profile = await prisma.developerProfile.findUnique({
+    where: { userId },
+    include: {
+      user: {
+        omit: {
+          password: true,
+          email: true,
+          stripeCustomerId: true,
+          stripePaymentMethodId: true,
+        },
+      },
+      stacks: { include: { stack: true } },
+      specialities: true,
+    },
+  });
+  // On lance une erreur s'il n'a pas de profil développeur
+  if (!profile) {
+    throw new ForbiddenError("Profil développeur requis");
+  }
+
+}
+
