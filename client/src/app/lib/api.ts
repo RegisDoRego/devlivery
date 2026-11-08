@@ -66,3 +66,14 @@ export async function getOrderById(id: number): Promise<Orders> {
   }
   return response.json();
 }
+
+export async function proposeOnOrder(id: number): Promise<void> {
+  const response = await fetch(`${API_URL}/orders/${id}/propose`, {
+    method: "POST",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Impossible d'envoyer la proposition(${response.status})`);
+  }
+}

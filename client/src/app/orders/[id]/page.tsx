@@ -4,7 +4,8 @@ import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Chat from "../../components/Chat/Chat";
 import { Orders } from "@/types/types";
-import { getOrderById } from "@/app/lib/api";
+import { getOrderById, proposeOnOrder } from "@/app/lib/api";
+import { getAuthenticatedUser } from "@/app/lib/auth";
 
 export default function ViewOrder() {
   return (
@@ -18,6 +19,8 @@ function OrderContent() {
   const { id } = useParams<{ id: string }>();
   const [order, setOrder] = useState<Orders | null>(null);
   const [error, setError] = useState("");
+  const [priceHour, setPriceHour] = useState<string | null>(null);
+  const [proposal, setProposal] = useState<"idle" | "sent" | "error">("idle");
 
   useEffect(() => {
     async function loadOrder() {
@@ -32,8 +35,24 @@ function OrderContent() {
     loadOrder();
   }, [id]);
 
+  useEffect(() => {
+    getAuthenticatedUser()
+      .then((user) => setPriceHour(user.priceHour ?? null))
+      .catch(() => setPriceHour(null)); // keep the button usable without a price
+  }, []);
+
   if (error) return <p>{error}</p>;
   if (!order) return <p>Chargement…</p>;
+
+  async function handlePropose() {
+    try {
+      await proposeOnOrder(orderId);
+      setProposal("sent");
+    } catch (err) {
+      console.error(err);
+      setProposal("error");
+    }
+  }
 
   const { id: orderId, title, description, stack, client } = order;
 
@@ -48,8 +67,19 @@ function OrderContent() {
           {client.firstname} {client.lastname.charAt(0)} ·⭐ 4,8 comme cliente
         </p>
         <div className={style.progress}></div>{" "}
-        <p>Etape 1 sur 4 · A la recherche d'un développeur</p>
-        <button className={style.button}>Me proposer 45 €</button>
+        <p>Étape 1 sur 4 · A la recherche d'un développeur</p>
+        <button
+          className={style.button}
+          onClick={handlePropose}
+          disabled={proposal === "sent"}
+        >
+          {proposal === "sent"
+            ? "Proposition envoyée"
+            : priceHour
+              ? `Me proposer ${priceHour} € / h`
+              : "Me proposer"}
+        </button>
+        {proposal === "error" && <p>Impossible d'envoyer la proposition</p>}
       </article>
       <article>
         <Chat orderId={orderId} />

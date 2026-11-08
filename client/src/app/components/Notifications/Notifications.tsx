@@ -9,7 +9,7 @@ import styles from "./notifications.module.css";
 
 // Not named "Notification": that name is the browser's Notification API type
 type AppNotification = {
-  type: "message:new" | "order:status";
+  type: "message:new" | "order:status" | "order:proposal";
   orderId: number;
   text: string;
   createdAt: string; // a Date on the API side, a string once sent as JSON
@@ -34,7 +34,11 @@ export default function Notifications() {
   useEffect(() => {
     const onNotification = (notification: AppNotification) => {
       // Already reading this order's chat: no toast needed
-      if (pathnameRef.current === `/orders/${notification.orderId}`) return;
+      if (
+        notification.type === "message:new" &&
+        pathnameRef.current === `/orders/${notification.orderId}`
+      )
+        return;
 
       const key = Date.now() + Math.random();
       setToasts((previous) => [{ ...notification, key }, ...previous]);

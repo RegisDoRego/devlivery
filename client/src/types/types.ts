@@ -21,6 +21,7 @@ export type AuthenticatedUser = {
   hasDeveloperProfile: boolean;
   role: "client" | "developer";
   availability?: "available" | "unavailable";
+  priceHour?: string;
 };
 
 export type Client = {

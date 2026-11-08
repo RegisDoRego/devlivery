@@ -1,7 +1,7 @@
 import { io } from "../socket.ts";
 
 export type Notification = {
-  type: "message:new" | "order:status";
+  type: "message:new" | "order:status" | "order:proposal";
   orderId: number;
   text: string;
   createdAt: Date;
