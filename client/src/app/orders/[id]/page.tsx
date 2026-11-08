@@ -3,9 +3,17 @@ import style from "./view.module.css";
 import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Chat from "../../components/Chat/Chat";
-import { Orders } from "@/types/types";
-import { getOrderById, proposeOnOrder } from "@/app/lib/api";
+import { AuthenticatedUser, Orders, Proposal } from "@/types/types";
+import {
+  acceptProposal,
+  declineProposal,
+  getOrderById,
+  getOrderProposals,
+  proposeOnOrder,
+} from "@/app/lib/api";
 import { getAuthenticatedUser } from "@/app/lib/auth";
+import { socket } from "@/app/lib/socket";
+import { formatPrice } from "@/app/lib/format";
 
 export default function ViewOrder() {
   return (
@@ -19,8 +27,14 @@ function OrderContent() {
   const { id } = useParams<{ id: string }>();
   const [order, setOrder] = useState<Orders | null>(null);
   const [error, setError] = useState("");
-  const [priceHour, setPriceHour] = useState<string | null>(null);
-  const [proposal, setProposal] = useState<"idle" | "sent" | "error">("idle");
+  const [user, setUser] = useState<AuthenticatedUser | null>(null);
+  const [proposalStatus, setProposalStatus] = useState<
+    "idle" | "sent" | "error"
+  >("idle");
+  const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [answeringId, setAnsweringId] = useState<number | null>(null);
+  const [answerError, setAnswerError] = useState("");
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     async function loadOrder() {
@@ -37,24 +51,117 @@ function OrderContent() {
 
   useEffect(() => {
     getAuthenticatedUser()
-      .then((user) => setPriceHour(user.priceHour ?? null))
-      .catch(() => setPriceHour(null)); // keep the button usable without a price
+      .then(setUser)
+      .catch(() => setUser(null));
   }, []);
+
+  // Proposals expire after 15 min: re-check every 30 s so expired ones disappear
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    getOrderProposals(Number(id))
+      .then(setProposals)
+      .catch(() => {}); // 403 for a developer viewing the order: nothing to show
+  }, [id]);
+
+  useEffect(() => {
+    const onProposal = (incoming: Proposal) => {
+      if (incoming.orderId !== Number(id)) return;
+      setProposals((previous) =>
+        previous.some((p) => p.id === incoming.id)
+          ? previous
+          : [...previous, incoming],
+      );
+    };
+
+    socket.on("proposal:new", onProposal);
+    return () => {
+      socket.off("proposal:new", onProposal);
+    };
+  }, [id]);
+
+  // Côté dev, le client a répondu à la proposition
+
+  useEffect(() => {
+    const onNotification = async (notification: {
+      type: string;
+      orderId: number;
+    }) => {
+      if (
+        notification.type !== "order:status" ||
+        notification.orderId !== Number(id)
+      )
+        return;
+      setProposalStatus("idle"); // declined: the button is usable again
+      try {
+        setOrder(await getOrderById(Number(id))); // accepted: new status → Chat remounts
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    socket.on("notification", onNotification);
+    return () => {
+      socket.off("notification", onNotification);
+    };
+  }, [id]);
 
   if (error) return <p>{error}</p>;
   if (!order) return <p>Chargement…</p>;
 
+  const { id: orderId, title, description, stack, client } = order;
+  const activeProposals = proposals.filter(
+    (proposal) => new Date(proposal.expiresAt).getTime() > now,
+  );
+
   async function handlePropose() {
     try {
       await proposeOnOrder(orderId);
-      setProposal("sent");
+      setProposalStatus("sent");
     } catch (err) {
       console.error(err);
-      setProposal("error");
+      setProposalStatus("error");
     }
   }
 
-  const { id: orderId, title, description, stack, client } = order;
+  async function handleDecline(proposalId: number) {
+    setAnsweringId(proposalId);
+    setAnswerError("");
+    try {
+      await declineProposal(proposalId);
+      setProposals((previous) => previous.filter((p) => p.id !== proposalId));
+    } catch (err) {
+      console.error(err);
+      setAnswerError("Impossible de refuser la proposition");
+    } finally {
+      setAnsweringId(null);
+    }
+  }
+
+  async function handleAccept(proposalId: number) {
+    setAnsweringId(proposalId);
+    setAnswerError("");
+    try {
+      await acceptProposal(proposalId);
+    } catch (err) {
+      console.error(err);
+      setAnswerError("Impossible d'accepter la proposition");
+      setAnsweringId(null);
+      return;
+    }
+
+    // Acceptée : plus rien à choisir, et la commande a changé de statut
+    setProposals([]);
+    setAnsweringId(null);
+    try {
+      setOrder(await getOrderById(orderId));
+    } catch (err) {
+      console.error(err); // the acceptance did go through: don't show an acceptance error
+    }
+  }
 
   return (
     <section className={style.orderBoard}>
@@ -68,21 +175,46 @@ function OrderContent() {
         </p>
         <div className={style.progress}></div>{" "}
         <p>Étape 1 sur 4 · A la recherche d'un développeur</p>
-        <button
-          className={style.button}
-          onClick={handlePropose}
-          disabled={proposal === "sent"}
-        >
-          {proposal === "sent"
-            ? "Proposition envoyée"
-            : priceHour
-              ? `Me proposer ${priceHour} € / h`
-              : "Me proposer"}
-        </button>
-        {proposal === "error" && <p>Impossible d'envoyer la proposition</p>}
+        {order.status === "searching" && user?.role === "developer" && (
+          <button
+            className={style.button}
+            onClick={handlePropose}
+            disabled={proposalStatus === "sent"}
+          >
+            {proposalStatus === "sent"
+              ? "Proposition envoyée"
+              : user?.priceHour
+                ? `Me proposer ${formatPrice(user.priceHour)} € / h`
+                : "Me proposer"}
+          </button>
+        )}
+        {proposalStatus === "error" && (
+          <p>Impossible d'envoyer la proposition</p>
+        )}
+        {order.status === "searching" &&
+          activeProposals.map((proposal) => (
+            <div key={proposal.id}>
+              <p>{proposal.developerName} se propose</p>
+              <button
+                onClick={() => handleAccept(proposal.id)}
+                disabled={answeringId !== null}
+              >
+                {answeringId === proposal.id
+                  ? "…"
+                  : `Accepter ${formatPrice(proposal.priceHour)} € / h`}
+              </button>
+              <button
+                onClick={() => handleDecline(proposal.id)}
+                disabled={answeringId !== null}
+              >
+                {answeringId === proposal.id ? "…" : "Refuser"}
+              </button>
+            </div>
+          ))}
+        {answerError && <p>{answerError}</p>}
       </article>
       <article>
-        <Chat orderId={orderId} />
+        <Chat key={order.status} orderId={orderId} />
       </article>
     </section>
   );

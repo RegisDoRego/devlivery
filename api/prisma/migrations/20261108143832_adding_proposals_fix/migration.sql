@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "proposals" ALTER COLUMN "responded_at" SET DATA TYPE TIMESTAMPTZ,
+ALTER COLUMN "expires_at" SET DATA TYPE TIMESTAMPTZ;

@@ -19,3 +19,8 @@ router.post(
   isDeveloper,
   orderController.proposeOnOrder,
 );
+router.get(
+  "/orders/:id/proposals",
+  isAuthenticated,
+  orderController.getOrderProposals,
+);

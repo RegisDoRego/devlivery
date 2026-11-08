@@ -36,4 +36,18 @@ export type Orders = {
   stackId: number;
   stack: Stack;
   client: Client;
+  status:
+    | "searching"
+    | "in_progress"
+    | "awaiting_validation"
+    | "closed"
+    | "cancelled";
+};
+
+export type Proposal = {
+  id: number;
+  orderId: number;
+  developerName: string;
+  priceHour: number;
+  expiresAt: string; // a Date on the API side, a string once sent as JSON
 };

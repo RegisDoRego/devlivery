@@ -8,6 +8,7 @@ import {
   ConflictError,
 } from "../lib/errors.ts";
 import { notifyUser } from "../lib/notify.ts";
+import { io } from "../socket.ts";
 
 export async function createOrder(req: Request, res: Response) {
   // 1.QUI? L'utilisateur connecté
@@ -162,7 +163,7 @@ export async function proposeOnOrder(req: Request, res: Response) {
   }
 
   if (order.clientId === userId) {
-    throw new ForbiddenError("User not authorized to view this order");
+    throw new ForbiddenError("User cannot propose on their own orders");
   }
 
   if (!order.isOpen || order.status !== "searching") {
@@ -175,17 +176,98 @@ export async function proposeOnOrder(req: Request, res: Response) {
   });
 
   if (!profile) {
-    throw new ForbiddenError("User cannot propose on their own orders");
+    throw new ForbiddenError("User not authorized to view this order");
   }
 
   const developerName = `${profile.user.firstname} ${profile.user.lastname.charAt(0).toUpperCase()}.`;
+  // Un développeur ne peut avoir qu'une proposition en attente par commande
+  const existing = await prisma.proposal.findFirst({
+    where: {
+      orderId: order.id,
+      developerId: profile.id,
+      status: "pending",
+      expiresAt: { gt: new Date() },
+    },
+  });
+
+  if (existing) {
+    throw new ConflictError("Proposal already pending");
+  }
+
+  const PROPOSAL_DURATION_MS = 15 * 60 * 1000; // le client a 15 min pour répondre
+
+  const proposal = await prisma.proposal.create({
+    data: {
+      orderId: order.id,
+      developerId: profile.id,
+      initiatedBy: "developer",
+      priceHour: profile.priceHour, // copie du tarif au moment de la proposition
+      expiresAt: new Date(Date.now() + PROPOSAL_DURATION_MS),
+    },
+  });
 
   notifyUser(order.clientId, {
     type: "order:proposal",
     orderId: order.id,
-    text: `${developerName}. se propose sur « ${order.title} » (${profile.priceHour} € / h)`,
+    text: `${developerName} se propose sur « ${order.title} » (${Number(proposal.priceHour)} € / h)`,
     createdAt: new Date(),
   });
 
-  res.status(200).json({ message: "Proposal sent" });
+  io.to(`user:${order.clientId}`).emit("proposal:new", {
+    id: proposal.id,
+    orderId: order.id,
+    developerName,
+    priceHour: Number(proposal.priceHour),
+    expiresAt: proposal.expiresAt,
+  });
+
+  res.status(201).json({ message: "Proposal sent" });
+}
+
+export async function getOrderProposals(req: Request, res: Response) {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
+
+  const orderByIdSchema = z.object({
+    id: z.coerce.number().int().positive(),
+  });
+
+  const { id } = await orderByIdSchema.parseAsync(req.params);
+
+  // Rechercher la commande en base
+  const order = await prisma.order.findUnique({
+    where: {
+      id: id,
+    },
+  });
+
+  if (!order) {
+    throw new NotFoundError("Order not found");
+  }
+
+  if (order.clientId !== userId) {
+    throw new ForbiddenError("User not authorized to view this order");
+  }
+
+  const proposals = await prisma.proposal.findMany({
+    where: { orderId: id, status: "pending", expiresAt: { gt: new Date() } },
+    include: {
+      developer: {
+        include: { user: { select: { firstname: true, lastname: true } } },
+      },
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  res.status(200).json(
+    proposals.map((p) => ({
+      id: p.id,
+      orderId: p.orderId,
+      developerName: `${p.developer.user.firstname} ${p.developer.user.lastname.charAt(0).toUpperCase()}.`,
+      priceHour: Number(p.priceHour),
+      expiresAt: p.expiresAt,
+    })),
+  );
 }
