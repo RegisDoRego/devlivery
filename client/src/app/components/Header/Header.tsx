@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import style from "./header.module.css";
 import { API_URL } from "@/app/lib/api";
+import { socket } from "@/app/lib/socket";
 
 export default function Header() {
   const pathname = usePathname();
@@ -36,6 +37,7 @@ export default function Header() {
           router.replace("/");
           setIsLogout(false);
         }, 2000);
+        socket.disconnect();
       }
     } catch (error) {
       console.error("Erreur lors de la déconnexion :", error);

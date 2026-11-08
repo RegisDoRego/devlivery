@@ -21,6 +21,12 @@ export type AuthenticatedUser = {
   hasDeveloperProfile: boolean;
   role: "client" | "developer";
   availability?: "available" | "unavailable";
+  priceHour?: string;
+};
+
+export type Client = {
+  firstname: string;
+  lastname: string;
 };
 
 // Statuts d'une commande, comme l'enum OrderStatus de Prisma
@@ -34,6 +40,14 @@ export type Orders = {
   stackId: number;
   status: OrderStatus;
   stack: Stack;
-  client: { firstname: string; lastname: string };
+  client: Client;
   canChat?: boolean; // envoyé seulement par GET /orders/:id
+};
+
+export type Proposal = {
+  id: number;
+  orderId: number;
+  developerName: string;
+  priceHour: number;
+  expiresAt: string; // a Date on the API side, a string once sent as JSON
 };

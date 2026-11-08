@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Header from "./components/Header/Header";
 import Footer from "./components/Footer/Footer";
+import Notifications from "./components/Notifications/Notifications";
 import "./globals.css";
 
 // Charte graphique : Inter pour l'interface, JetBrains Mono pour le code et les données techniques
@@ -30,6 +31,7 @@ export default function RootLayout({
         {/* usePathname() in Header is only known at request time on dynamic routes (/orders/[id]) */}
         <Suspense fallback={null}>
           <Header />
+          <Notifications />
         </Suspense>
         <main>{children}</main>
         <Footer />
