@@ -5,6 +5,7 @@ import {
   Orders,
   Proposal,
 } from "../../types/types";
+import { APIError } from "@/types/api";
 
 export const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api`;
 
@@ -29,7 +30,7 @@ export async function getDevById(id: number): Promise<Devs> {
   return response.json();
 }
 
-export async function getAllStacks() {
+export async function getAllStacks(): Promise<Stack[]> {
   const response = await fetch(`${API_URL}/stacks`);
 
   if (!response.ok) {
@@ -117,4 +118,28 @@ export async function declineProposal(id: number): Promise<void> {
   if (!response.ok) {
     throw new Error(`Impossible de refuser la proposition(${response.status})`);
   }
+}
+
+export async function createOrder(input: {
+  title: string;
+  description: string;
+  stackId: number;
+}): Promise<Orders> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/orders`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    throw new Error("Impossible de contacter le serveur");
+  }
+
+  if (!response.ok) {
+    const error: APIError = await response.json();
+    throw new Error(error.error);
+  }
+  return response.json();
 }
