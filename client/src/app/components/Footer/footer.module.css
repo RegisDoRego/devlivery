@@ -1,17 +1,26 @@
 .footer {
-  position: sticky;
-  margin-top: 422;
-  padding: 50;
-  z-index: 10;
-  background: #0f172a;
-  color: #fff;
+  background: var(--ink);
+  color: var(--slate-200);
 }
 
+/* Liens alignés à droite, dans la colonne de 1 200 px */
 .legal {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  font-weight: bold;
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.legal a {
+  color: var(--slate-300);
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+}
+
+.legal a:hover {
+  color: var(--white);
 }

@@ -174,6 +174,7 @@ async function getAuthenticatedUser(req: Request) {
         select: {
           id: true,
           availability: true,
+          priceHour: true,
         },
       },
     },
@@ -197,5 +198,6 @@ export async function me(req: Request, res: Response) {
     hasDeveloperProfile: user.developerProfile !== null,
     role: accountType,
     availability: user.developerProfile?.availability,
+    priceHour: user.developerProfile?.priceHour,
   });
 }

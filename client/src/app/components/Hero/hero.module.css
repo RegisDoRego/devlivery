@@ -1,84 +1,110 @@
+/* Texte à gauche, logo à droite ; passe en colonne sur petit écran */
 .hero {
   display: flex;
-  width: 100vw;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 48px;
 }
 
 .pitch {
+  flex: 1 1 420px;
   display: flex;
   flex-direction: column;
-  width: 50vw;
-  padding: 2.5rem;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  gap: 20px;
+}
+
+/* Surtitre en capitales, précédé du trait corail */
+.motto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-600);
 }
 
 .emdash {
-  color: red;
-  margin: 0.5rem;
-  font-weight: 900;
+  color: var(--coral);
+  font-weight: 700;
 }
 
-.motto {
-  text-transform: uppercase;
-  color: #475569;
-  font-weight: 600;
-  background: #f8fafc;
-}
-
+/* Titre « Display » de la charte : 52 px sur ordinateur */
 .title {
-  margin: 5px;
+  font-size: 52px;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 
 .text {
-  color: #475569;
-  font-size: larger;
-  font-weight: 400;
-  padding: 5px;
-  background: #f8fafc;
+  max-width: 520px;
+  font-size: 18px;
+  color: var(--slate-600);
 }
 
 .logo {
+  flex: 1 1 420px;
   display: flex;
-  width: 50vw;
   justify-content: center;
+  padding: 24px;
+}
+
+.logo img {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
 }
 
 .buttons {
-  margin-top: auto;
   display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 4px;
 }
 
 .buttonClient,
 .buttonDev {
-  padding: 1rem 1.5rem;
-  border-radius: 8px;
-  font-weight: 900;
-  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: var(--radius-button);
+  font-weight: 600;
   transition:
     background-color 0.2s,
     border-color 0.2s,
     color 0.2s;
-  margin: 0.5rem;
 }
 
-.buttonDev {
-  color: #070707;
-  background: #fff;
-  border: 1px solid #070707;
-}
-
-.buttonDev:hover {
-  color: #ffffff;
-  background: #0f766e;
-}
-
+/* Bouton principal */
 .buttonClient {
-  color: #ffffff;
-  background: #0f766e;
+  color: var(--white);
+  background: var(--teal-700);
+  border: 1px solid var(--teal-700);
 }
 
 .buttonClient:hover {
-  color: #0f766e;
-  background: #ffffff;
-  border: 1px solid #0f766e;
+  background: var(--teal-800);
+  border-color: var(--teal-800);
+}
+
+/* Bouton secondaire */
+.buttonDev {
+  color: var(--slate-700);
+  background: var(--white);
+  border: 1px solid var(--slate-500);
+}
+
+.buttonDev:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* Sur mobile, le titre Display passe à 32 px */
+@media (max-width: 640px) {
+  .title {
+    font-size: 32px;
+  }
 }

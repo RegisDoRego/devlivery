@@ -1,31 +1,68 @@
+/* Suivi d'une commande : colonne de 1 080 px (charte) */
 .orderBoard {
-  border: 1px solid #c23f2e4f;
-  border-radius: 20px;
-  background: #f1f5f9;
-  border: 2px solid #e3e8ef;
-  padding: 2.5rem;
-  gap: 2rem;
-  margin-bottom: 1rem;
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
   width: 100%;
-  max-width: 80vw;
+  max-width: 1080px;
+  margin: 0 auto;
 }
 
-.button {
-  display: block;
-  background: #0f766e;
-  color: #fff;
-  padding: 10px;
-  margin: 10px auto;
-  border-radius: 8px;
-  width: 90%;
-  text-align: center;
+/* Deux colonnes : la commande à gauche, la messagerie à droite ; une seule colonne sur petit écran */
+.layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+/* min-width: 0 empêche un long message de faire déborder la colonne */
+.chatColumn {
+  min-width: 0;
 }
 
 .orderCard {
-  border: 1px solid #e3e8ef;
-  border-radius: 10px;
-  background: #fff;
-  padding: 1.5rem;
-  box-shadow: 10px 10px 10px #e3e8ef;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 28px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.orderCard p {
+  color: var(--slate-600);
+}
+
+/* Étape en cours : écrite en clair, jamais la couleur seule */
+.orderCard .step {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.button {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius-button);
+  background: var(--teal-700);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--teal-800);
+}
+
+/* Messagerie pas encore ouverte : encadré d'information gris */
+.chatClosed {
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-box);
+  color: var(--slate-600);
 }

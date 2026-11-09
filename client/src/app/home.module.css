@@ -1,53 +1,51 @@
+/* Accueil : le Hero puis deux panneaux, espacés de 56 px */
 .page {
-  --foreground: #ffffff00;
   display: flex;
-  flex: 1;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  gap: 56px;
 }
 
-.main {
-  display: flex;
-  flex: 1;
-  width: 100%;
-  max-width: 100vw;
-  background-color: var(--foreground);
-  padding: 120px 60px;
-}
-
-.fonctioning {
-  border: 1px solid #c23f2e4f;
-  border-radius: 20px;
-  background: #f1f5f9;
-  width: 50vw;
-  padding: 2.5rem;
-  gap: 2rem;
-  margin-bottom: 1rem;
-  margin: 0 auto;
-  width: 100%;
-  max-width: 1100px;
-}
-
-.title {
-  margin: 0 0 32px;
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin: 0 auto;
-  gap: 2rem;
-}
-
-.tracking {
+/* Panneau gris qui regroupe des cartes (charte : « mise en avant d'un groupe de cartes ») */
+.fonctioning,
+.devdispo {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 32px;
+  background: var(--panel);
+  border: 1px solid var(--coral-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+/* Lien "Voir plus" sur la même ligne que le titre, à droite */
+.seeMore {
+  position: absolute;
+  top: 34px;
+  right: 32px;
+  color: var(--teal-700);
+  font-size: 15px;
+  text-decoration: underline;
+}
+
+.seeMore:hover {
+  color: var(--teal-800);
+}
+
+/* Sur petit écran, le lien repasse sous le titre pour ne pas le chevaucher */
+@media (max-width: 640px) {
+  .seeMore {
+    position: static;
+  }
+}
+
+/* Les quatre étapes d'une commande */
+.tracking {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  margin: 0 0 40px;
+  list-style: none;
+  padding: 4px 0 8px;
 }
 
 .tracking li {
@@ -55,92 +53,93 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 8px;
   text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .tracker {
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #0f766e;
-  color: #fff;
-  font-size: 0.8rem;
+  background: var(--teal-700);
+  color: var(--white);
+  font-size: 12px;
   font-weight: 700;
-  z-index: 1;
 }
 
+/* Trait qui relie une étape à la suivante, derrière les disques */
 .emdash {
   position: absolute;
-  top: 14px;
+  top: 13px;
   left: 50%;
   width: 100%;
   height: 2px;
-  background: #0f766e;
+  background: var(--teal-700);
+}
+
+/* Cartes "Demande directe" et "Commande ouverte" */
+.cards {
+  display: grid;
+  /* min() : 320 px, ou toute la largeur si l'écran est plus étroit */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
 }
 
 .directCard,
 .openCard {
-  background: #fff;
-  border-radius: 14px;
-  border: 1px solid #e3e8ef;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 20px;
+  padding: 22px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Titre de carte */
+.subtitle {
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .cardDescription {
-  margin: 0 15px 15px;
-}
-
-.subtitle {
-  margin: 0 15px;
-  font-weight: 100;
+  font-size: 14px;
+  color: var(--slate-600);
 }
 
 .step {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  margin: 0;
-  line-height: 1.5;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 15px;
 }
 
 .stepIcon {
-  flex-shrink: 0;
-  display: inline-flex;
+  flex: none;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 6px;
-  background: #0f766e;
-  color: #fff;
-  font-size: 0.875rem;
-  font-weight: 100;
-  margin-left: 10px;
+  background: var(--teal-700);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
 }
 
-.devdispo {
-  border: 1px solid #c23f2e4f;
-  border-radius: 20px;
-  background: #f1f5f9;
-  width: 50vw;
-  padding: 2.5rem;
-  gap: 2rem;
-  margin-bottom: 1rem;
-  margin: 0 auto;
-  width: 100%;
-  max-width: 1100px;
-}
-
+/* Cartes développeur : autant de colonnes de 240 px minimum que la largeur le permet */
 .devList {
   display: grid;
-  grid-template-columns: repeat(4, 1fr); /* 4 colonnes égales */
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 20px;
   list-style: none;
-  padding: 0;
 }

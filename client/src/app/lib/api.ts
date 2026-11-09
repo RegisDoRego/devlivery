@@ -1,4 +1,10 @@
-import { Devs, AuthenticatedUser, Stack, Orders } from "../../types/types";
+import {
+  Devs,
+  AuthenticatedUser,
+  Stack,
+  Orders,
+  Proposal,
+} from "../../types/types";
 
 export const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api`;
 
@@ -65,4 +71,50 @@ export async function getOrderById(id: number): Promise<Orders> {
     throw new Error(`Impossible de récupérer la commande(${response.status})`);
   }
   return response.json();
+}
+
+export async function proposeOnOrder(id: number): Promise<void> {
+  const response = await fetch(`${API_URL}/orders/${id}/propose`, {
+    method: "POST",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Impossible d'envoyer la proposition(${response.status})`);
+  }
+}
+
+export async function getOrderProposals(id: number): Promise<Proposal[]> {
+  const response = await fetch(`${API_URL}/orders/${id}/proposals`, {
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Impossible de récupérer les propositions(${response.status})`,
+    );
+  }
+  return response.json();
+}
+
+export async function acceptProposal(id: number): Promise<void> {
+  const response = await fetch(`${API_URL}/proposals/${id}/accept`, {
+    method: "PATCH",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Impossible d'accepter la proposition(${response.status})`);
+  }
+}
+
+export async function declineProposal(id: number): Promise<void> {
+  const response = await fetch(`${API_URL}/proposals/${id}/decline`, {
+    method: "PATCH",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Impossible de refuser la proposition(${response.status})`);
+  }
 }

@@ -1,14 +1,17 @@
 "use client";
 import style from "./open.module.css";
 import { useEffect, useState } from "react";
-import { getOpenOrders, getAllStacks } from "@/app/lib/api";
+import { getOpenOrders, getAllStacks, proposeOnOrder } from "@/app/lib/api";
 import { Orders, Stack } from "@/types/types";
 import Link from "next/link";
+import { getAuthenticatedUser } from "@/app/lib/auth";
 
 export default function OpenOrders() {
   const [orders, setOrders] = useState<Orders[]>([]);
   const [stacks, setStacks] = useState<Stack[]>([]);
   const [search, setSearch] = useState("");
+  const [priceHour, setPriceHour] = useState<string | null>(null);
+  const [proposedIds, setProposedIds] = useState<number[]>([]);
 
   useEffect(() => {
     async function loadOrders() {
@@ -26,9 +29,25 @@ export default function OpenOrders() {
     loadStacks();
   }, []);
 
+  useEffect(() => {
+    getAuthenticatedUser()
+      .then((user) => setPriceHour(user.priceHour ?? null))
+      .catch(() => setPriceHour(null)); // keep the button usable without a price
+  }, []);
+
   const filteredOrders = search
     ? orders.filter((order) => order.stack.id === Number(search))
     : orders;
+
+  async function handlePropose(orderId: number) {
+    try {
+      await proposeOnOrder(orderId);
+      setProposedIds((previous) => [...previous, orderId]);
+    } catch (err) {
+      console.error(err);
+      // show an error: a message in the card, or a page-level state
+    }
+  }
 
   return (
     <section className={style.hero}>
@@ -72,15 +91,25 @@ export default function OpenOrders() {
       <div className={style.orderList}>
         {filteredOrders.map((order) => (
           <article className={style.orderCard} key={order.id}>
-            <p>{order.stack.name}</p>
             <p>Publiée il y a 3 min</p>
             <h4>{order.title}</h4>
+            <p>{order.stack.name}</p>
             <p>{order.description}</p>
             <p>Léa M. ·⭐ 4,8 comme cliente</p>
             <div className={style.progress}></div>{" "}
             <p>Etape 1 sur 4 · A la recherche d'un développeur</p>
             <Link href={`/orders/${order.id}`}>Voir</Link>
-            <button className={style.button}>Me proposer 45 €</button>
+            <button
+              className={style.button}
+              onClick={() => handlePropose(order.id)}
+              disabled={proposedIds.includes(order.id)}
+            >
+              {proposedIds.includes(order.id)
+                ? "Proposition envoyée"
+                : priceHour
+                  ? `Me proposer ${priceHour} € / h`
+                  : "Me proposer"}
+            </button>
           </article>
         ))}
       </div>
