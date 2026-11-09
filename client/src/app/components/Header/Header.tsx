@@ -44,7 +44,7 @@ export default function Header() {
 
   if (
     pathname === "/account" ||
-    pathname === "/profile" ||
+    pathname === "/dashboard/profile" ||
     pathname === "/dashboard/client" ||
     pathname === "/dashboard/developer"
   )
