@@ -278,9 +278,12 @@ POST http://localhost:3001/api/orders/1/propose
 PATCH http://localhost:3001/api/proposals/1/accept
 
 
-# -----------------------proposeOnOrder : disponibilité-----------------------
+# =================== CYCLE DE VIE D'UNE COMMANDE ===================
+# Une seule histoire, à exécuter dans l'ordre : Hippolyte (client) publie
+# une commande, Francine (développeuse) se propose, est retenue, termine
+# le travail, puis Hippolyte valide. Chaque étape teste aussi les refus.
 
-### ─── PRÉPARATION ───
+# ─── 1. HIPPOLYTE PUBLIE UNE COMMANDE ───
 
 ### Login Hippolyte (client) — attendu : 200
 POST http://localhost:3001/api/auth/login
@@ -291,13 +294,13 @@ Content-Type: application/json
   "password": "P@ssword123"
 }
 
-### Il crée une commande ouverte — attendu : 201 (l'id est mémorisé dans {{orderId}})
+### Hippolyte crée une commande ouverte — attendu : 201 (l'id est mémorisé dans {{orderId}})
 POST http://localhost:3001/api/orders
 Content-Type: application/json
 
 {
-  "title": "Commande pour tester la disponibilité",
-  "description": "Seul un développeur disponible peut se proposer.",
+  "title": "Commande pour tester le cycle de vie",
+  "description": "De la proposition à la validation.",
   "stackId": 1
 }
 
@@ -305,7 +308,12 @@ Content-Type: application/json
   client.global.set("orderId", response.body.id);
 %}
 
-### Login Francine (développeur) — attendu : 200
+### Hippolyte valide une commande encore en recherche — attendu : 409 "Order is not awaiting validation"
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+# ─── 2. FRANCINE SE PROPOSE (proposeOnOrder) ───
+
+### Login Francine (développeuse) — attendu : 200
 POST http://localhost:3001/api/auth/login
 Content-Type: application/json
 
@@ -313,8 +321,6 @@ Content-Type: application/json
   "email": "dev2@devlivery.test",
   "password": "P@ssword123"
 }
-
-### ─── REFUS : DÉVELOPPEUSE INDISPONIBLE ───
 
 ### Francine passe en indisponible — attendu : 200, availability "unavailable"
 PATCH http://localhost:3001/api/developers/me/availability
@@ -324,10 +330,8 @@ Content-Type: application/json
   "availability": "unavailable"
 }
 
-### Francine se propose alors qu'elle est indisponible — attendu : 403 "You must be available to send proposals"
+### Francine se propose alors qu'elle est indisponible — attendu : 409 "You must be available to send proposals"
 POST http://localhost:3001/api/orders/{{orderId}}/propose
-
-### ─── SUCCÈS : DÉVELOPPEUSE DISPONIBLE ───
 
 ### Francine repasse en disponible — attendu : 200, availability "available"
 PATCH http://localhost:3001/api/developers/me/availability
@@ -343,10 +347,103 @@ POST http://localhost:3001/api/orders/{{orderId}}/propose
 ### Francine se propose une seconde fois — attendu : 409 "Proposal already pending"
 POST http://localhost:3001/api/orders/{{orderId}}/propose
 
-### ─── SANS ÊTRE CONNECTÉ ───
+### Francine signale la commande terminée avant d'être retenue — attendu : 403 "User is not the developer of this order"
+PATCH http://localhost:3001/api/orders/{{orderId}}/complete
+
+### Francine valide la commande d'Hippolyte — attendu : 403 "User is not the client of this order"
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+# ─── 3. HIPPOLYTE RETIENT FRANCINE (acceptOffer) ───
+
+### Login Hippolyte (client) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev1@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Hippolyte consulte les propositions — attendu : 200 (l'id de la proposition de Francine est mémorisé dans {{proposalId}})
+GET http://localhost:3001/api/orders/{{orderId}}/proposals
+
+> {%
+  client.global.set("proposalId", response.body[0].id);
+%}
+
+### Hippolyte accepte la proposition de Francine — attendu : 200 "Proposal accepted", commande "in_progress"
+PATCH http://localhost:3001/api/proposals/{{proposalId}}/accept
+
+### Hippolyte signale la commande terminée à la place de Francine — attendu : 403 "User is not the developer of this order"
+PATCH http://localhost:3001/api/orders/{{orderId}}/complete
+
+### Hippolyte valide une commande encore en cours — attendu : 409 "Order is not awaiting validation"
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+# ─── 4. FRANCINE TERMINE LA COMMANDE (completeOrder) ───
+
+### Login Francine (développeuse) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev2@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Francine signale la commande terminée — attendu : 200 "Order completed", commande "awaiting_validation"
+PATCH http://localhost:3001/api/orders/{{orderId}}/complete
+
+### Francine la signale une seconde fois — attendu : 409 "Order is not in progress"
+PATCH http://localhost:3001/api/orders/{{orderId}}/complete
+
+### Francine valide elle-même la commande — attendu : 403 "User is not the client of this order"
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+# ─── 5. HIPPOLYTE VALIDE LA COMMANDE (validateOrder) ───
+
+### Login Hippolyte (client) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev1@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Hippolyte valide la commande — attendu : 200 "Order validated", commande "closed" avec completedAt
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+### Hippolyte la valide une seconde fois — attendu : 409 "Order is not awaiting validation"
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+### Consultation de la commande clôturée — attendu : 200, status "closed"
+GET http://localhost:3001/api/orders/{{orderId}}
+
+# ─── 6. ERREURS DE REQUÊTE (Hippolyte toujours connecté) ───
+
+### complete : id invalide — attendu : 400 (Zod)
+PATCH http://localhost:3001/api/orders/abc/complete
+
+### complete : commande inexistante — attendu : 404 "Order not found"
+PATCH http://localhost:3001/api/orders/99999/complete
+
+### validate : id invalide — attendu : 400 (Zod)
+PATCH http://localhost:3001/api/orders/abc/validate
+
+### validate : commande inexistante — attendu : 404 "Order not found"
+PATCH http://localhost:3001/api/orders/99999/validate
+
+# ─── 7. SANS ÊTRE CONNECTÉ ───
 
 ### Logout — attendu : 204
 POST http://localhost:3001/api/auth/logout
 
 ### Proposition sans connexion — attendu : 401
 POST http://localhost:3001/api/orders/{{orderId}}/propose
+
+### Commande terminée sans connexion — attendu : 401
+PATCH http://localhost:3001/api/orders/{{orderId}}/complete
+
+### Validation sans connexion — attendu : 401
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate

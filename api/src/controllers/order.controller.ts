@@ -320,3 +320,97 @@ export async function getOrderProposals(req: Request, res: Response) {
     })),
   );
 }
+
+export async function completeOrder(req: Request, res: Response) {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
+
+  const orderByIdSchema = z.object({
+    id: z.coerce.number().int().positive(),
+  });
+
+  const { id } = await orderByIdSchema.parseAsync(req.params);
+
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { developer: { select: { userId: true } } },
+  });
+
+  if (!order) {
+    throw new NotFoundError("Order not found");
+  }
+
+  if (order.developer?.userId !== userId) {
+    throw new ForbiddenError("User is not the developer of this order");
+  }
+
+  const { count } = await prisma.order.updateMany({
+    where: { id: order.id, status: "in_progress" },
+    data: { status: "awaiting_validation" },
+  });
+
+  if (count === 0) {
+    throw new ConflictError("Order is not in progress");
+  }
+
+  notifyUser(order.clientId, {
+    type: "order:status",
+    orderId: order.id,
+    text: `« ${order.title} » est terminée, à vous de la valider`,
+    createdAt: new Date(),
+  });
+
+  res.status(200).json({ message: "Order completed" });
+}
+
+export async function validateOrder(req: Request, res: Response) {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
+
+  const orderByIdSchema = z.object({
+    id: z.coerce.number().int().positive(),
+  });
+
+  const { id } = await orderByIdSchema.parseAsync(req.params);
+
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { developer: { select: { userId: true } } },
+  });
+
+  if (!order) {
+    throw new NotFoundError("Order not found");
+  }
+
+  if (order.clientId !== userId) {
+    throw new ForbiddenError("User is not the client of this order");
+  }
+
+  const { count } = await prisma.order.updateMany({
+    where: { id: order.id, status: "awaiting_validation" },
+    data: { status: "closed", completedAt: new Date() },
+  });
+
+  if (count === 0) {
+    throw new ConflictError("Order is not awaiting validation");
+  }
+
+  if (order.developer) {
+    notifyUser(order.developer.userId, {
+      type: "order:status",
+      orderId: order.id,
+      text: `« ${order.title} » a été validée par le client`,
+      createdAt: new Date(),
+    });
+  }
+
+  // TODO: Capture du paiement avec Stripe
+
+  res.status(200).json({ message: "Order validated" });
+}

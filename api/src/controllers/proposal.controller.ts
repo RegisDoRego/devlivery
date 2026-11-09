@@ -45,7 +45,7 @@ export async function declineOffer(req: Request, res: Response) {
   const { id } = await proposalIdSchema.parseAsync(req.params);
 
   const proposal = await findPendingDevOffer(id, userId);
-
+  // Avec updateMany, on prévient les demandes simultanées éventuelles.
   const { count } = await prisma.proposal.updateMany({
     where: { id: proposal.id, status: "pending" },
     data: { status: "declined", respondedAt: new Date() },
