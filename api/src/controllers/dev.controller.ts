@@ -208,6 +208,6 @@ export async function updateMyProfile(req: Request, res: Response) {
     }
   });
     
-   res.status(200).json(profile)
+   res.status(200).json(updateProfile)
 }
 
