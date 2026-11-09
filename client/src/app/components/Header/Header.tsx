@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import style from "./header.module.css";
@@ -11,8 +11,10 @@ import { socket } from "@/app/lib/socket";
 export default function Header() {
   const pathname = usePathname();
   const [user, setUser] = useState<{ firstname: string } | null>(null);
-  const [isLogout, setIsLogout] = useState(false);
+
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const logout = searchParams.get("logout");
 
   // Demande à l'API qui est connecté, à chaque changement de page
   useEffect(() => {
@@ -21,6 +23,16 @@ export default function Header() {
       .then(setUser)
       .catch(() => setUser(null));
   }, [pathname]);
+
+  useEffect(() => {
+    if (logout === "true") {
+      const timer = setTimeout(() => {
+        router.replace("/");
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [logout, router]);
 
   const handleLogout = async () => {
     try {
@@ -31,13 +43,7 @@ export default function Header() {
 
       if (response.ok) {
         setUser(null);
-        setIsLogout(true);
-
-        setTimeout(() => {
-          router.replace("/");
-          setIsLogout(false);
-        }, 2000);
-        socket.disconnect();
+        router.replace("/?logout=true");
       }
     } catch (error) {
       console.error("Erreur lors de la déconnexion :", error);
@@ -46,7 +52,7 @@ export default function Header() {
 
   if (
     pathname === "/account" ||
-    pathname === "/profile" ||
+    pathname === "/dashboard/profile" ||
     pathname === "/dashboard/client" ||
     pathname === "/dashboard/developer"
   )
@@ -67,7 +73,7 @@ export default function Header() {
         <section className={style.info} aria-label="Informations générales">
           <Link href="#steps">Comment ça marche</Link>
           <Link href="#sample">Développeurs</Link>
-          {isLogout && (
+          {logout === "true" && (
             <p className={style.logoutMessage}>Vous avez été déconnecté.</p>
           )}
         </section>

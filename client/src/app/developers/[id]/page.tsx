@@ -2,10 +2,19 @@
 import style from "./dev.module.css";
 import { Devs } from "@/types/types";
 import { getDevById } from "@/app/lib/api";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 
+// useParams() n'est connu qu'à la requête : sans Suspense, le build de production échoue sur cette route dynamique
 export default function ViewDev() {
+  return (
+    <Suspense fallback={null}>
+      <DevContent />
+    </Suspense>
+  );
+}
+
+function DevContent() {
   const { id } = useParams<{ id: string }>();
   const [dev, setDev] = useState<Devs | null>(null);
   const [error, setError] = useState("");

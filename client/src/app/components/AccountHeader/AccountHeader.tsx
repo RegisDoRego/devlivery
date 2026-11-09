@@ -4,12 +4,13 @@ import style from "./accountHeader.module.css";
 import Image from "next/image";
 import Link from "next/link";
 import { API_URL } from "@/app/lib/api";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import ToggleButton from "../ToggleButton/toggleButton";
 import type { AuthenticatedUser } from "@/types/types";
 
 export default function Account() {
+  const router = useRouter();
   const pathname = usePathname();
   const [isAvailable, setIsAvailable] = useState(false);
   const [isLoadingAvailability, setIsLoadingAvailability] = useState(true);
@@ -42,6 +43,23 @@ export default function Account() {
         setIsLoadingAvailability(false);
       });
   }, []);
+
+  const handleLogout = async () => {
+    try {
+      const response = await fetch(`${API_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        setUser(null);
+        setIsAvailable(false);
+        router.replace("/?logout=true");
+      }
+    } catch (error) {
+      console.error("Erreur lors de la déconnexion :", error);
+    }
+  };
 
   const handleToggleAvailability = async () => {
     // Si le développeur est disponible, on demande à passer indisponible.
@@ -90,7 +108,7 @@ export default function Account() {
             <Link href="/TODO">Historique</Link>
           </li>
           <li>
-            <Link href="/profile" aria-current="page">
+            <Link href="/dashboard/profile" aria-current="page">
               Mon profil
             </Link>
           </li>
@@ -137,12 +155,15 @@ export default function Account() {
                   onToggle={handleToggleAvailability}
                 />
               )}
-
-              <Link href="/" className={style.buttonLogout}>
-                Déconnexion
-              </Link>
             </>
           )}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className={style.buttonLogout}
+          >
+            Déconnexion
+          </button>
         </section>
       </nav>
 

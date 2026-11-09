@@ -29,19 +29,19 @@ export type Client = {
   lastname: string;
 };
 
+// Statuts d'une commande, comme l'enum OrderStatus de Prisma
+export type OrderStatus =
+  "searching" | "in_progress" | "awaiting_validation" | "closed" | "cancelled";
+
 export type Orders = {
   id: number;
   title: string;
   description: string;
   stackId: number;
+  status: OrderStatus;
   stack: Stack;
   client: Client;
-  status:
-    | "searching"
-    | "in_progress"
-    | "awaiting_validation"
-    | "closed"
-    | "cancelled";
+  canChat?: boolean; // envoyé seulement par GET /orders/:id
 };
 
 export type Proposal = {
@@ -50,4 +50,10 @@ export type Proposal = {
   developerName: string;
   priceHour: number;
   expiresAt: string; // a Date on the API side, a string once sent as JSON
+};
+
+export type UpdateProfileData = {
+  priceHour: number;
+  specialities: string[];
+  stacks: number[];
 };
