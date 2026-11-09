@@ -215,17 +215,26 @@ POST http://localhost:3001/api/auth/logout
 GET http://localhost:3001/api/orders/1
 # ------------------getMyOrders---------------------------
 
-### Sans être connecté — attendu : 401
-GET http://localhost:3001/api/orders/mine
-
-### Login Alice — attendu : 200
+### Login Léa
 POST http://localhost:3001/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "alice.test@example.com",
+  "email": "lea.test@example.com",
   "password": "Test1234!"
 }
 
-### Alice consulte ses commandes — attendu : 200
+### Léa consulte ses commandes
+GET http://localhost:3001/api/orders/mine
+
+### Login Karim
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "karim.test@example.com",
+  "password": "Test1234!"
+}
+
+### Karim consulte ses commandes
 GET http://localhost:3001/api/orders/mine

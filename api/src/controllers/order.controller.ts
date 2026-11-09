@@ -107,6 +107,25 @@ export async function getMyOrders(req: Request, res: Response) {
     },
     include: {
       stack: true,
+      developer: {
+        select: {
+          user: {
+            select: {
+              firstname: true,
+              lastname: true,
+            },
+          },
+        },
+      },
+      _count: {
+        select: {
+          proposals: {
+            where: {
+              status: "pending",
+            },
+          },
+        },
+      },
     },
     orderBy: {
       createdAt: "desc",
