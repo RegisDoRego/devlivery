@@ -90,6 +90,7 @@ export async function acceptOffer(req: Request, res: Response) {
         developerId: proposal.developerId,
         status: "in_progress",
         isOpen: false,
+        price: proposal.priceHour,
         startedAt: new Date(),
       },
     });
