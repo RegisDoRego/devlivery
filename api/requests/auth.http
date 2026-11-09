@@ -99,3 +99,29 @@ Content-Type: application/json
 
 ### Login Rose — attendu : "hasDeveloperProfile": true
 GET http://localhost:3001/api/auth/me
+
+### Créer Léa
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Léa",
+  "lastname": "Martin",
+  "email": "lea.test@example.com",
+  "password": "Test1234!",
+  "confirm": "Test1234!",
+  "accountType": "client"
+}
+
+### Créer Karim
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Karim",
+  "lastname": "Dupont",
+  "email": "karim.test@example.com",
+  "password": "Test1234!",
+  "confirm": "Test1234!",
+  "accountType": "client"
+}
