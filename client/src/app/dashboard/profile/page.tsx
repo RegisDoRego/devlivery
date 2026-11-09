@@ -11,13 +11,15 @@ export default function ProfilePage() {
 
   const [profile, setProfile] = useState<Devs | null>(null);
   const [priceHour, setPriceHour] = useState("");
+  const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
 
   useEffect(() => {
     async function loadProfile() {
       try{
         const response = await getMyProfile();
-      setProfile(response); 
-      setPriceHour(response.priceHour);
+        setProfile(response); 
+        setPriceHour(response.priceHour);
 
       } catch (error) {
         console.error("Erreur lors du chargement du profil:", error);
@@ -43,8 +45,13 @@ async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     });
 
   setProfile(updatedProfile);
+  setIsError(false);
+  setMessage("Votre profil a été mis à jour avec succès !");
+
   } catch(error) {
         console.error("Erreur lors de l'enregistrement du profil :", error);
+        setIsError(true);
+        setMessage("Impossible de mettre à jour votre profil, réessayez ...");
   }
 }
 
@@ -154,6 +161,16 @@ async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
               </p>
             </div>
 
+            {message && 
+              <p 
+              role="status" 
+              className={isError ? `${style.message} ${style.messageError}` : style.message}>
+                {message}
+              </p>
+            }
+               
+              
+            
             <div className={style.button}>
               <button 
               type="submit"
