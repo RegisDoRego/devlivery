@@ -3,17 +3,18 @@
 import Link from "next/link";
 import style from "./orders.module.css";
 import { useState, useEffect, type SubmitEvent } from "react";
-import type { APIError } from "@/types/api";
 import { useRouter } from "next/navigation";
+import { createOrder, getAllStacks } from "@/app/lib/api";
+import type { Stack } from "@/types/types";
 
 export default function NewOrderPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [stackId, setStackId] = useState("");
-  const [stacks, setStacks] = useState<{ id: number; name: string }[]>([]);
+  const [stacks, setStacks] = useState<Stack[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [createdOrderId, setCreatedOrderId] = useState<number | null>(null);
   const router = useRouter();
 
   const resetForm = () => {
@@ -24,24 +25,20 @@ export default function NewOrderPage() {
   };
 
   useEffect(() => {
-    fetch(
-      (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") +
-        "/api/stacks",
-    )
-      .then((res) => res.json())
+    getAllStacks()
       .then(setStacks)
       .catch(() => setErrorMessage("Impossible de charger les stacks"));
   }, []);
 
   useEffect(() => {
-    if (!isSuccess) return;
+    if (createdOrderId === null) return;
 
     const timer = setTimeout(() => {
-      router.push("/orders/open");
+      router.push(`/orders/${createdOrderId}`);
     }, 3000);
 
     return () => clearTimeout(timer);
-  }, [isSuccess, router]);
+  }, [createdOrderId, router]);
 
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -49,38 +46,24 @@ export default function NewOrderPage() {
     setIsLoading(true);
 
     try {
-      const response = await fetch(
-        (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001") +
-          "/api/orders",
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            title,
-            description,
-            stackId: Number(stackId),
-          }),
-        },
-      );
-      if (!response.ok) {
-        const error: APIError = await response.json();
-        setErrorMessage(error.error);
-        return <p>{errorMessage}</p>;
-      }
-
-      setIsSuccess(true);
+      const order = await createOrder({
+        title,
+        description,
+        stackId: Number(stackId),
+      });
+      setCreatedOrderId(order.id);
       resetForm();
-    } catch {
-      setErrorMessage("Impossible de contacter le serveur");
-      return <p>{errorMessage}</p>;
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Impossible de contacter le serveur",
+      );
     } finally {
       setIsLoading(false);
     }
   };
-  if (isSuccess) {
+  if (createdOrderId !== null) {
     return (
       <section className={style.formOrder}>
         <div className={`${style.formCard} ${style.success}`}>
@@ -166,7 +149,7 @@ export default function NewOrderPage() {
             ))}
           </select>
           <p>
-            Commande ouverte : les développeurs disponibles se proposent et vos
+            Commande ouverte : les développeurs disponibles se proposent et vous
             choisissez. Vous préférez un développeur précis ?{" "}
             <Link href="/developers">Voir les développeurs disponibles</Link>
           </p>
@@ -180,6 +163,7 @@ export default function NewOrderPage() {
               sur la page sécurisée de Stripe (aucun débit).
             </p>
           </div>
+          {errorMessage && <p className={style.error}>{errorMessage}</p>}
           <div className={style.buttons}>
             <button
               className={style.publish}

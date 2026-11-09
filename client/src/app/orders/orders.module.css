@@ -199,3 +199,8 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
+
+.error {
+  color: #991b1b !important;
+  font-weight: bold;
+}

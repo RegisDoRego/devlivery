@@ -50,7 +50,7 @@ Content-Type: application/json
   "stackId": 999
 }
 
-#------------------getOpenOrders---------------------------
+// ------------------getOpenOrders---------------------------
 
 ### Alice dépose deux commandes
 
@@ -276,3 +276,77 @@ POST http://localhost:3001/api/orders/1/propose
 
 ### Léa accepte la proposition
 PATCH http://localhost:3001/api/proposals/1/accept
+
+
+# -----------------------proposeOnOrder : disponibilité-----------------------
+
+### ─── PRÉPARATION ───
+
+### Login Hippolyte (client) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev1@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Il crée une commande ouverte — attendu : 201 (l'id est mémorisé dans {{orderId}})
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Commande pour tester la disponibilité",
+  "description": "Seul un développeur disponible peut se proposer.",
+  "stackId": 1
+}
+
+> {%
+  client.global.set("orderId", response.body.id);
+%}
+
+### Login Francine (développeur) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev2@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### ─── REFUS : DÉVELOPPEUSE INDISPONIBLE ───
+
+### Francine passe en indisponible — attendu : 200, availability "unavailable"
+PATCH http://localhost:3001/api/developers/me/availability
+Content-Type: application/json
+
+{
+  "availability": "unavailable"
+}
+
+### Francine se propose alors qu'elle est indisponible — attendu : 403 "You must be available to send proposals"
+POST http://localhost:3001/api/orders/{{orderId}}/propose
+
+### ─── SUCCÈS : DÉVELOPPEUSE DISPONIBLE ───
+
+### Francine repasse en disponible — attendu : 200, availability "available"
+PATCH http://localhost:3001/api/developers/me/availability
+Content-Type: application/json
+
+{
+  "availability": "available"
+}
+
+### Francine se propose sur la commande — attendu : 201 "Proposal sent"
+POST http://localhost:3001/api/orders/{{orderId}}/propose
+
+### Francine se propose une seconde fois — attendu : 409 "Proposal already pending"
+POST http://localhost:3001/api/orders/{{orderId}}/propose
+
+### ─── SANS ÊTRE CONNECTÉ ───
+
+### Logout — attendu : 204
+POST http://localhost:3001/api/auth/logout
+
+### Proposition sans connexion — attendu : 401
+POST http://localhost:3001/api/orders/{{orderId}}/propose
