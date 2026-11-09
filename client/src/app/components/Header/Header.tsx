@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import style from "./header.module.css";
 import { API_URL } from "@/app/lib/api";
+import { socket } from "@/app/lib/socket";
 
 export default function Header() {
   const pathname = usePathname();
@@ -70,9 +71,9 @@ export default function Header() {
         </Link>
 
         <section className={style.info} aria-label="Informations générales">
-          <Link href="/TODO">Comment ça marche</Link>
-          <Link href="/developers">Développeurs</Link>
-          {logout === "true" && (
+          <Link href="#steps">Comment ça marche</Link>
+          <Link href="#sample">Développeurs</Link>
+          {isLogout && (
             <p className={style.logoutMessage}>Vous avez été déconnecté.</p>
           )}
         </section>

@@ -1,17 +1,54 @@
+/* Valeurs de la charte graphique, rangées dans des variables : on les change ici, tout le site suit */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* Marque */
+  --teal-700: #0f766e; /* action principale, liens, onglet actif */
+  --teal-800: #115e59; /* survol d'une action */
+  --teal-100: #ccfbf1; /* sélection active seulement */
+  --coral: #c2412f; /* accent rare : trait des surtitres */
+  --coral-border: rgba(194, 65, 47, 0.4); /* bordure des panneaux de cartes */
+  --red-800: #991b1b; /* erreurs */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Neutres */
+  --ink: #0f172a; /* titres, pied de page */
+  --slate-800: #1e293b; /* texte courant */
+  --slate-700: #334155; /* texte des tags */
+  --slate-600: #475569; /* texte secondaire */
+  --slate-500: #64748b; /* bordure de champ et de bouton secondaire */
+  --slate-300: #cbd5e1; /* bordure des tags, liens du pied de page */
+  --slate-200: #e2e8f0; /* bordure de carte, séparateur */
+  --panel: #f1f5f9; /* panneau qui regroupe des cartes */
+  --bg: #f8fafc; /* fond de page */
+  --white: #ffffff;
+
+  /* Statuts : l'état est toujours écrit aussi, jamais la couleur seule */
+  --success-bg: #f0fdf4; /* disponible, réussite */
+  --success-text: #166534;
+  --success-border: #86efac;
+  --warning-bg: #fef3c7; /* délais, recherche */
+  --warning-text: #92400e;
+  --alert-bg: #fef2f2; /* messages d'erreur, texte en --red-800 */
+  --alert-border: #fca5a5;
+
+  /* Formes */
+  --radius-field: 8px;
+  --radius-button: 10px;
+  --radius-box: 12px;
+  --radius-card: 14px;
+  --radius-panel: 20px;
+  --shadow-card:
+    0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.07);
+  --shadow-panel:
+    inset 0 1px 3px rgba(15, 23, 42, 0.06), 0 2px 4px rgba(15, 23, 42, 0.05),
+    0 10px 30px rgba(15, 23, 42, 0.08);
+
+  /* Polices de la charte graphique, chargées dans layout.tsx */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 html {
   height: 100%;
+  scroll-behavior: smooth;
 }
 
 html,
@@ -20,26 +57,70 @@ body {
   overflow-x: hidden;
 }
 
+/* Texte de base : 16 px, interligne 1,5, couleurs de la charte */
 body {
   min-height: 100vh;
   min-width: 100dvw;
   display: flex;
   flex-direction: column;
-  color: var(--foreground);
-  background: #F8FAFC;
-  background-image: url("/filigrane-bureau.png");
-  background-repeat: repeat;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--slate-800);
+  background: var(--bg) url("/filigrane-bureau.png") repeat;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 * {
   box-sizing: border-box;
-  
- 
- 
+
   padding: 0;
   margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: 36px;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: 18px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+/* Les champs et boutons n'héritent pas de la police par défaut : on le leur demande */
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* JetBrains Mono : code, identifiants et données techniques seulement */
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
 }
 
 a {
@@ -47,14 +128,25 @@ a {
   text-decoration: none;
 }
 
-main {
+/* Contour visible quand on navigue au clavier (touche Tab) */
+:focus-visible {
+  outline: 3px solid var(--teal-700);
+  outline-offset: 2px;
+}
+
+/* Colonne de contenu de 1 200 px centrée, comme la maquette ; ">" : seulement le <main> du layout */
+body > main {
   flex: 1;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+/* Pages du compte (tableaux de bord, profil) : leur en-tête est dans la page, elles gardent toute la largeur */
+body > main:has(> header) {
+  max-width: none;
+  padding: 0;
 }

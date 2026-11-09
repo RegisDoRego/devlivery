@@ -1,119 +1,155 @@
 .header {
   position: sticky;
+  top: 0;
   z-index: 10;
-  background: #ffffff;
-  border-bottom: 1px solid #f5f7fa;
-  width: 100vw;
+  background: var(--white);
+  border-bottom: 1px solid var(--slate-200);
 }
 
+/* Même largeur que le contenu : 1 200 px centrés */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+
+.logo img {
+  display: block;
+  height: 36px;
+  width: auto;
+}
+
+/* Liens "Tableau de bord, Commandes, Historique et Mon profil" */
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  list-style: none;
+  color: var(--slate-600);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.account a {
+  padding: 10px 0;
+}
+
+.account a:hover {
+  color: var(--ink);
+}
+
+/* Statut, sélecteur d'espace, disponibilité et déconnexion */
 .toggleButton {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
   margin-left: auto;
 }
 
 .awaiting {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin: 0;
+  gap: 8px;
+  font-size: 15px;
   font-weight: 600;
+  color: var(--ink);
 }
 
 .badge {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: #0f766e;
-  color: #fff;
-  font-size: 0.8rem;
-  padding: 10px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.nav {
-  display: flex;
-  gap: 2rem;
-  margin: 0 auto;
-  padding: 1rem 1.5rem;
-}
-
-/* Liens "Tableau de bord, Mes commandes, Mon historique et Mon profil" */
-.account {
-  display: flex;
-  align-items: center;
-  gap: 1.75rem;
-  color: #070707;
-  list-style: none;
-}
-
-/* Boutons toggle et Déconnexion */
-.button {
-  display: flex;
-  gap: 1rem;
-  margin-left: auto;
-}
-
+/* Sélecteur Client | Développeur : l'espace courant en teal */
 .switchStatus {
-  border: 1px solid #070707;
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 50px;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--slate-200);
+  border-radius: 999px;
+  background: var(--white);
 }
 
 .modeLink {
-  padding: 0.6rem 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 16px;
   border-radius: 999px;
-  background: #9b1c1c;
-  color: #fff;
-  text-decoration: none;
+  color: var(--slate-600);
+  font-size: 15px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
-.modeActive {
-  background: #0f766e;
+.modeLink:hover {
+  color: var(--ink);
+}
+
+.modeActive,
+.modeActive:hover {
+  background: var(--teal-700);
+  color: var(--white);
   font-weight: 600;
 }
 
+/* Disponibilité : rouge plein si indisponible, vert « Succès » si disponible */
 .availability {
-  padding: 0.6rem 1.2rem;
-  border: none;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--red-800);
   border-radius: 999px;
-  background: #9b1c1c;
-  color: #fff;
+  background: var(--red-800);
+  color: var(--white);
   font-weight: 700;
   cursor: pointer;
 }
 
 .availability[aria-pressed="true"] {
-  background: #0f766e;
-  color: #fff;
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
+/* Bouton secondaire */
 .buttonLogout {
-  padding: 1rem 1.5rem;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--slate-500);
+  border-radius: var(--radius-button);
+  background: var(--white);
+  color: var(--slate-700);
   font-weight: 600;
-  text-decoration: none;
   transition:
-    background-color 0.2s,
     border-color 0.2s,
     color 0.2s;
-  color: #ffffff;
-  background: #0f766e;
 }
 
 .buttonLogout:hover {
-  color: #0f766e;
-  background: #ffffff;
-  border: 1px solid #0f766e;
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
+/* Bandeau rouge sous l'en-tête tant que le développeur est indisponible */
 .warningText {
-  background: #991b1b;
-  color: #fff;
-  padding: 10px;
+  padding: 12px 24px;
+  background: var(--red-800);
+  color: var(--white);
+  text-align: center;
 }

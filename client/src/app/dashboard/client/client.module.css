@@ -1,12 +1,30 @@
+/* L'en-tête du compte prend toute la largeur ; le contenu suit la colonne de 1 200 px */
+.title,
+.header,
+.orderCards,
+.wrapper {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 24px;
+}
+
 .title {
-    margin-left: 30px;
+  margin-top: 40px;
 }
 
 .header {
-    display: flex;
-    gap: 20px;
-    margin-top: 20px;
-    margin-left: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-top: 12px;
+}
+
+.header p {
+  flex: 1 1 320px;
+  color: var(--slate-600);
 }
 
 .postOrder,
@@ -15,67 +33,88 @@
   align-items: center;
   min-height: 48px;
   padding: 0 24px;
-  border-radius: 8px;
-  font-weight: 700;
-  text-decoration: none;
+  border-radius: var(--radius-button);
+  font-weight: 600;
 }
 
-.devList {
-     border: 1px solid  #000000;
-}
+/* Bouton principal */
 .postOrder {
-  background: #0f766e;
-  color: #fff;
+  background: var(--teal-700);
+  color: var(--white);
 }
 
+.postOrder:hover {
+  background: var(--teal-800);
+}
+
+/* Bouton secondaire */
+.devList {
+  border: 1px solid var(--slate-500);
+  background: var(--white);
+  color: var(--slate-700);
+}
+
+.devList:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* Compteurs */
 .orderCards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 20px;
-  margin: 30px;
+  margin-top: 24px;
 }
 
 .card {
   display: flex;
-  flex-direction: column;   
-  align-items: center;      
-  justify-content: center;  
-  gap: 6px;                 
-  background: #fff;
-  border: 1px solid  #E3E8EF;
-  border-radius: 10px;
-  padding: 20px;
-  margin-left: 30px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 22px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  font-size: 14px;
+  color: var(--slate-600);
 }
 
 .card span {
- font-size: 1.5rem;   
- font-weight: 700;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.wrapper {
+  margin-top: 24px;
+  margin-bottom: 64px;
 }
 
 .orders {
-    background: #fff;
-    border: 1px solid  #E3E8EF;
-    padding: 20px;
-    border-radius: 10px;
-    margin-left: 30px;
+  padding: 28px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 .ordersHeader {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .ordersHeader h2 {
-  margin: 0;
-  font-size: 1.4rem;
+  font-size: 20px;
 }
 
 .ordersHeader a {
-  color: #0f766e;
-  font-weight: 600;
+  color: var(--teal-700);
+  font-size: 15px;
   text-decoration: underline;
 }
 
@@ -83,55 +122,68 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin: 0;
-  padding: 0;
   list-style: none;
 }
 
-
 .order {
   display: flex;
-  flex-wrap: wrap;          
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px 24px;
   padding: 18px 20px;
-  border: 1px solid #e3e8ef;
-  border-radius: 10px;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-box);
 }
 
 .orderInfo {
-  flex: 1;                    
+  flex: 1;
   min-width: 260px;
 }
 
 .orderTitle {
-  margin: 0;
   font-weight: 600;
+  color: var(--ink);
 }
 
 .orderData {
-  margin: 4px 0 0;
-  font-size: 0.9rem;
-  color: #475569;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--slate-600);
 }
 
+/* Pastilles d'état : couleurs de statut de la charte, avec toujours le libellé */
 .status {
-  padding: 6px 12px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.searching  { background: #eff6ff; color: #1d4ed8; }   
-.inProgress { background: #effaf8; color: #0f766e; }   
-.toValidate { background: #fff7ed; color: #9a3412; }   
-.paid       { background: #f1f5f9; color: #334155; }
+.searching,
+.toValidate {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.inProgress {
+  background: var(--panel);
+  border-color: var(--slate-300);
+  color: var(--slate-700);
+}
+
+.paid {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
 
 .price {
   min-width: 56px;
   text-align: right;
   font-weight: 700;
+  color: var(--ink);
 }
 
 .action {
@@ -139,12 +191,12 @@
   align-items: center;
   min-height: 44px;
   padding: 0 18px;
-  background: #0f766e;
-  color: #fff;
-  border-radius: 8px;
+  border-radius: var(--radius-button);
+  background: var(--teal-700);
+  color: var(--white);
   font-weight: 600;
-  text-decoration: none;
 }
 
-
-
+.action:hover {
+  background: var(--teal-800);
+}

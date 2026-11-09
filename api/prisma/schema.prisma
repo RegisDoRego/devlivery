@@ -73,6 +73,7 @@ model User {
   orders           Order[]
   // messages         Message[]
   //  ratings          Rating[]
+  messages         Message[]
 
   @@map("users")
 }
@@ -90,6 +91,7 @@ model DeveloperProfile {
   specialities DeveloperSpeciality[]
   orders       Order[]
   // proposals    Proposal[]
+  proposals    Proposal[]
 
   @@map("developer_profiles")
 }
@@ -146,32 +148,33 @@ model Order {
   client    User              @relation(fields: [clientId], references: [id])
   developer DeveloperProfile? @relation(fields: [developerId], references: [id])
   stack     Stack             @relation(fields: [stackId], references: [id])
-  //   proposals Proposal[]
   //   payment   Payment?
   //   messages  Message[]
   //   ratings   Rating[]
+  messages  Message[]
+  proposals Proposal[]
 
   @@map("orders")
 }
 
-// model Proposal {
-//   id          Int                 @id @default(autoincrement())
-//   orderId     Int                 @map("order_id")
-//   developerId Int                 @map("developer_id")
-//   initiatedBy ProposalInitiatedBy @map("initiated_by")
-//   status      ProposalStatus      @default(pending)
-//   priceHour   Decimal             @map("price_hour") @db.Decimal(6, 2)
-//   respondedAt DateTime?           @map("responded_at")
-//   expiresAt   DateTime            @map("expires_at")
-//   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+model Proposal {
+  id          Int                 @id @default(autoincrement())
+  orderId     Int                 @map("order_id")
+  developerId Int                 @map("developer_id")
+  initiatedBy ProposalInitiatedBy @map("initiated_by")
+  status      ProposalStatus      @default(pending)
+  priceHour   Decimal             @map("price_hour") @db.Decimal(6, 2)
+  respondedAt DateTime?           @map("responded_at") @db.Timestamptz
+  expiresAt   DateTime            @map("expires_at") @db.Timestamptz
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz
 
-//   order     Order            @relation(fields: [orderId], references: [id])
-//   developer DeveloperProfile @relation(fields: [developerId], references: [id])
+  order     Order            @relation(fields: [orderId], references: [id])
+  developer DeveloperProfile @relation(fields: [developerId], references: [id])
 
-//   @@index([orderId])
-//   @@index([developerId])
-//   @@map("proposals")
-// }
+  @@index([orderId])
+  @@index([developerId])
+  @@map("proposals")
+}
 
 // model Payment {
 //   id                    Int           @id @default(autoincrement())
@@ -187,19 +190,19 @@ model Order {
 //   @@map("payments")
 // }
 
-// model Message {
-//   id        Int      @id @default(autoincrement())
-//   orderId   Int      @map("order_id")
-//   authorId  Int      @map("author_id")
-//   content   String   @db.Text
-//   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+model Message {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @map("order_id")
+  authorId  Int      @map("author_id")
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-//   order  Order @relation(fields: [orderId], references: [id])
-//   author User  @relation(fields: [authorId], references: [id])
+  order  Order @relation(fields: [orderId], references: [id])
+  author User  @relation(fields: [authorId], references: [id])
 
-//   @@index([orderId])
-//   @@map("messages")
-// }
+  @@index([orderId])
+  @@map("messages")
+}
 
 // model Rating {
 //   id        Int      @id @default(autoincrement())

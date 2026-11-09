@@ -1,0 +1,104 @@
+.chat {
+  width: 100%;
+  padding: 22px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rule {
+  margin: 6px 0 14px;
+  font-size: 14px;
+  color: var(--slate-600);
+}
+
+.error {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: var(--alert-bg);
+  border: 1px solid var(--alert-border);
+  border-radius: var(--radius-field);
+  color: var(--red-800);
+}
+
+.messages {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 360px;
+  overflow-y: auto;
+  margin-bottom: 14px;
+  padding: 14px;
+  background: var(--bg);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-box);
+}
+
+.empty {
+  color: var(--slate-600);
+}
+
+.message {
+  padding: 10px 14px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-button);
+  color: var(--slate-800);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin-bottom: 2px;
+}
+
+.author {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.time {
+  font-size: 14px;
+  color: var(--slate-600);
+}
+
+.form {
+  display: flex;
+  gap: 10px;
+}
+
+.input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--white);
+  border: 1px solid var(--slate-500);
+  border-radius: var(--radius-field);
+  color: var(--slate-800);
+}
+
+/* Bouton Envoyer : Encre, comme dans la charte */
+.send {
+  min-height: 44px;
+  padding: 0 22px;
+  background: var(--ink);
+  border: none;
+  border-radius: var(--radius-button);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.send:hover {
+  background: var(--slate-800);
+}

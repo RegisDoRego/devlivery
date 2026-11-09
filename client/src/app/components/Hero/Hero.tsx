@@ -18,10 +18,10 @@ export default function Hero() {
         </p>
 
         <div className={style.buttons}>
-          <Link href="/TODO" className={style.buttonClient}>
+          <Link href="/developers" className={style.buttonClient}>
             Je cherche un dev
           </Link>
-          <Link href="/TODO" className={style.buttonDev}>
+          <Link href="/developers/register" className={style.buttonDev}>
             Je suis dev
           </Link>
         </div>

@@ -3,7 +3,7 @@ import style from "./devList.module.css";
 import DevProfile from "../components/DevProfile/DevProfile";
 import { useState, useEffect } from "react";
 import { Devs, Stack } from "@/types/types";
-import { getAllAvailable, getAllDevs, getAllStacks } from "../lib/api";
+import { getAllAvailable, getAllStacks } from "../lib/api";
 
 export default function DevList() {
   const [devs, setDevs] = useState<Devs[]>([]);
