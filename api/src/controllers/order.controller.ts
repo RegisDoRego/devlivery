@@ -94,6 +94,47 @@ export async function getOpenOrders(req: Request, res: Response) {
   res.status(200).json(openOrders);
 }
 
+export async function getMyOrders(req: Request, res: Response) {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
+
+  const myOrders = await prisma.order.findMany({
+    where: {
+      clientId: userId,
+    },
+    include: {
+      stack: true,
+      developer: {
+        select: {
+          user: {
+            select: {
+              firstname: true,
+              lastname: true,
+            },
+          },
+        },
+      },
+      _count: {
+        select: {
+          proposals: {
+            where: {
+              status: "pending",
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
+  res.status(200).json(myOrders);
+}
+
 export async function getOrderById(req: Request, res: Response) {
   // Qui? L'utilisateur connecté
   const userId = req.session.userId;

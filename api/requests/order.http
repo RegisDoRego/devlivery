@@ -50,7 +50,7 @@ Content-Type: application/json
   "stackId": 999
 }
 
-# ------------------getOpenOrders---------------------------
+// ------------------getOpenOrders---------------------------
 
 ### Alice dépose deux commandes
 
@@ -213,6 +213,70 @@ POST http://localhost:3001/api/auth/logout
 
 ### Consultation sans connexion — attendu : 401
 GET http://localhost:3001/api/orders/1
+# ------------------getMyOrders---------------------------
+### Sans connexion — attendu : 401
+POST http://localhost:3001/api/auth/logout
+
+###
+GET http://localhost:3001/api/orders/mine
+### Login Léa
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "lea.test@example.com",
+  "password": "Test1234!"
+}
+### Vérifier le développeur et les propositions
+GET http://localhost:3001/api/orders/mine
+
+### Commande de Léa
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Bug formulaire de contact",
+  "description": "Le formulaire ne fonctionne plus.",
+  "stackId": 1
+}
+### Léa consulte ses commandes
+GET http://localhost:3001/api/orders/mine
+
+
+### Login Karim
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "karim.test@example.com",
+  "password": "Test1234!"
+}
+### Commande de Karim
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Problème affichage mobile",
+  "description": "Le menu ne s'affiche plus correctement sur mobile.",
+  "stackId": 12
+}
+### Karim consulte ses commandes
+GET http://localhost:3001/api/orders/mine
+
+### Login Dev18
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev18@devlivery.test",
+  "password": "P@ssword123"
+}
+### Proposition de Dev18 sur la commande de Léa
+POST http://localhost:3001/api/orders/1/propose
+
+### Léa accepte la proposition
+PATCH http://localhost:3001/api/proposals/1/accept
+
 
 # -----------------------proposeOnOrder : disponibilité-----------------------
 
