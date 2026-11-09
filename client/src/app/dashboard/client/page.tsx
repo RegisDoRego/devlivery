@@ -1,13 +1,14 @@
 import style from "../client/client.module.css";
 import AccountHeader from "../../components/AccountHeader/AccountHeader";
 import Link from "next/link";
+import UserWelcomeTitle from "@/app/components/UserWelcomeTitle/UserWelcomeTitle";
 
 export default function DashboardClient() {
   return (
     <>
       <AccountHeader />
 
-      <h1 className={style.title}>Bonjour Léa</h1>
+      <UserWelcomeTitle />
 
       <div className={style.header}>
         <p>

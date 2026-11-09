@@ -1,11 +1,149 @@
 ### GET all devs - attendu - 200 OK
-GET http://localhost:3001/api/devs
+GET http://localhost:3001/api/developers
 content-type: application/json
 
 ### GET one devs - attendu - 200 OK
-GET http://localhost:3001/api/devs/2
+GET http://localhost:3001/api/developers/2
 content-type: application/json
 
 ### GET all available devs - attendu - 200 OK
-GET  http://localhost:3001/api/devs/avail
+GET  http://localhost:3001/api/developers/avail
 content-type: application/json
+
+
+---------------getMyProfile----------------
+### ===== GET /developers/me =====
+
+### 1. Rose se connecte (développeuse)
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "rose.berger@gmail.com",
+  "password": "Password123!"
+}
+
+
+### 1bis. Rose consulte son profil → 200
+GET http://localhost:3001/api/developers/me
+
+
+### 2. Alice se connecte (cliente, pas développeuse)
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice.test@example.com",
+  "password": "Test1234!"
+}
+
+
+### 2bis. Alice consulte /developers/me → 403
+GET http://localhost:3001/api/developers/me
+
+
+### 3. Déconnexion
+POST http://localhost:3001/api/auth/logout
+
+
+### 3bis. Déconnecté → 401
+GET http://localhost:3001/api/developers/me
+
+
+---------------updateMyProfile------------------
+
+### 1. Rose se connecte
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "rose.berger@gmail.com",
+  "password": "Password123!"
+}
+
+### 2. Rose regarde son profil AVANT (note son tarif, ses stacks et ses spécialités)
+GET http://localhost:3001/api/developers/me
+
+### 3. Rose modifie son profil → 200
+PATCH http://localhost:3001/api/developers/me
+Content-Type: application/json
+
+{
+  "priceHour": 50,
+  "specialities": ["front"],
+  "stacks": [1, 2]
+}
+
+### 4. Rose regarde son profil APRÈS (les modifications sont-elles enregistrées ?)
+GET http://localhost:3001/api/developers/me
+
+### 5. Trois spécialités → 400
+PATCH http://localhost:3001/api/developers/me
+Content-Type: application/json
+
+{
+  "priceHour": 50,
+  "specialities": ["front", "back", "data"],
+  "stacks": [1]
+}
+
+### 6. Aucune stack → 400
+PATCH http://localhost:3001/api/developers/me
+Content-Type: application/json
+
+{
+  "priceHour": 50,
+  "specialities": ["front"],
+  "stacks": []
+}
+
+### 7. Tarif négatif → 400
+PATCH http://localhost:3001/api/developers/me
+Content-Type: application/json
+
+{
+  "priceHour": -10,
+  "specialities": ["front"],
+  "stacks": [1]
+}
+
+### 8. Champ manquant (pas de tarif) → 400
+PATCH http://localhost:3001/api/developers/me
+Content-Type: application/json
+
+{
+  "specialities": ["front"],
+  "stacks": [1]
+}
+
+### 9. Alice (cliente) se connecte → 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice.test@example.com",
+  "password": "Test1234!"
+}
+
+### Alice n'a pas de profil developpeur → 403
+PATCH http://localhost:3001/api/developers/me
+Content-Type: application/json
+
+{
+  "priceHour": 50,
+  "specialities": ["front"],
+  "stacks": [1]
+}
+
+### 10. Déconnecté → 401
+POST http://localhost:3001/api/auth/logout
+
+### → 401
+PATCH http://localhost:3001/api/developers/me
+Content-Type: application/json
+
+{
+  "priceHour": 50,
+  "specialities": ["front"],
+  "stacks": [1]
+}

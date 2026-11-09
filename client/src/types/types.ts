@@ -51,3 +51,9 @@ export type Proposal = {
   priceHour: number;
   expiresAt: string; // a Date on the API side, a string once sent as JSON
 };
+
+export type UpdateProfileData = {
+  priceHour: number;
+  specialities: string[];
+  stacks: number[];
+};
