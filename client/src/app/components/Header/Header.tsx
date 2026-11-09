@@ -73,7 +73,7 @@ export default function Header() {
         <section className={style.info} aria-label="Informations générales">
           <Link href="#steps">Comment ça marche</Link>
           <Link href="#sample">Développeurs</Link>
-          {isLogout && (
+          {logout === "true" && (
             <p className={style.logoutMessage}>Vous avez été déconnecté.</p>
           )}
         </section>
