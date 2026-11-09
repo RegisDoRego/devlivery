@@ -183,6 +183,10 @@ export async function proposeOnOrder(req: Request, res: Response) {
     throw new ForbiddenError("User not authorized to view this order");
   }
 
+  if (profile.availability !== "available") {
+    throw new ConflictError("You must be available to send proposals");
+  }
+
   const developerName = `${profile.user.firstname} ${profile.user.lastname.charAt(0).toUpperCase()}.`;
   // Un développeur ne peut avoir qu'une proposition en attente par commande
   const existing = await prisma.proposal.findFirst({
