@@ -40,6 +40,7 @@
 .text {
   max-width: 520px;
   font-size: 18px;
+  font-weight: 800;
   color: var(--slate-600);
 }
 
@@ -56,51 +57,6 @@
   height: auto;
 }
 
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  padding-top: 4px;
-}
-
-.buttonClient,
-.buttonDev {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 26px;
-  border-radius: var(--radius-button);
-  font-weight: 600;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s,
-    color 0.2s;
-}
-
-/* Bouton principal */
-.buttonClient {
-  color: var(--white);
-  background: var(--teal-700);
-  border: 1px solid var(--teal-700);
-}
-
-.buttonClient:hover {
-  background: var(--teal-800);
-  border-color: var(--teal-800);
-}
-
-/* Bouton secondaire */
-.buttonDev {
-  color: var(--slate-700);
-  background: var(--white);
-  border: 1px solid var(--slate-500);
-}
-
-.buttonDev:hover {
-  color: var(--ink);
-  border-color: var(--ink);
-}
 
 /* Sur mobile, le titre Display passe à 32 px */
 @media (max-width: 640px) {
