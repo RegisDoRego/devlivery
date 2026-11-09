@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { io, type Socket } from "socket.io-client";
+import { useEffect, useState, type FormEvent } from "react";
+import { socket } from "../../lib/socket";
 import styles from "./chat.module.css";
 
 type ChatMessage = {
@@ -13,41 +13,40 @@ type ChatMessage = {
 };
 
 export default function Chat({ orderId }: { orderId: number }) {
-  const socketRef = useRef<Socket | null>(null);
   const [text, setText] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    const socket = io(
-      process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001",
-      { withCredentials: true },
-    );
-    socketRef.current = socket;
-
-    socket.on("connect", () => {
-      socket.emit("order:join", orderId);
-    });
-
-    socket.on("message:history", (history: ChatMessage[]) => {
+    const joinOrder = () => socket.emit("order:join", orderId);
+    const onHistory = (history: ChatMessage[]) => {
       setErrorMessage("");
       setMessages(history);
-    });
-
-    socket.on("message:new", (message: ChatMessage) => {
+    };
+    const onNewMessage = (message: ChatMessage) =>
       setMessages((previous) => [...previous, message]);
-    });
+    const onError = (reason: string) => setErrorMessage(reason);
+    const onConnectError = () => setErrorMessage("Connexion refusée");
 
-    socket.on("message:error", (reason: string) => {
-      setErrorMessage(reason);
-    });
+    socket.on("connect", joinOrder); // also re-joins after a reconnection
+    socket.on("message:history", onHistory);
+    socket.on("message:new", onNewMessage);
+    socket.on("message:error", onError);
+    socket.on("connect_error", onConnectError);
 
-    socket.on("connect_error", () => {
-      setErrorMessage("Connexion refusée");
-    });
+    if (socket.connected) {
+      joinOrder(); // "connect" has already fired, it won't fire again
+    } else {
+      socket.connect();
+    }
 
     return () => {
-      socket.disconnect();
+      socket.emit("order:leave", orderId);
+      socket.off("connect", joinOrder);
+      socket.off("message:history", onHistory);
+      socket.off("message:new", onNewMessage);
+      socket.off("message:error", onError);
+      socket.off("connect_error", onConnectError);
     };
   }, [orderId]);
 
@@ -55,7 +54,7 @@ export default function Chat({ orderId }: { orderId: number }) {
     event.preventDefault();
     if (text.trim() === "") return;
 
-    socketRef.current?.emit("message:send", { orderId, content: text });
+    socket.emit("message:send", { orderId, content: text });
     setText("");
   };
 

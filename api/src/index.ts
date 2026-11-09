@@ -1,17 +1,12 @@
 import { app } from "./app.ts";
 import { createServer } from "node:http";
-import { Server } from "socket.io";
+import { io } from "./socket.ts";
 import type { Request } from "express";
 import { sessionMiddleware } from "./middlewares/session.middleware.ts";
 import { registerMessageHandlers } from "./controllers/message.controller.ts";
 
 const httpServer = createServer(app);
-const io = new Server(httpServer, {
-  cors: {
-    origin: process.env.CLIENT_URL || "http://localhost:3000",
-    credentials: true,
-  },
-});
+io.attach(httpServer);
 
 io.engine.use(sessionMiddleware);
 
@@ -28,7 +23,7 @@ io.use((socket, next) => {
 });
 
 io.on("connection", (socket) => {
-  console.log("Client connected", socket.id);
+  socket.join(`user:${socket.data.userId}`);
   registerMessageHandlers(io, socket);
 });
 

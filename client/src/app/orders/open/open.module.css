@@ -1,140 +1,156 @@
 .hero {
   display: flex;
   flex-direction: column;
-  width: 100vw;
+  gap: 24px;
 }
 
 .pitch {
   display: flex;
   flex-direction: column;
-  width: 50vw;
-  padding: 2.5rem;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  gap: 8px;
+}
+
+/* Surtitre en capitales, précédé du trait corail */
+.motto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-600);
 }
 
 .emdash {
-  color: red;
-  margin: 0.5rem;
-  font-weight: 900;
-}
-
-.motto {
-  text-transform: uppercase;
-  color: #475569;
-  font-weight: 600;
-  background: #f8fafc;
-}
-
-.title {
-  margin: 5px;
+  color: var(--coral);
+  font-weight: 700;
 }
 
 .text {
-  color: #475569;
-  font-size: larger;
-  font-weight: 400;
-  padding: 5px;
-  background: #f8fafc;
+  max-width: 680px;
+  color: var(--slate-600);
 }
 
-.buttons {
-  margin-top: auto;
-  display: flex;
-}
-
-.buttonClient,
-.buttonDev {
-  padding: 1rem 1.5rem;
-  border-radius: 8px;
-  font-weight: 900;
-  text-decoration: none;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s,
-    color 0.2s;
-  margin: 0.5rem;
-}
-
-.buttonDev {
-  color: #070707;
-  background: #fff;
-  border: 1px solid #070707;
-}
-
-.buttonDev:hover {
-  color: #ffffff;
-  background: #0f766e;
-}
-
-.buttonClient {
-  color: #ffffff;
-  background: #0f766e;
-}
-
-.buttonClient:hover {
-  color: #0f766e;
-  background: #ffffff;
-  border: 1px solid #0f766e;
-}
-
+/* Barre de filtre : une ligne, dans une carte blanche */
 .card {
-  background: #fff;
-  border: 1px solid #e3e8ef;
-  border-radius: 16px;
-  width: 50vw;
-  padding: 2rem;
-  gap: 2rem;
-  margin-bottom: 1.25rem;
-  max-width: 1100px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-}
-
-.orderList {
   display: flex;
-  border: 1px solid #c23f2e4f;
-  border-radius: 20px;
-  background: #f1f5f9;
-  border: 2px solid #e3e8ef;
-  padding: 2.5rem;
-  gap: 2rem;
-  margin-bottom: 1rem;
-  margin: 0 auto;
-  width: 100%;
-  max-width: 80vw;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-box);
 }
 
-/* stylisation des cards */
-.orderCard {
-  border: 1px solid #e3e8ef;
-  border-radius: 10px;
-  background: #fff;
-  max-width: 20rem;
-  padding: 2rem;
+.card label {
+  font-size: 14px;
 }
-.button .takenButton {
-  font-weight: bold;
+
+.stackChoice {
+  min-width: 240px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--slate-500);
+  border-radius: var(--radius-field);
+  background: var(--white);
+  color: var(--ink);
+}
+
+/* Nombre de commandes */
+.card p {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* "Effacer le filtre" : style lien */
+.card button {
+  border: none;
+  background: none;
+  color: var(--teal-700);
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* "Mise à jour automatique" : poussé à droite, discret */
+.card p:last-child {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--slate-600);
+}
+
+/* Panneau gris qui regroupe les cartes */
+.orderList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+  padding: 32px;
+  background: var(--panel);
+  border: 1px solid var(--coral-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+/* Carte de commande */
+.orderCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.orderCard p {
+  font-size: 14px;
+  color: var(--slate-600);
+}
+
+/* Premier paragraphe : la stack, en tag neutre */
+.orderCard p:first-child {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border: 1px solid var(--slate-300);
+  border-radius: 6px;
+  color: var(--slate-700);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.orderCard h4 {
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+/* Le paragraphe juste après le titre : la description */
+.orderCard h4 + p {
+  font-size: 15px;
+  color: var(--slate-800);
+}
+
+.orderCard a {
+  color: var(--teal-700);
+  text-decoration: underline;
 }
 
 .button {
-  display: block;
-  background: #0f766e;
-  color: #fff;
-  padding: 10px;
-  margin: 10px auto;
-  border-radius: 8px;
-  width: 90%;
-  text-align: center;
+  min-height: 44px;
+  margin-top: auto;
+  border: none;
+  border-radius: var(--radius-button);
+  background: var(--teal-700);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.takenButton {
-  display: block;
-  background: #fff;
-  font-weight: bold;
-  padding: 10px;
-  margin: 10px auto;
-  border-radius: 8px;
-  width: 90%;
-  text-align: center;
-  box-shadow: 2px 2px 8px rgba(15, 23, 42, 0.08);
+.button:hover {
+  background: var(--teal-800);
 }

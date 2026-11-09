@@ -1,146 +1,206 @@
+/* Colonne de 1 200 px ; l'en-tête du compte reste pleine largeur au-dessus */
 .devProfile {
- max-width: 1200px;   
-  margin: 0 auto;     
-  padding: 2rem 1.5rem;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 1fr 340px;  
-  gap: 30px; 
-  align-items: start;  
-}
-
-  .presentationCard {
   display: flex;
   flex-direction: column;
-  gap: 30px;
-  border: 2px solid #e3e8ef;
-  border-radius: 20px;
-  background: #fff;
-  padding: 2.5rem;
+  gap: 8px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.devProfile > p {
+  color: var(--slate-600);
+}
+
+/* Formulaire à gauche, aperçu de la fiche à droite ; une seule colonne sur petit écran */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.presentationCard,
+.sideCard {
+  padding: 28px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.presentationCard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .profileHeader {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 14px;
 }
 
+/* Avatar : même pastille que sur les cartes développeur */
 .avatar {
-  flex-shrink: 0;
-  display: inline-flex;
+  flex: none;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50px;
-  background: #0f766e;
-  color: #fff;
-  font-size: 1.25rem;
-  font-weight: 100;
-  margin: 20px;
-  padding: 25px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--slate-200);
+  color: var(--slate-700);
+  font-size: 19px;
+  font-weight: 700;
 }
 
 .names {
-  font-size: 1.5rem;
+  font-size: 20px;
   font-weight: 700;
+  color: var(--ink);
 }
 
 .name {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
 }
 
+/* Prénom et nom : présentés comme des champs */
 .firstName,
 .lastName {
-  padding: 14px 16px;
-  border: 1px solid #94a3b8;
-  border-radius: 8px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--slate-500);
+  border-radius: var(--radius-field);
+  background: var(--white);
+  color: var(--slate-800);
 }
 
+/* Titre et consigne de chaque bloc */
+.stacks > article,
+.specialities > p,
+.price > p:first-child {
+  font-weight: 600;
+  color: var(--ink);
+}
 
-/* Stacks  */
+.stacks > p {
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--slate-600);
+}
+
+/* Stacks : cases à cocher */
 .stackList {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
   list-style: none;
+}
+
+.stackList li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.stackList input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--teal-700);
 }
 
 /* Spécialités */
 .specialities ul {
   display: grid;
-  grid-template-columns: repeat(4, 1fr); 
-  gap: 16px;
-  margin-top: 16px;
-  padding: 0;                              
-  list-style: none;                      
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  list-style: none;
 }
 
 /* Tarif */
 .price {
   display: flex;
-  flex-wrap: wrap;          
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  
 }
 
 .price p:first-child,
 .price p:last-child {
-  width: 100%;   
-             
+  width: 100%;
+}
+
+.price p:last-child {
+  font-size: 14px;
+  color: var(--slate-600);
 }
 
 .amount {
-  padding: 10px 40px;
-  border: 1px solid #94a3b8;
-  border-radius: 8px;
+  min-width: 96px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--slate-500);
+  border-radius: var(--radius-field);
+  background: var(--white);
+  text-align: center;
 }
+
 /* Boutons */
 .button {
   display: flex;
   align-items: center;
-  gap: 24px;
-  
+  gap: 20px;
 }
 
+/* Action principale du formulaire : 48 px de haut */
 .register {
-background: #0f766e;
-color: #fff;
-padding:10px;
-border-radius: 8px;
-border: 1px solid;
+  min-height: 48px;
+  padding: 0 26px;
+  border: none;
+  border-radius: var(--radius-button);
+  background: var(--teal-700);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.register:hover {
+  background: var(--teal-800);
 }
 
 .cancel {
-border: none;
-background: none;
-text-decoration: underline;
-  color: #0f766e
+  border: none;
+  background: none;
+  color: var(--teal-700);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
+/* Aperçu de la fiche */
 .sideCard {
-  border: 2px solid #E3E8EF;
-  border-radius: 20px;
-  background: #fff;
-  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
 }
 
-/* Message après enregistrement */
-.message {
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: #effaf8;
-  color: #0f766e;
-  font-weight: 600;
-}
-
-.messageError {
-  background: #fef2f2;
-  color: #b91c1c;
+.sideCard .name {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
 }

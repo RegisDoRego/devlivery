@@ -2,110 +2,152 @@
   flex: 1;
   display: flex;
   justify-content: center;
-  align-items: center;
-  padding: 2rem 1rem;
+  align-items: flex-start;
+  padding-top: 24px;
 }
 
+/* Carte blanche : le teal est réservé aux actions */
 .formCard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   width: 100%;
-  max-width: 440px;
-  background: #0f766e;
-  border-radius: 16px;
-  padding: 2rem;
+  max-width: 420px;
+  padding: 32px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 .title {
   text-align: center;
-  font-size: 1.75rem;
-  color: #ffffff;
-  margin-bottom: 1.5rem;
+  font-size: 28px;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 12px;
 }
 
 .input {
   width: 100%;
-  padding: 0.6rem 0.9rem;
-  font-size: 1rem;
-  border: 1px solid transparent;
-  border-radius: 6px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--slate-500);
+  border-radius: var(--radius-field);
+  background: var(--white);
+  color: var(--slate-800);
 }
 
+/* Action principale du formulaire : 48 px de haut */
 .okButton {
-  margin-top: 0.5rem;
-  padding: 0.7rem;
-  font-size: 1rem;
+  margin-top: 8px;
+  min-height: 48px;
+  border: none;
+  border-radius: var(--radius-button);
+  background: var(--teal-700);
+  color: var(--white);
   font-weight: 600;
-  border: 1px solid transparent;
-  border-radius: 8px;
   cursor: pointer;
 }
 
 .okButton:hover {
-  color: #ffffff;
-  background: #26998f;
-  border-color: #ffffff;
+  background: var(--teal-800);
 }
 
-.success {
-  color: #fff;
+.okButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .success a {
-  color: #fff;
+  color: var(--teal-700);
   font-weight: 700;
   text-decoration: underline;
 }
+
+/* Erreur : rouge de la charte, sur fond rose pâle */
 .error {
-  color: #b91c1c;
+  padding: 10px 12px;
+  background: var(--alert-bg);
+  border: 1px solid var(--alert-border);
+  border-radius: var(--radius-field);
+  color: var(--red-800);
   font-weight: 600;
 }
+
+/* Choix Client / Développeur */
 .choice {
-  border: none;
   display: flex;
-  gap: 1.5rem;
-  color: #ffffff;
+  flex-wrap: wrap;
   justify-content: center;
-  text-align: center;
-  padding: 1rem;
+  gap: 8px 24px;
+  border: none;
+  color: var(--slate-800);
 }
+
+.choice legend {
+  width: 100%;
+  margin-bottom: 8px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.choice input {
+  accent-color: var(--teal-700);
+}
+
+/* Spécialités et stacks : pastilles à cocher */
 .options {
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 10px;
-  padding: 1rem;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.8rem;
-  color: #ffffff;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-box);
 }
 
 .options legend {
-  padding: 0 0.5rem;
+  padding: 0 6px;
   font-weight: 600;
+  color: var(--ink);
 }
 
 .options label {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 20px;
-  color: white;
+  padding: 6px 12px;
+  border: 1px solid var(--slate-300);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--slate-700);
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
 }
+
+/* Pastille cochée : sélection active (menthe) */
 .options label:has(input:checked) {
-  background: white;
-  color: #0f766e;
-  border-color: white;
+  background: var(--teal-100);
+  border-color: var(--teal-700);
+  color: var(--teal-800);
 }
+
+/* La case reste lisible au clavier mais invisible à l'écran */
 .options input[type="checkbox"] {
   position: absolute;
   opacity: 0;
   pointer-events: none;
+}
+
+/* La pastille montre le focus de sa case cachée */
+.options label:has(input:focus-visible) {
+  outline: 3px solid var(--teal-700);
+  outline-offset: 2px;
 }

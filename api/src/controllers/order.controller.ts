@@ -1,134 +1,277 @@
 import type { Request, Response } from "express";
 import { prisma } from "../models/index.ts";
 import { z } from "zod";
-import { NotFoundError, UnauthorizedError, ForbiddenError } from "../lib/errors.ts";
+import {
+  NotFoundError,
+  UnauthorizedError,
+  ForbiddenError,
+  ConflictError,
+} from "../lib/errors.ts";
+import { notifyUser } from "../lib/notify.ts";
+import { io } from "../socket.ts";
+import { canAccessOrder, READ_STATUSES } from "./message.controller.ts";
 
 export async function createOrder(req: Request, res: Response) {
-    // 1.QUI? L'utilisateur connecté
-    const clientId = req.session.userId;
+  // 1.QUI? L'utilisateur connecté
+  const clientId = req.session.userId;
 
-    if (!clientId){
-        throw new UnauthorizedError("User not authenticated");
-    } 
+  if (!clientId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
 
-    // 2.QUOI? Les informations du client a valider
-    const createOrderBodySchema = z.object({
-        title: z.string().trim().min(1).max(150),
-        description: z.string().trim().min(1),
-        stackId: z.number().int().positive(),
-    });
+  // 2.QUOI? Les informations du client a valider
+  const createOrderBodySchema = z.object({
+    title: z.string().trim().min(1).max(150),
+    description: z.string().trim().min(1),
+    stackId: z.number().int().positive(),
+  });
 
-    const {title, description, stackId} = 
-        await createOrderBodySchema.parseAsync(req.body);
+  const { title, description, stackId } =
+    await createOrderBodySchema.parseAsync(req.body);
 
-    // 3. Vérifier si le stackId existe dans la BDD
-    const stack = await prisma.stack.findUnique({
-        where: { id: stackId },
-    });
+  // 3. Vérifier si le stackId existe dans la BDD
+  const stack = await prisma.stack.findUnique({
+    where: { id: stackId },
+  });
 
-    if (!stack) {
-        throw new NotFoundError("Stack not found");
-    }
+  if (!stack) {
+    throw new NotFoundError("Stack not found");
+  }
 
+  // 4. calculer deadlineAt (maintenant + 2h)
+  const SEARCH_DURATION_MS: number = 2 * 60 * 60 * 1000; // 2 heures in millisecondes
 
-    // 4. calculer deadlineAt (maintenant + 2h)
-    const SEARCH_DURATION_MS: number = 2 * 60 * 60 * 1000; // 2 heures in millisecondes
+  const deadlineAt = new Date(Date.now() + SEARCH_DURATION_MS);
 
-    const deadlineAt = new Date(Date.now() + SEARCH_DURATION_MS);
-    
-    // 5. Enregistrer la commande dans la BDD
-    const newOrder = await prisma.order.create({
-        data: {
-            title: title,
-            description: description,
-            stackId: stackId,
-            clientId: clientId,
-            deadlineAt: deadlineAt,
-            isOpen: true,
-        },
-    });
-    res.status(201).json({ ...newOrder, message: "Order created successfully" });
+  // 5. Enregistrer la commande dans la BDD
+  const newOrder = await prisma.order.create({
+    data: {
+      title: title,
+      description: description,
+      stackId: stackId,
+      clientId: clientId,
+      deadlineAt: deadlineAt,
+      isOpen: true,
+    },
+  });
+  res.status(201).json({ ...newOrder, message: "Order created successfully" });
 }
 
 export async function getOpenOrders(req: Request, res: Response) {
-    // 1.QUI? L'utilisateur connecté
-    const userId = req.session.userId;
+  // 1.QUI? L'utilisateur connecté
+  const userId = req.session.userId;
 
-    if (!userId){
-        throw new UnauthorizedError("User not authenticated");
-    } 
+  if (!userId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
 
-    // 2. QUOI? Le filtre stackId (optionnel) à valider
-        const openOrdersQuerySchema = z.object({
-            stackId: z.coerce.number().int().positive().optional(),
-    });
+  // 2. QUOI? Le filtre stackId (optionnel) à valider
+  const openOrdersQuerySchema = z.object({
+    stackId: z.coerce.number().int().positive().optional(),
+  });
 
-        const {stackId} = await openOrdersQuerySchema.parseAsync(req.query);
+  const { stackId } = await openOrdersQuerySchema.parseAsync(req.query);
 
-    // 3. Récupérer les commandes ouvertes dans la BDD
-    const openOrders= await prisma.order.findMany({
-        where: {
-            isOpen: true,
-            status: "searching",
-            clientId: {not: userId},
-            // Le ternaire pose la question : y a-t-il un filtre ? Si stackId vaut 3, on fabrique l’objet { stackId: 3 } et on recopie sa propriété dans le where (... #spread). Sinon, on fabrique un objet vide, et le where ne contient aucune condition sur la stack
-             ...(stackId !== undefined ? { stackId } : {}),
-        },
+  // 3. Récupérer les commandes ouvertes dans la BDD
+  const openOrders = await prisma.order.findMany({
+    where: {
+      isOpen: true,
+      status: "searching",
+      clientId: { not: userId },
+      // Le ternaire pose la question : y a-t-il un filtre ? Si stackId vaut 3, on fabrique l’objet { stackId: 3 } et on recopie sa propriété dans le where (... #spread). Sinon, on fabrique un objet vide, et le where ne contient aucune condition sur la stack
+      ...(stackId !== undefined ? { stackId } : {}),
+    },
 
-        include: {
-            stack: true,
-            },
+    include: {
+      stack: true,
+    },
 
-        orderBy:{
-            createdAt: "asc",
-        }
-    });
+    orderBy: {
+      createdAt: "asc",
+    },
+  });
 
-    res.status(200).json(openOrders);
+  res.status(200).json(openOrders);
 }
 
 export async function getOrderById(req: Request, res: Response) {
-// Qui? L'utilisateur connecté
-    const userId= req.session.userId;
+  // Qui? L'utilisateur connecté
+  const userId = req.session.userId;
 
-    if(!userId){
-        throw new UnauthorizedError("User not authenticated");
-    }
+  if (!userId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
 
-// Quoi? L'id de la commande à valider
-    const orderByIdSchema = z.object({
-        id: z.coerce.number().int().positive(),
-    });
+  // Quoi? L'id de la commande à valider
+  const orderByIdSchema = z.object({
+    id: z.coerce.number().int().positive(),
+  });
 
-    const {id} = await orderByIdSchema.parseAsync(req.params);
+  const { id } = await orderByIdSchema.parseAsync(req.params);
 
-// Rechercher la commande en base avec son id, la stack et le client
-    const orderById = await prisma.order.findUnique({
-        where: { id: id },
-            
-        include: {
-            stack: true,
-            client: { select: { firstname: true, lastname: true } },
-        },
-    });
+  // Rechercher la commande en base avec son id, la stack et le client
+  const orderById = await prisma.order.findUnique({
+    where: { id: id },
 
-    if(!orderById){
-        throw new NotFoundError("Order not found");
-    }
-// Verifier l'acces client, developer authorisé ou developer sur la commande ouverte
-    const profile = await prisma.developerProfile.findUnique({
-        where : { userId: userId },
-    });
-                
-    const isClient = orderById.clientId === userId;
-    const isAllowedDeveloper = profile !== null && orderById.developerId === profile.id;
-    const canViewOrder = profile !== null && orderById.isOpen === true;
-    
-    if (!(isClient || isAllowedDeveloper || canViewOrder)) {
-        throw new ForbiddenError("User not authorized to view this order");
-    }
+    include: {
+      stack: true,
+      client: { select: { firstname: true, lastname: true } },
+    },
+  });
 
-    res.status(200).json(orderById);
+  if (!orderById) {
+    throw new NotFoundError("Order not found");
+  }
+  // Verifier l'accès client, developer authorisé ou developer sur la commande ouverte
+  const profile = await prisma.developerProfile.findUnique({
+    where: { userId: userId },
+  });
+
+  const isClient = orderById.clientId === userId;
+  const isAllowedDeveloper =
+    profile !== null && orderById.developerId === profile.id;
+  const canViewOrder = profile !== null && orderById.isOpen === true;
+
+  if (!(isClient || isAllowedDeveloper || canViewOrder)) {
+    throw new ForbiddenError("User not authorized to view this order");
+  }
+
+  // Chat : seulement le client et le développeur de la commande, une fois celle-ci démarrée (même règle que le socket)
+  // canAccessOrder renvoie la commande ou null : on n'envoie qu'un booléen au navigateur
+  const canChat = (await canAccessOrder(userId, id, READ_STATUSES)) !== null;
+  res.status(200).json({ ...orderById, canChat });
 }
 
-    
+export async function proposeOnOrder(req: Request, res: Response) {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
+
+  const orderByIdSchema = z.object({
+    id: z.coerce.number().int().positive(),
+  });
+
+  const { id } = await orderByIdSchema.parseAsync(req.params);
+
+  // Rechercher la commande en base
+  const order = await prisma.order.findUnique({
+    where: {
+      id: id,
+    },
+  });
+
+  if (!order) {
+    throw new NotFoundError("Order not found");
+  }
+
+  if (order.clientId === userId) {
+    throw new ForbiddenError("User cannot propose on their own orders");
+  }
+
+  if (!order.isOpen || order.status !== "searching") {
+    throw new ConflictError("Order is no longer open");
+  }
+
+  const profile = await prisma.developerProfile.findUnique({
+    where: { userId },
+    include: { user: { select: { firstname: true, lastname: true } } },
+  });
+
+  if (!profile) {
+    throw new ForbiddenError("User not authorized to view this order");
+  }
+
+  const developerName = `${profile.user.firstname} ${profile.user.lastname.charAt(0).toUpperCase()}.`;
+  // Un développeur ne peut avoir qu'une proposition en attente par commande
+  const existing = await prisma.proposal.findFirst({
+    where: {
+      orderId: order.id,
+      developerId: profile.id,
+      status: "pending",
+      expiresAt: { gt: new Date() },
+    },
+  });
+
+  if (existing) {
+    throw new ConflictError("Proposal already pending");
+  }
+
+  const PROPOSAL_DURATION_MS = 15 * 60 * 1000; // le client a 15 min pour répondre
+
+  const proposal = await prisma.proposal.create({
+    data: {
+      orderId: order.id,
+      developerId: profile.id,
+      initiatedBy: "developer",
+      priceHour: profile.priceHour, // copie du tarif au moment de la proposition
+      expiresAt: new Date(Date.now() + PROPOSAL_DURATION_MS),
+    },
+  });
+
+  notifyUser(order.clientId, {
+    type: "order:proposal",
+    orderId: order.id,
+    text: `${developerName} se propose sur « ${order.title} » (${Number(proposal.priceHour)} € / h)`,
+    createdAt: new Date(),
+  });
+
+  io.to(`user:${order.clientId}`).emit("proposal:new", {
+    id: proposal.id,
+    orderId: order.id,
+    developerName,
+    priceHour: Number(proposal.priceHour),
+    expiresAt: proposal.expiresAt,
+  });
+
+  res.status(201).json({ message: "Proposal sent" });
+}
+
+export async function getOrderProposals(req: Request, res: Response) {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
+
+  const orderByIdSchema = z.object({
+    id: z.coerce.number().int().positive(),
+  });
+
+  const { id } = await orderByIdSchema.parseAsync(req.params);
+
+  // Rechercher la commande en base
+  const order = await prisma.order.findUnique({
+    where: {
+      id: id,
+    },
+  });
+
+  if (!order) {
+    throw new NotFoundError("Order not found");
+  }
+
+  if (order.clientId !== userId) {
+    throw new ForbiddenError("User not authorized to view this order");
+  }
+
+  const proposals = await prisma.proposal.findMany({
+    where: { orderId: id, status: "pending", expiresAt: { gt: new Date() } },
+    include: {
+      developer: {
+        include: { user: { select: { firstname: true, lastname: true } } },
+      },
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  res.status(200).json(
+    proposals.map((p) => ({
+      id: p.id,
+      orderId: p.orderId,
+      developerName: `${p.developer.user.firstname} ${p.developer.user.lastname.charAt(0).toUpperCase()}.`,
+      priceHour: Number(p.priceHour),
+      expiresAt: p.expiresAt,
+    })),
+  );
+}
