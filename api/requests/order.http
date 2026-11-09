@@ -50,7 +50,7 @@ Content-Type: application/json
   "stackId": 999
 }
 
-# ------------------getOpenOrders---------------------------
+#------------------getOpenOrders---------------------------
 
 ### Alice dépose deux commandes
 
@@ -213,3 +213,19 @@ POST http://localhost:3001/api/auth/logout
 
 ### Consultation sans connexion — attendu : 401
 GET http://localhost:3001/api/orders/1
+# ------------------getMyOrders---------------------------
+
+### Sans être connecté — attendu : 401
+GET http://localhost:3001/api/orders/mine
+
+### Login Alice — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice.test@example.com",
+  "password": "Test1234!"
+}
+
+### Alice consulte ses commandes — attendu : 200
+GET http://localhost:3001/api/orders/mine

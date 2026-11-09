@@ -12,6 +12,7 @@ router.get(
   isDeveloper,
   orderController.getOpenOrders,
 );
+router.get("/orders/mine", isAuthenticated, orderController.getMyOrders);
 router.get("/orders/:id", isAuthenticated, orderController.getOrderById);
 router.post(
   "/orders/:id/propose",
