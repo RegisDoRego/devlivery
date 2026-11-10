@@ -212,7 +212,7 @@ export default function Header() {
                     Tableau de bord
                   </Link>
 
-                  <Link href="/dashboard/profile">Mon profil</Link>
+                  <Link href="/dashboard/account">Mon compte</Link>
 
                   <Link
                     href={
