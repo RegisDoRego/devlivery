@@ -134,23 +134,23 @@ export default function Header() {
           <>
             {hasDeveloperProfile && (
               <div className={style.switchStatus}>
-                <Link
-                  href="/dashboard/client"
-                  className={`${style.modeLink} ${
-                    !isDeveloper ? style.modeActive : ""
-                  }`}
+                <button
+                  type="button"
+                  className={`${style.modeLink} ${!isDeveloper ? style.modeActive : ""}`}
+                  aria-pressed={!isDeveloper}
+                  onClick={() => handleModeSwitch("client")}
                 >
                   Client
-                </Link>
+                </button>
 
-                <Link
-                  href="/dashboard/developer"
-                  className={`${style.modeLink} ${
-                    isDeveloper ? style.modeActive : ""
-                  }`}
+                <button
+                  type="button"
+                  className={`${style.modeLink} ${isDeveloper ? style.modeActive : ""}`}
+                  aria-pressed={isDeveloper}
+                  onClick={() => handleModeSwitch("developer")}
                 >
                   Développeur
-                </Link>
+                </button>
               </div>
             )}
 
