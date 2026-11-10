@@ -36,20 +36,8 @@ export default function Login() {
         );
         return;
       }
-
-      {
-        /*On récupère les données json envoyé par le back accountType*/
-      }
-      const data = await response.json();
-
-      {
-        /*si on est dev vers dashboard dev, si pas de profil dev dashboard client */
-      }
-      if (data.role === "developer") {
-        router.push("/dashboard/developer");
-      } else {
-        router.push("/dashboard/client");
-      }
+      // Redirection page d'accueil
+      router.push("/");
     } catch {
       setErrorMessage("Impossible de contacter le serveur");
     } finally {

@@ -24,12 +24,13 @@
 /* Navigation publique */
 .info {
   display: flex;
-  flex: 1;
   align-items: center;
   gap: 20px;
-  color: var(--slate-600);
-  font-size: 15px;
-  font-weight: 500;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 120px;
+  transform: translateY(4px);
 }
 
 .info a {
@@ -142,7 +143,7 @@
 /* Menu burger */
 .menuContainer {
   position: relative;
-  margin-left: auto;
+  margin-left: 0;
 }
 
 .burger {
@@ -289,4 +290,10 @@
   .availability {
     order: 4;
   }
+}
+.userFirstname {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
 }

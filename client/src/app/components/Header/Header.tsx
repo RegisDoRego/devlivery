@@ -13,14 +13,35 @@ export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
   const [isAvailable, setIsAvailable] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
+  const [currentMode, setCurrentMode] = useState<"client" | "developer">(
+    "client",
+  );
   const logout = searchParams.get("logout");
-  const isDeveloper = pathname.startsWith("/dashboard/developer");
+  const isDeveloper = currentMode === "developer";
   const hasDeveloperProfile = user?.hasDeveloperProfile ?? false;
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (pathname.startsWith("/dashboard/developer")) {
+        setCurrentMode("developer");
+      } else if (pathname.startsWith("/dashboard/client")) {
+        setCurrentMode("client");
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setIsMenuOpen(false);
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,10 +68,6 @@ export default function Header() {
   }, [pathname]);
 
   useEffect(() => {
-    setIsMenuOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
     if (logout === "true") {
       const timer = setTimeout(() => router.replace("/"), 3000);
       return () => clearTimeout(timer);
@@ -60,8 +77,11 @@ export default function Header() {
   const handleModeSwitch = (mode: "client" | "developer") => {
     if (mode === "developer" && !hasDeveloperProfile) return;
 
-    // Sur l'accueil ou une page publique, on ne bouge pas.
-    if (pathname === "/" || pathname.startsWith("/developers")) return;
+    // Sur l'accueil et les pages publiques, on change uniquement le mode.
+    if (pathname === "/" || pathname.startsWith("/developers")) {
+      setCurrentMode(mode);
+      return;
+    }
 
     // Sur le dashboard, on bascule vers le dashboard correspondant.
     if (pathname.startsWith("/dashboard")) {
@@ -126,9 +146,11 @@ export default function Header() {
           />
         </Link>
 
-        <section className={style.info}>
-          <Link href="/developers">Développeurs</Link>
-        </section>
+        {!isDeveloper && (
+          <section className={style.info}>
+            <Link href="/developers">Développeurs</Link>
+          </section>
+        )}
 
         {user ? (
           <>
@@ -210,6 +232,7 @@ export default function Header() {
                 </div>
               )}
             </div>
+            <span className={style.userFirstname}>{user.firstname}</span>
           </>
         ) : (
           <>
