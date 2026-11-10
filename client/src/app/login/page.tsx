@@ -36,6 +36,8 @@ export default function Login() {
         );
         return;
       }
+      setEmail("");
+      setPassword("");
       // Redirection page d'accueil
       router.push("/");
     } catch {
