@@ -57,3 +57,19 @@ export type UpdateProfileData = {
   specialities: string[];
   stacks: number[];
 };
+
+// Une commande vue du tableau de bord développeur (GET /developers/me/orders)
+export type DeveloperOrder = {
+  id: number;
+  title: string;
+  status: OrderStatus;
+  stack: Stack;
+  client: { name: string }; // « Léa M. », jamais le nom complet
+  // Ses propositions encore valables : demande d'un client ou sa propre candidature
+  pendingProposals: {
+    id: number;
+    initiatedBy: "client" | "developer";
+    priceHour: string; // Decimal Prisma, envoyé en texte
+    expiresAt: string;
+  }[];
+};
