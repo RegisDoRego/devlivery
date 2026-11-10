@@ -147,6 +147,60 @@ export async function updateMyProfile(data: UpdateProfileData): Promise<Devs> {
   return response.json();
 }
 
+// Message d'erreur renvoyé par l'API ({ error, status }), ou un message par défaut
+async function apiErrorMessage(response: Response, fallback: string) {
+  try {
+    const body: APIError = await response.json();
+    return body.error || fallback;
+  } catch {
+    // La réponse n'était pas du JSON
+    return fallback;
+  }
+}
+
+export async function updateMyAccount(data: {
+  firstname: string;
+  lastname: string;
+  email: string;
+  currentPassword?: string;
+}): Promise<{ firstname: string; lastname: string; email: string }> {
+  const response = await fetch(`${API_URL}/users/me`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await apiErrorMessage(
+        response,
+        "Impossible de mettre à jour votre compte",
+      ),
+    );
+  }
+  return response.json();
+}
+
+export async function changeMyPassword(data: {
+  currentPassword: string;
+  newPassword: string;
+  confirm: string;
+}): Promise<void> {
+  const response = await fetch(`${API_URL}/users/me/password`, {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await apiErrorMessage(response, "Impossible de modifier le mot de passe"),
+    );
+  }
+}
+
 export async function createOrder(input: {
   title: string;
   description: string;
