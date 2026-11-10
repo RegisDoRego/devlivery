@@ -90,3 +90,19 @@
     transform: translate(-50%, 0);
   }
 }
+.authLink {
+  text-align: center;
+  font-size: 14px;
+  color: var(--slate-600);
+}
+
+.authLink a {
+  color: var(--teal-700);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.authLink a:hover {
+  color: var(--teal-800);
+  text-decoration: underline;
+}

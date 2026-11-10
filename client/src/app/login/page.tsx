@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import style from "./login.module.css";
@@ -36,6 +37,8 @@ export default function Login() {
         );
         return;
       }
+      setEmail("");
+      setPassword("");
       // Redirection page d'accueil
       router.push("/");
     } catch {
@@ -82,6 +85,10 @@ export default function Login() {
           >
             Se connecter
           </button>
+          <p className={style.authLink}>
+            Vous n'avez pas encore de compte ?{" "}
+            <Link href="/register">Inscription</Link>
+          </p>
         </form>
         {errorMessage && (
           <p role="alert" className={`${style.toast} ${style.toastError}`}>

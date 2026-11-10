@@ -151,7 +151,7 @@ export default function Header() {
           />
         </Link>
 
-        {!isDeveloper && (
+        {!isDeveloper && pathname !== "/login" && pathname !== "/register" && (
           <section className={style.info}>
             <Link href="/developers">Développeurs</Link>
           </section>
@@ -241,15 +241,17 @@ export default function Header() {
           </>
         ) : (
           <>
-            <section className={style.auth}>
-              <Link href="/login" className={style.buttonLogin}>
-                Connexion
-              </Link>
+            {pathname !== "/login" && pathname !== "/register" && (
+              <section className={style.auth}>
+                <Link href="/login" className={style.buttonLogin}>
+                  Connexion
+                </Link>
 
-              <Link href="/register" className={style.buttonRegister}>
-                S'inscrire
-              </Link>
-            </section>
+                <Link href="/register" className={style.buttonRegister}>
+                  S'inscrire
+                </Link>
+              </section>
+            )}
           </>
         )}
       </nav>

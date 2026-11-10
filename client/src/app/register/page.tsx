@@ -295,6 +295,9 @@ export default function Register() {
           <button type="submit" className={style.okButton} disabled={isLoading}>
             {isLoading ? "Creation d'un compte..." : "Créer votre compte"}
           </button>
+          <p className={style.authLink}>
+            Vous avez déjà compte ? <Link href="/login">Connexion</Link>
+          </p>
         </form>
       </div>
     </section>

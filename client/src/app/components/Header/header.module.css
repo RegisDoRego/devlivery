@@ -24,13 +24,14 @@
 /* Navigation publique */
 .info {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 20px;
-  color: #334155;
+  color: var(--slate-700);
   font-size: 14px;
   font-weight: 600;
   min-width: 120px;
-  transform: translateY(4px);
+  transform: translateY(2px);
 }
 
 .info a {
