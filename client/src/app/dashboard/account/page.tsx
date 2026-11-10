@@ -1,6 +1,5 @@
 "use client";
 
-import AccountHeader from "../../components/AccountHeader/AccountHeader";
 import style from "./account.module.css";
 import Link from "next/link";
 import { type SubmitEvent, useState, useEffect } from "react";
@@ -79,8 +78,6 @@ export default function AccountPage() {
 
   return (
     <>
-      <AccountHeader />
-
       <div className={style.account}>
         <h1>Mon compte</h1>
         <p>
