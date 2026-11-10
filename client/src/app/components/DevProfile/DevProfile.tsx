@@ -33,22 +33,21 @@ export default function DevProfile({ dev }: DevProfileProps) {
           {visibleStacks.map(({ stack }) => (
             <li key={stack.id}>{stack.name}</li>
           ))}
-          {dev.stacks.length > 2 && (
-            <ToggleButton
+        </ul>
+
+      {dev.stacks.length > 2 && (
+        <ToggleButton
               className={style.availability}
               offLabel="Voir"
               onLabel="Réduire"
               isOn={!isHidden}
               onToggle={() => setIsHidden((prev) => !prev)}
             />
-          )}
-        </ul>
+      )}
       </div>
 
       <div className={style.infos}>
-        <span className={style.price}>💵 {Number(dev.priceHour)} €</span>
-        <span className={style.note}>⭐ 4,9</span>
-        <span className={style.responseTime}>🕑~ 6min</span>
+        <span className={style.price}><span aria-hidden="true">💵</span> {Number(dev.priceHour)} €</span>
       </div>
 
       <Link href={`/developers/${dev.id}`} className={style.button}>
