@@ -11,7 +11,7 @@ import {
 } from "@/app/lib/api";
 import { formatPrice, formatStatus } from "@/app/lib/format";
 import type { DeveloperOrder } from "@/types/types";
-
+import UserWelcomeTitle from "@/app/components/UserWelcomeTitle/UserWelcomeTitle";
 // Temps restant avant expiration, en minutes (arrondi au-dessus, jamais négatif)
 function minutesLeft(expiresAt: string) {
   return Math.max(

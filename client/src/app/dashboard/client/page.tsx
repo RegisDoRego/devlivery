@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import { getMyClientOrders } from "@/app/lib/api";
 import { formatPrice, formatStatus } from "@/app/lib/format";
 import type { ClientOrder, OrderStatus } from "@/types/types";
-
+import UserWelcomeTitle from "@/app/components/UserWelcomeTitle/UserWelcomeTitle";
 // Couleur du badge selon le statut (les commandes clôturées ou annulées ne sont pas affichées ici)
 function statusClass(status: OrderStatus) {
   if (status === "searching") return style.searching;
