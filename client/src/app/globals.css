@@ -145,8 +145,9 @@ body > main {
   padding: 40px 24px 64px;
 }
 
-/* Pages du compte (tableaux de bord, profil) : leur en-tête est dans la page, elles gardent toute la largeur */
-body > main:has(> header) {
+/* Pages du compte (tableaux de bord, profil) : leur en-tête est dans la page, elles gardent toute la largeur.
+   cacheComponents garde la page quittée dans le DOM, cachée en "display: none" : son en-tête ne compte plus */
+body > main:has(> header:not([style*="display: none"])) {
   max-width: none;
   padding: 0;
 }

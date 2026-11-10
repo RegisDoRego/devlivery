@@ -1,0 +1,99 @@
+/* Colonne centrée ; l'en-tête du compte reste pleine largeur au-dessus */
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.account > p {
+  color: var(--slate-600);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 28px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.field input {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--slate-500);
+  border-radius: var(--radius-field);
+  background: var(--white);
+  color: var(--slate-800);
+}
+
+.hint {
+  font-size: 14px;
+  color: var(--slate-600);
+}
+
+/* Action principale du formulaire : 48 px de haut */
+.button {
+  min-height: 48px;
+  padding: 0 26px;
+  border: none;
+  border-radius: var(--radius-button);
+  background: var(--teal-700);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--teal-800);
+}
+
+.success {
+  padding: 12px 16px;
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius-field);
+  color: var(--success-text);
+}
+
+.alert {
+  padding: 12px 16px;
+  background: var(--alert-bg);
+  border: 1px solid var(--alert-border);
+  border-radius: var(--radius-field);
+  color: var(--red-800);
+}
+
+.info {
+  margin-top: 8px;
+}
+
+.info a,
+.alert a {
+  color: var(--teal-700);
+  text-decoration: underline;
+}
