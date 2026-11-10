@@ -118,6 +118,7 @@ export default function Register() {
           password,
           confirm,
           accountType,
+          acceptedTerms : hasAcceptedTerms,
           ...(accountType === "developer"
             ? {
                 priceHour: Number(priceHour),
