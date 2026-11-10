@@ -10,7 +10,7 @@ export default function OpenOrders() {
   const [orders, setOrders] = useState<Orders[]>([]);
   const [stacks, setStacks] = useState<Stack[]>([]);
   const [search, setSearch] = useState("");
-  const [priceHour, setPriceHour] = useState<string | null>(null);
+  const [priceHour, setPriceHour] = useState<number | null>(null);
   const [proposedIds, setProposedIds] = useState<number[]>([]);
 
   useEffect(() => {

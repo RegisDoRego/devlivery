@@ -18,7 +18,7 @@ export async function register(req: Request, res: Response) {
     confirm: z.string(),
     // Inscription client ou développeur
     accountType: z.enum(["client", "developer"]),
-    priceHour: z.number().positive().optional(),
+    priceHour: z.int().positive().optional(),
     specialities: z
       .array(z.enum(["front", "back", "fullstack", "mobile", "devops", "data"]))
       .optional(),

@@ -252,7 +252,7 @@ export default function Register() {
               onChange={(e) => setPriceHour(e.target.value)}
               required
               min={1}
-              step={0.01}
+              step={1}
               className={style.input}
               aria-label="Tarif horaire en euros"
             />

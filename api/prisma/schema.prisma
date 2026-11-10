@@ -81,7 +81,7 @@ model User {
 model DeveloperProfile {
   id           Int          @id @default(autoincrement())
   userId       Int          @unique @map("user_id")
-  priceHour    Decimal      @map("price_hour") @db.Decimal(6, 2)
+  priceHour    Int          @map("price_hour")
   availability Availability @default(unavailable)
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
@@ -163,7 +163,7 @@ model Proposal {
   developerId Int                 @map("developer_id")
   initiatedBy ProposalInitiatedBy @map("initiated_by")
   status      ProposalStatus      @default(pending)
-  priceHour   Decimal             @map("price_hour") @db.Decimal(6, 2)
+  priceHour   Int                 @map("price_hour")
   respondedAt DateTime?           @map("responded_at") @db.Timestamptz
   expiresAt   DateTime            @map("expires_at") @db.Timestamptz
   createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz

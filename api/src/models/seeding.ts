@@ -36,10 +36,9 @@ for (let i = 1; i <= 20; i++) {
       password,
       developerProfile: {
         create: {
-          priceHour: faker.number.float({
+          priceHour: faker.number.int({
             min: 25,
             max: 150,
-            fractionDigits: 2,
           }),
           availability: faker.helpers.enumValue(Availability),
           specialities: {

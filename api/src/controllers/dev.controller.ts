@@ -119,11 +119,10 @@ export async function updateAvailability(req: Request, res: Response) {
   });
 }
 
-
 export async function getMyProfile(req: Request, res: Response) {
   // On va chercher l'id dans la session
   const userId = req.session.userId;
-  
+
   //Pas de session, l'utilisateur n'est pas connecté
   if (!userId) {
     throw new UnauthorizedError("Utilisateur non authentifié");
@@ -152,31 +151,31 @@ export async function getMyProfile(req: Request, res: Response) {
   res.status(200).json(profile);
 }
 
-
 export async function updateMyProfile(req: Request, res: Response) {
   // On va chercher l'id dans la session
   const userId = req.session.userId;
-  
+
   //Pas de session, l'utilisateur n'est pas connecté
   if (!userId) {
     throw new UnauthorizedError("Utilisateur non authentifié");
   }
 
   const updateMyProfileBodySchema = z.object({
-    priceHour : z.number().positive(),
-     specialities: z
-          .array(z.enum(["front", "back", "fullstack", "mobile", "devops", "data"]))
-          .min(1).max(2),
-        stacks: z.array(z.number().int().positive()).min(1),
-
-  })
-  const { stacks, specialities, priceHour } = await updateMyProfileBodySchema.parseAsync(req.body);
+    priceHour: z.int().positive(),
+    specialities: z
+      .array(z.enum(["front", "back", "fullstack", "mobile", "devops", "data"]))
+      .min(1)
+      .max(2),
+    stacks: z.array(z.number().int().positive()).min(1),
+  });
+  const { stacks, specialities, priceHour } =
+    await updateMyProfileBodySchema.parseAsync(req.body);
 
   // On regarde si l'utilisateur a un profil développeur
   const profile = await prisma.developerProfile.findUnique({
     where: { userId },
   });
-  
+
   // On lance une erreur s'il n'a pas de profil développeur
   if (!profile) {
     throw new ForbiddenError("Profil développeur requis");
@@ -186,14 +185,17 @@ export async function updateMyProfile(req: Request, res: Response) {
     where: { userId },
     data: {
       priceHour: priceHour,
-      specialities: { deleteMany: {}, 
-      create: specialities.map((speciality) => ({speciality}))
-    },  
-      stacks: { deleteMany: {}, create: stacks.map((stackId) => ({
-        stack: { connect: {id: stackId} },
-      })),
+      specialities: {
+        deleteMany: {},
+        create: specialities.map((speciality) => ({ speciality })),
+      },
+      stacks: {
+        deleteMany: {},
+        create: stacks.map((stackId) => ({
+          stack: { connect: { id: stackId } },
+        })),
+      },
     },
-  },
     include: {
       user: {
         omit: {
@@ -205,9 +207,8 @@ export async function updateMyProfile(req: Request, res: Response) {
       },
       stacks: { include: { stack: true } },
       specialities: true,
-    }
+    },
   });
-    
-   res.status(200).json(updateProfile)
-}
 
+  res.status(200).json(updateProfile);
+}
