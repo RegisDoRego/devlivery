@@ -1,7 +1,6 @@
 "use client";
 
 import style from "../developer/developer.module.css";
-import AccountHeader from "../../components/AccountHeader/AccountHeader";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -89,11 +88,12 @@ export default function DashboardDeveloperPage() {
 
   return (
     <>
-      <AccountHeader />
+      <UserWelcomeTitle />
 
-      <div className={style.title}>
-        <p className={style.eyebrow}>
-          <span className={style.emdash}>—</span>Espace développeur
+      <div className={style.header}>
+        <p>
+          Une demande directe attend votre réponse: acceptez là avant la fin du
+          délai.
         </p>
         <h1>Tableau de bord</h1>
       </div>

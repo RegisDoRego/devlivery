@@ -1,7 +1,6 @@
 "use client";
 
 import style from "../client/client.module.css";
-import AccountHeader from "../../components/AccountHeader/AccountHeader";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { getMyClientOrders } from "@/app/lib/api";
@@ -42,11 +41,12 @@ export default function DashboardClient() {
 
   return (
     <>
-      <AccountHeader />
+      <UserWelcomeTitle />
 
-      <div className={style.title}>
-        <p className={style.eyebrow}>
-          <span className={style.emdash}>—</span>Espace client
+      <div className={style.header}>
+        <p>
+          Une commande attend votre intervention: Validez-là pour procéder au
+          paiement
         </p>
         <h1>Mes commandes en cours</h1>
       </div>

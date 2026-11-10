@@ -1,14 +1,12 @@
-"use client"
+"use client";
 
-import AccountHeader from "../../components/AccountHeader/AccountHeader";
 import style from "../profile/profile.module.css";
 import SpecialityToggle from "../../components/SpecialityToggle/specialityToggle";
 import React, { useState, useEffect } from "react";
 import { Devs } from "@/types/types";
-import { getMyProfile, updateMyProfile} from "@/app/lib/api";
+import { getMyProfile, updateMyProfile } from "@/app/lib/api";
 
 export default function ProfilePage() {
-
   const [profile, setProfile] = useState<Devs | null>(null);
   const [priceHour, setPriceHour] = useState("");
   const [message, setMessage] = useState("");
@@ -16,11 +14,10 @@ export default function ProfilePage() {
 
   useEffect(() => {
     async function loadProfile() {
-      try{
+      try {
         const response = await getMyProfile();
-        setProfile(response); 
+        setProfile(response);
         setPriceHour(response.priceHour);
-
       } catch (error) {
         console.error("Erreur lors du chargement du profil:", error);
       }
@@ -28,37 +25,34 @@ export default function ProfilePage() {
     loadProfile();
   }, []);
 
-    if (!profile) {
-  return <p>Chargement du profil…</p>;
-}
-
-async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
-  event.preventDefault();
-
-  if (!profile) return;
-
-  try {
-    const updatedProfile = await updateMyProfile({
-      priceHour: Number(priceHour),
-      specialities: profile.specialities.map((item) => item.speciality),
-      stacks: profile.stacks.map((item) => item.stack.id), 
-    });
-
-  setProfile(updatedProfile);
-  setIsError(false);
-  setMessage("Votre profil a été mis à jour avec succès !");
-
-  } catch(error) {
-        console.error("Erreur lors de l'enregistrement du profil :", error);
-        setIsError(true);
-        setMessage("Impossible de mettre à jour votre profil, réessayez ...");
+  if (!profile) {
+    return <p>Chargement du profil…</p>;
   }
-}
+
+  async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!profile) return;
+
+    try {
+      const updatedProfile = await updateMyProfile({
+        priceHour: Number(priceHour),
+        specialities: profile.specialities.map((item) => item.speciality),
+        stacks: profile.stacks.map((item) => item.stack.id),
+      });
+
+      setProfile(updatedProfile);
+      setIsError(false);
+      setMessage("Votre profil a été mis à jour avec succès !");
+    } catch (error) {
+      console.error("Erreur lors de l'enregistrement du profil :", error);
+      setIsError(true);
+      setMessage("Impossible de mettre à jour votre profil, réessayez ...");
+    }
+  }
 
   return (
     <>
-      <AccountHeader />
-
       <main className={style.devProfile}>
         <h1>Modifier mon profil</h1>
         <p>
@@ -72,12 +66,18 @@ async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
               <article className={style.avatar}>
                 <p>{profile.user.firstname[0]}</p>
               </article>
-              <article className={style.names}>{profile.user.firstname} {profile.user.lastname[0]}.</article>
+              <article className={style.names}>
+                {profile.user.firstname} {profile.user.lastname[0]}.
+              </article>
             </div>
 
             <div className={style.name}>
-              <article className={style.firstName}>{profile.user.firstname}</article>
-              <article className={style.lastName}>{profile.user.lastname}</article>
+              <article className={style.firstName}>
+                {profile.user.firstname}
+              </article>
+              <article className={style.lastName}>
+                {profile.user.lastname}
+              </article>
             </div>
 
             <div className={style.stacks}>
@@ -147,12 +147,11 @@ async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
               <p>Tarif horaire</p>
 
               <input
-              type="number" 
-              className={style.amount}
-              value={priceHour}
-              onChange={(event) => setPriceHour(event.target.value)}
+                type="number"
+                className={style.amount}
+                value={priceHour}
+                onChange={(event) => setPriceHour(event.target.value)}
               />
-  
 
               <p>€ / heure</p>
               <p>
@@ -161,25 +160,26 @@ async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
               </p>
             </div>
 
-            {message && 
-              <p 
-              role="status" 
-              className={isError ? `${style.message} ${style.messageError}` : style.message}>
+            {message && (
+              <p
+                role="status"
+                className={
+                  isError
+                    ? `${style.message} ${style.messageError}`
+                    : style.message
+                }
+              >
                 {message}
               </p>
-            }
-               
-              
-            
+            )}
+
             <div className={style.button}>
-              <button 
-              type="submit"
-              className={style.register}>Enregistrer
+              <button type="submit" className={style.register}>
+                Enregistrer
               </button>
 
-              <button 
-              type="button"
-              className={style.cancel}>Annuler
+              <button type="button" className={style.cancel}>
+                Annuler
               </button>
             </div>
           </form>
@@ -188,7 +188,9 @@ async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
             <article className={style.avatar}>
               <p>{profile.user.firstname[0]}</p>
             </article>
-            <article className={style.name}>{profile.user.firstname} {profile.user.lastname[0]}.</article>
+            <article className={style.name}>
+              {profile.user.firstname} {profile.user.lastname[0]}.
+            </article>
           </div>
         </section>
       </main>
