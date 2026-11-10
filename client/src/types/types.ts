@@ -73,3 +73,16 @@ export type DeveloperOrder = {
     expiresAt: string;
   }[];
 };
+
+// Une commande vue du tableau de bord client (GET /orders/mine)
+export type ClientOrder = {
+  id: number;
+  title: string;
+  status: OrderStatus;
+  isOpen: boolean;
+  price: string | null; // Decimal Prisma, envoyé en texte ; fixé à l'acceptation
+  createdAt: string;
+  stack: Stack;
+  developer: { user: { firstname: string; lastname: string } } | null;
+  _count: { proposals: number }; // propositions en attente
+};

@@ -1,117 +1,129 @@
+"use client";
+
 import style from "../client/client.module.css";
 import AccountHeader from "../../components/AccountHeader/AccountHeader";
 import Link from "next/link";
-import UserWelcomeTitle from "@/app/components/UserWelcomeTitle/UserWelcomeTitle";
+import { useState, useEffect } from "react";
+import { getMyClientOrders } from "@/app/lib/api";
+import { formatPrice, formatStatus } from "@/app/lib/format";
+import type { ClientOrder, OrderStatus } from "@/types/types";
+
+// Couleur du badge selon le statut (les commandes clôturées ou annulées ne sont pas affichées ici)
+function statusClass(status: OrderStatus) {
+  if (status === "searching") return style.searching;
+  if (status === "in_progress") return style.inProgress;
+  return style.toValidate;
+}
 
 export default function DashboardClient() {
+  const [orders, setOrders] = useState<ClientOrder[] | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    function load() {
+      getMyClientOrders()
+        .then((mine) => {
+          setOrders(mine);
+          setError("");
+        })
+        .catch(() => setError("Impossible de charger vos commandes."));
+    }
+
+    load();
+    // Mise à jour toutes les 10 s : nouvelles candidatures, changements de statut
+    const timer = setInterval(load, 10000);
+    return () => clearInterval(timer); // arrête le minuteur quand on quitte la page
+  }, []);
+
+  // Commandes en cours seulement : les clôturées et annulées vont dans l'historique
+  const current = orders?.filter(
+    (order) => order.status !== "closed" && order.status !== "cancelled",
+  );
+
   return (
     <>
       <AccountHeader />
 
-      <UserWelcomeTitle />
+      <div className={style.title}>
+        <p className={style.eyebrow}>
+          <span className={style.emdash}>—</span>Espace client
+        </p>
+        <h1>Mes commandes en cours</h1>
+      </div>
 
       <div className={style.header}>
-        <p>
-          Une commande attend votre intervention: Validez-là pour procéder au
-          paiement
+        <p>Mise à jour automatique toutes les 10 s</p>
+        <Link href="/orders" className={style.postOrder}>
+          Déposer une commande
+        </Link>
+      </div>
+
+      {error && (
+        <p role="alert" className={style.alert}>
+          {error}
         </p>
+      )}
 
-        <Link className={style.postOrder} href="/TODO">
-          Publier une commande
-        </Link>
-        <Link className={style.devList} href="/developers">
-          Trouver un développeur
-        </Link>
-      </div>
-
-      <div className={style.orderCards}>
-        <article className={style.card}>
-          En recherche de developpeur<span>1</span>
-        </article>
-        <article className={style.card}>
-          En cours<span>1</span>
-        </article>
-        <article className={style.card}>
-          A valider<span>1</span>
-        </article>
-      </div>
-
-      <div className={style.wrapper}>
-        <div className={style.orders}>
-          <div className={style.ordersHeader}>
-            <h2>Mes commandes</h2>
-            <Link href="/TODO">Tout voir</Link>
-          </div>
-
-          <ul className={style.orderList}>
-            <li className={style.order}>
-              <div className={style.orderInfo}>
-                <p className={style.orderTitle}>
-                  Formulaire de contact qui ne s'envoie plus
-                </p>
-                <p className={style.orderData}>Karim D. · React, Next.js</p>
-              </div>
-              <span className={`${style.status} ${style.toValidate}`}>
-                Terminée, à valider
-              </span>
-              <span className={style.price}>45 €</span>
-              <Link href="/TODO" className={style.action}>
-                Valider
-              </Link>
-            </li>
-
-            <li className={style.order}>
-              <div className={style.orderInfo}>
-                <p className={style.orderTitle}>
-                  Erreur CORS entre le front et l'API
-                </p>
-                <p className={style.orderData}>Camille R. · Node.js, Express</p>
-              </div>
-              <span className={`${style.status} ${style.inProgress}`}>
-                En cours
-              </span>
-              <span className={style.price}>40 €</span>
-              <Link href="/TODO" className={style.action}>
-                Messages
-              </Link>
-            </li>
-
-            <li className={style.order}>
-              <div className={style.orderInfo}>
-                <p className={style.orderTitle}>
-                  Problème de requête SQL sur la page produits
-                </p>
-                <p className={style.orderData}>
-                  Commande ouverte · 2 propositions
-                </p>
-              </div>
-              <span className={`${style.status} ${style.searching}`}>
-                À la recherche
-              </span>
-              <span className={style.price}>—</span>
-              <Link href="/TODO" className={style.action}>
-                Choisir
-              </Link>
-            </li>
-
-            <li className={style.order}>
-              <div className={style.orderInfo}>
-                <p className={style.orderTitle}>
-                  Mise en page cassée sur mobile
-                </p>
-                <p className={style.orderData}>Inès B. · CSS</p>
-              </div>
-              <span className={`${style.status} ${style.paid}`}>
-                Clôturée et payée
-              </span>
-              <span className={style.price}>50 €</span>
-              <Link href="/TODO" className={style.action}>
-                Détails
-              </Link>
-            </li>
-          </ul>
+      {/* Rien à afficher sous le message d'erreur si le premier chargement a échoué */}
+      {(current || !error) && (
+        <div className={style.wrapper}>
+          <section className={style.orders} aria-label="Mes commandes en cours">
+            {!current ? (
+              <p>Chargement…</p>
+            ) : current.length === 0 ? (
+              <p>
+                Aucune commande en cours.{" "}
+                <Link href="/developers">Choisissez un développeur</Link> ou{" "}
+                <Link href="/orders">publiez une commande pour tous</Link>.
+              </p>
+            ) : (
+              <ul className={style.orderList}>
+                {current.map((order) => {
+                  const developer = order.developer?.user;
+                  return (
+                    <li className={style.order} key={order.id}>
+                      <div className={style.orderInfo}>
+                        <p className={style.orderTitle}>{order.title}</p>
+                        <p className={style.orderData}>
+                          {order.stack.name} · Déposée le{" "}
+                          {new Date(order.createdAt).toLocaleDateString(
+                            "fr-FR",
+                          )}
+                          {/* Jamais le nom complet : « Karim D. » */}
+                          {developer &&
+                            ` · Développeur : ${developer.firstname} ${developer.lastname[0]}.`}
+                        </p>
+                      </div>
+                      <span
+                        className={`${style.status} ${statusClass(order.status)}`}
+                      >
+                        {formatStatus(order.status)}
+                      </span>
+                      {order.status === "searching" &&
+                        order._count.proposals > 0 && (
+                          <span className={`${style.status} ${style.paid}`}>
+                            {order._count.proposals} candidature(s) à examiner
+                          </span>
+                        )}
+                      {order.price && (
+                        <span className={style.price}>
+                          {formatPrice(order.price)} €
+                        </span>
+                      )}
+                      <Link
+                        href={`/orders/${order.id}`}
+                        className={style.action}
+                      >
+                        Voir
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
         </div>
-      </div>
+      )}
     </>
   );
 }

@@ -6,6 +6,7 @@ import {
   UpdateProfileData,
   Proposal,
   DeveloperOrder,
+  ClientOrder,
 } from "../../types/types";
 import { APIError } from "@/types/api";
 
@@ -145,6 +146,19 @@ export async function updateMyProfile(data: UpdateProfileData): Promise<Devs> {
     throw new Error("Impossible de mettre à jour vos informations");
   }
 
+  return response.json();
+}
+
+export async function getMyClientOrders(): Promise<ClientOrder[]> {
+  const response = await fetch(`${API_URL}/orders/mine`, {
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Impossible de récupérer vos commandes (${response.status})`,
+    );
+  }
   return response.json();
 }
 
