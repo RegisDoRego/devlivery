@@ -23,6 +23,7 @@ export async function register(req: Request, res: Response) {
       .array(z.enum(["front", "back", "fullstack", "mobile", "devops", "data"]))
       .optional(),
     stacks: z.array(z.number().int().positive()).optional(),
+    acceptedTerms: z.literal(true, { error: "You must accept the legal notice and privacy policy" })
   });
 
   const {
