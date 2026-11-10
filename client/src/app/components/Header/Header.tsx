@@ -89,6 +89,11 @@ export default function Header() {
         router.push("/dashboard/profile");
         return;
       }
+      // Sur la page Mon compte, on change uniquement le mode.
+      if (pathname.startsWith("/dashboard/account")) {
+        setCurrentMode(mode);
+        return;
+      }
 
       router.push(
         mode === "developer" ? "/dashboard/developer" : "/dashboard/client",
