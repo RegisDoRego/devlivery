@@ -1,0 +1,317 @@
+# Offres directes : un client envoie une commande réservée à un développeur,
+# qui l'accepte ou la refuse.
+#
+# Comptes du seed (mot de passe commun P@ssword123) :
+# - client : dev1@devlivery.test (profil 1, joue ici le rôle du client)
+# - développeur visé : dev3@devlivery.test (profil 3)
+# - autre développeur : dev2@devlivery.test (profil 2)
+# - développeur indisponible : dev7@devlivery.test (profil 7)
+#
+# Le seed tire les stacks au hasard. Après un nouveau seed, vérifier les variables
+# ci-dessous avec cette requête SQL :
+#   select developer_id, array_agg(stack_id) from developer_stacks group by developer_id;
+# - devStackId : une stack du profil 3
+# - otherStackId : une stack absente du profil 3
+
+@api = http://localhost:3001/api
+@devId = 3
+@unavailableDevId = 7
+@devStackId = 1
+@otherStackId = 2
+
+# ─── 0. PRÉPARATION : DISPONIBILITÉS ───
+
+### Login dev3 (développeur visé) — attendu : 200
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev3@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### dev3 passe en disponible — attendu : 200
+PATCH {{api}}/developers/me/availability
+Content-Type: application/json
+
+{
+  "availability": "available"
+}
+
+### dev3 s'envoie une offre à lui-même — attendu : 403 "You cannot send an offer to yourself"
+POST {{api}}/proposals/{{devId}}
+Content-Type: application/json
+
+{
+  "title": "Offre à moi-même",
+  "description": "Ne doit pas passer.",
+  "stackId": {{devStackId}}
+}
+
+### Login dev7 (développeur indisponible) — attendu : 200
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev7@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### dev7 passe en indisponible — attendu : 200
+PATCH {{api}}/developers/me/availability
+Content-Type: application/json
+
+{
+  "availability": "unavailable"
+}
+
+# ─── 1. ENVOI DE L'OFFRE (directOffer) ───
+
+### Déconnexion — attendu : 204
+POST {{api}}/auth/logout
+
+### Offre sans être connecté — attendu : 401
+POST {{api}}/proposals/{{devId}}
+Content-Type: application/json
+
+{
+  "title": "Offre anonyme",
+  "description": "Ne doit pas passer.",
+  "stackId": {{devStackId}}
+}
+
+### Login dev1 (client) — attendu : 200
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev1@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Identifiant de développeur invalide — attendu : 400 (Zod)
+POST {{api}}/proposals/abc
+Content-Type: application/json
+
+{
+  "title": "Offre",
+  "description": "Identifiant invalide.",
+  "stackId": {{devStackId}}
+}
+
+### Titre manquant — attendu : 400 (Zod)
+POST {{api}}/proposals/{{devId}}
+Content-Type: application/json
+
+{
+  "description": "Pas de titre.",
+  "stackId": {{devStackId}}
+}
+
+### Développeur inexistant — attendu : 404 "Developer not found"
+POST {{api}}/proposals/9999
+Content-Type: application/json
+
+{
+  "title": "Offre",
+  "description": "Développeur inexistant.",
+  "stackId": {{devStackId}}
+}
+
+### Développeur indisponible — attendu : 409 "Developer is not available"
+POST {{api}}/proposals/{{unavailableDevId}}
+Content-Type: application/json
+
+{
+  "title": "Offre",
+  "description": "Développeur indisponible.",
+  "stackId": {{devStackId}}
+}
+
+### Stack non maîtrisée par le développeur — attendu : 409 "Developer does not work with this stack"
+POST {{api}}/proposals/{{devId}}
+Content-Type: application/json
+
+{
+  "title": "Offre",
+  "description": "Mauvaise stack.",
+  "stackId": {{otherStackId}}
+}
+
+### Offre à accepter — attendu : 201 (ids mémorisés dans {{acceptOrderId}} et {{acceptOfferId}})
+POST {{api}}/proposals/{{devId}}
+Content-Type: application/json
+
+{
+  "title": "Offre directe à accepter",
+  "description": "Le développeur accepte cette offre.",
+  "stackId": {{devStackId}}
+}
+
+> {%
+  client.global.set("acceptOrderId", response.body.orderId);
+  client.global.set("acceptOfferId", response.body.proposalId);
+%}
+
+### Offre à refuser — attendu : 201 (ids mémorisés dans {{declineOrderId}} et {{declineOfferId}})
+POST {{api}}/proposals/{{devId}}
+Content-Type: application/json
+
+{
+  "title": "Offre directe à refuser",
+  "description": "Le développeur refuse cette offre.",
+  "stackId": {{devStackId}}
+}
+
+> {%
+  client.global.set("declineOrderId", response.body.orderId);
+  client.global.set("declineOfferId", response.body.proposalId);
+%}
+
+### Le client consulte la commande réservée — attendu : 200, status "searching", isOpen false, developerId null
+GET {{api}}/orders/{{acceptOrderId}}
+
+### Le client accepte sa propre offre via la route client — attendu : 403 "Only the developer can answer this proposal"
+PATCH {{api}}/proposals/{{acceptOfferId}}/accept
+
+### Le client accepte l'offre via la route développeur — attendu : 403 "User cannot answer this proposal"
+# dev1 a un profil développeur, donc isDeveloper laisse passer et c'est findPendingOffer qui refuse.
+PATCH {{api}}/offers/{{acceptOfferId}}/accept
+
+# ─── 2. UN AUTRE DÉVELOPPEUR ───
+
+### Login dev2 (autre développeur) — attendu : 200
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev2@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### dev2 consulte la commande réservée — attendu : 403 (absente de la liste publique)
+GET {{api}}/orders/{{acceptOrderId}}
+
+### dev2 se propose sur la commande réservée — attendu : 409 "Order is no longer open"
+POST {{api}}/orders/{{acceptOrderId}}/propose
+
+### dev2 accepte l'offre destinée à dev3 — attendu : 403 "User cannot answer this proposal"
+PATCH {{api}}/offers/{{acceptOfferId}}/accept
+
+### dev2 refuse l'offre destinée à dev3 — attendu : 403 "User cannot answer this proposal"
+PATCH {{api}}/offers/{{declineOfferId}}/decline
+
+# ─── 3. LE DÉVELOPPEUR VISÉ RÉPOND (acceptProposal / declineProposal) ───
+
+### Déconnexion — attendu : 204
+POST {{api}}/auth/logout
+
+### Acceptation sans être connecté — attendu : 401
+PATCH {{api}}/offers/{{acceptOfferId}}/accept
+
+### Login dev3 (développeur visé) — attendu : 200
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev3@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Identifiant d'offre invalide — attendu : 400 (Zod)
+PATCH {{api}}/offers/abc/accept
+
+### Offre inexistante — attendu : 404 "Proposal not found"
+PATCH {{api}}/offers/999999/accept
+
+### dev3 accepte l'offre — attendu : 200 "Offer accepted"
+PATCH {{api}}/offers/{{acceptOfferId}}/accept
+
+### dev3 accepte une seconde fois — attendu : 409 "Proposal is no longer pending"
+PATCH {{api}}/offers/{{acceptOfferId}}/accept
+
+### dev3 refuse l'offre déjà acceptée — attendu : 409 "Proposal is no longer pending"
+PATCH {{api}}/offers/{{acceptOfferId}}/decline
+
+### dev3 consulte la commande acceptée — attendu : 200, status "in_progress", developerId {{devId}}, price renseigné
+GET {{api}}/orders/{{acceptOrderId}}
+
+### dev3 refuse l'autre offre — attendu : 200 "Offer declined"
+PATCH {{api}}/offers/{{declineOfferId}}/decline
+
+### dev3 refuse une seconde fois — attendu : 409 "Proposal is no longer pending"
+PATCH {{api}}/offers/{{declineOfferId}}/decline
+
+### dev3 accepte l'offre refusée — attendu : 409 "Proposal is no longer pending"
+PATCH {{api}}/offers/{{declineOfferId}}/accept
+
+# ─── 4. UNE PROPOSITION DU DÉVELOPPEUR NE PASSE PAS PAR /offers ───
+
+### Login dev1 (client) — attendu : 200
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev1@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Le client consulte la commande refusée — attendu : 200, status "cancelled", cancelReason "no_developer"
+GET {{api}}/orders/{{declineOrderId}}
+
+### Le client crée une commande publique — attendu : 201 (id mémorisé dans {{openOrderId}})
+POST {{api}}/orders
+Content-Type: application/json
+
+{
+  "title": "Commande publique",
+  "description": "dev3 s'y propose lui-même.",
+  "stackId": {{devStackId}}
+}
+
+> {%
+  client.global.set("openOrderId", response.body.id);
+%}
+
+### Login dev3 (développeur visé) — attendu : 200
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev3@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### dev3 se propose sur la commande publique — attendu : 201 "Proposal sent"
+POST {{api}}/orders/{{openOrderId}}/propose
+
+### Login dev1 (client) — attendu : 200
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev1@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Le client consulte les propositions — attendu : 200 (id mémorisé dans {{devProposalId}})
+GET {{api}}/orders/{{openOrderId}}/proposals
+
+> {%
+  client.global.set("devProposalId", response.body[0].id);
+%}
+
+### Login dev3 (développeur visé) — attendu : 200
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev3@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### dev3 accepte sa propre proposition via /offers — attendu : 403 "Only the client can answer this proposal"
+PATCH {{api}}/offers/{{devProposalId}}/accept
+
+### dev3 refuse sa propre proposition via /offers — attendu : 403 "Only the client can answer this proposal"
+PATCH {{api}}/offers/{{devProposalId}}/decline

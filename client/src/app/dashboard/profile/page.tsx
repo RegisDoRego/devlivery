@@ -1,6 +1,5 @@
 "use client";
 
-import AccountHeader from "../../components/AccountHeader/AccountHeader";
 import style from "../profile/profile.module.css";
 import SpecialityToggle from "../../components/SpecialityToggle/specialityToggle";
 import React, { useState, useEffect } from "react";
@@ -54,8 +53,6 @@ export default function ProfilePage() {
 
   return (
     <>
-      <AccountHeader />
-
       <main className={style.devProfile}>
         <h1>Modifier mon profil</h1>
         <p>

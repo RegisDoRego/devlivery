@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import style from "./login.module.css";
@@ -36,20 +37,10 @@ export default function Login() {
         );
         return;
       }
-
-      {
-        /*On récupère les données json envoyé par le back accountType*/
-      }
-      const data = await response.json();
-
-      {
-        /*si on est dev vers dashboard dev, si pas de profil dev dashboard client */
-      }
-      if (data.role === "developer") {
-        router.push("/dashboard/developer");
-      } else {
-        router.push("/dashboard/client");
-      }
+      setEmail("");
+      setPassword("");
+      // Redirection page d'accueil
+      router.push("/");
     } catch {
       setErrorMessage("Impossible de contacter le serveur");
     } finally {
@@ -94,6 +85,10 @@ export default function Login() {
           >
             Se connecter
           </button>
+          <p className={style.authLink}>
+            Vous n'avez pas encore de compte ?{" "}
+            <Link href="/register">Inscription</Link>
+          </p>
         </form>
         {errorMessage && (
           <p role="alert" className={`${style.toast} ${style.toastError}`}>

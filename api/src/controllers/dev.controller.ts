@@ -161,7 +161,7 @@ export async function updateMyProfile(req: Request, res: Response) {
   }
 
   const updateMyProfileBodySchema = z.object({
-    priceHour: z.int().positive(),
+    priceHour: z.number().positive(),
     specialities: z
       .array(z.enum(["front", "back", "fullstack", "mobile", "devops", "data"]))
       .min(1)
@@ -211,4 +211,61 @@ export async function updateMyProfile(req: Request, res: Response) {
   });
 
   res.status(200).json(updateProfile);
+}
+
+// --------------------------------
+// GET /developers/me/orders
+// --------------------------------
+// Tableau de bord développeur : les commandes où il a une proposition en attente
+// (demande d'un client ou candidature) et celles qu'il réalise.
+export async function getMyDeveloperOrders(req: Request, res: Response) {
+  const userId = req.session.userId;
+  if (!userId) throw new UnauthorizedError("Utilisateur non authentifié");
+
+  const profile = await prisma.developerProfile.findUnique({
+    where: { userId },
+  });
+  if (!profile) throw new ForbiddenError("User is not a developer");
+
+  // Une proposition dont le délai est passé ne compte plus, même si elle est encore "pending" en base
+  const pendingMine = {
+    developerId: profile.id,
+    status: "pending" as const,
+    expiresAt: { gt: new Date() },
+  };
+
+  const orders = await prisma.order.findMany({
+    where: {
+      OR: [
+        {
+          developerId: profile.id,
+          status: { in: ["in_progress", "awaiting_validation"] },
+        },
+        { status: "searching", proposals: { some: pendingMine } },
+      ],
+    },
+    include: {
+      stack: true,
+      client: { select: { firstname: true, lastname: true } },
+      proposals: {
+        where: pendingMine,
+        select: {
+          id: true,
+          initiatedBy: true,
+          priceHour: true,
+          expiresAt: true,
+        },
+      },
+    },
+    orderBy: { updatedAt: "desc" },
+  });
+
+  res.status(200).json(
+    orders.map(({ client, proposals, ...order }) => ({
+      ...order,
+      // Jamais le nom complet : « Léa M. »
+      client: { name: `${client.firstname} ${client.lastname[0]}.` },
+      pendingProposals: proposals,
+    })),
+  );
 }
