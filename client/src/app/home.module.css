@@ -19,26 +19,27 @@
   box-shadow: var(--shadow-panel);
 }
 
-/* Lien "Voir plus" sur la même ligne que le titre, à droite */
+/* Les étapes d'une carte : la liste garde son sens, sans numéros automatiques */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Lien vers la liste complète, sous les cartes pour la navigation par Tab */
 .seeMore {
-  position: absolute;
-  top: 34px;
-  right: 32px;
+  display: inline-block;
+  margin-top: 20px;
   color: var(--teal-700);
   font-size: 15px;
   text-decoration: underline;
 }
 
+
 .seeMore:hover {
   color: var(--teal-800);
 }
 
-/* Sur petit écran, le lien repasse sous le titre pour ne pas le chevaucher */
-@media (max-width: 640px) {
-  .seeMore {
-    position: static;
-  }
-}
 
 /* Les quatre étapes d'une commande */
 .tracking {

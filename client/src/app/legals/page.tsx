@@ -4,7 +4,7 @@ import style from "./legal.module.css";
 
 // permet d'exporter les métadonnées pour le SEO (titre de l'onglet, description).
 export const metadata: Metadata = {
-  title: "Mentions légales | DevLivery",
+  title: "Mentions légales",
   description:
     "Mentions légales de DevLivery : éditeur, hébergement, équipe du projet et propriété intellectuelle.",
 };

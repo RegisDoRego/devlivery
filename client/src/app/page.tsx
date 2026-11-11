@@ -9,11 +9,20 @@ import { getAllAvailable } from "@/app/lib/api";
 
 export default function Home() {
   const [devs, setDevs] = useState<Devs[]>([]);
-
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState(""); 
+   
   useEffect(() => {
     async function loadDevs() {
-      const response = await getAllAvailable(4);
-      setDevs(response);
+      try{
+        const response = await getAllAvailable(4);
+        setDevs(response);
+    } catch(error) {
+      console.error("Erreur lors du chargement des développeurs :", error);
+      setErrorMessage("Impossible d'afficher les développeurs pour le moment.");
+      } finally {
+        setIsLoading(false);
+      }
     }
     loadDevs();
   }, []);
@@ -21,81 +30,99 @@ export default function Home() {
   return (
     <div className={style.page}>
       <Hero />
-      <section className={style.main}>
-        <section className={style.fonctioning}>
+      <div className={style.main}>
+        {/* aria-labbelledby donne à la section le nom de son titre (id:"steps")
+        le lecteur d'ecran annonce "Région Comment ça marche" */}
+        <section className={style.fonctioning} aria-labelledby="steps">
           <h2 className={style.title} id="steps">
             Comment ça marche
           </h2>
 
           <ol className={style.tracking}>
             <li>
-              <span className={style.tracker}>1</span>
-              <span className={style.emdash}></span>À la recherche d'un
+              <span className={style.tracker} aria-hidden="true">1</span> 
+              <span className={style.emdash} aria-hidden="true"></span>À la recherche d'un
               développeur
             </li>
             <li>
-              <span className={style.tracker}>2</span>
-              <span className={style.emdash}></span>En cours
+              <span className={style.tracker} aria-hidden="true">2</span>
+              <span className={style.emdash} aria-hidden="true"></span>En cours
             </li>
             <li>
-              <span className={style.tracker}>3</span>
-              <span className={style.emdash}></span>Terminée, à valider
+              <span className={style.tracker} aria-hidden="true">3</span>
+              <span className={style.emdash} aria-hidden="true"></span>Terminée, à valider
             </li>
             <li>
-              <span className={style.tracker}>4</span>Clôturée et payée
+              <span className={style.tracker} aria-hidden="true">4</span>Clôturée et payée
             </li>
           </ol>
 
           <div className={style.cards}>
             <div className={style.directCard}>
-              <p className={style.subtitle}>Demande directe</p>
-              <p className={style.cardDescription}>
-                Vous choisissez un développeur
-              </p>
-              <p className={style.step}>
-                <span className={style.stepIcon}>1</span> Choisissez un
-                développeur disponible: vous voyez son tarif.
-              </p>
-              <p className={style.step}>
-                <span className={style.stepIcon}>2</span> Il accepte dans les 15
-                min; le tarif est alors réservé sur votre carte
-              </p>
-              <p className={style.step}>
-                <span className={style.stepIcon}>3</span>Vous échangez par
-                messages, puis vous validez: le paiement est encaissé.
-              </p>
+              <h3 className={style.subtitle}>Demande directe</h3>
+              <p className={style.cardDescription}>Vous choisissez un développeur</p>
+
+              <ol className={style.steps}>
+                <li className={style.step}>
+                  <span className={style.stepIcon} aria-hidden="true">1</span>
+                  Choisissez un développeur disponible : vous voyez son tarif.
+                </li>
+
+                <li className={style.step}>
+                 <span className={style.stepIcon} aria-hidden="true">2</span>
+                 Il accepte dans les 15 min ; le tarif est alors réservé sur votre carte.
+                </li>
+
+                 <li className={style.step}>
+                  <span className={style.stepIcon} aria-hidden="true">3</span>
+                  Vous échangez par messages, puis vous validez : le paiement est encaissé.
+                </li>
+              </ol>
             </div>
 
             <div className={style.openCard}>
-              <p className={style.subtitle}>Commande ouverte</p>
-              <p className={style.cardDescription}>
-                Les développeurs se proposent
-              </p>
-              <p className={style.step}>
-                <span className={style.stepIcon}>1</span> Décrivez votre
-                problème et publiez-le.
-              </p>
-              <p className={style.step}>
-                <span className={style.stepIcon}>2</span> Les développeurs
-                disponibles se proposent, chacun avec son tarif; vous
-                choisissez.
-              </p>
-              <p className={style.step}>
-                <span className={style.stepIcon}>3</span> Vous échangez par
-                messages, puis vous validez: le paiement est encaissé.
-              </p>
+              <h3 className={style.subtitle}>Commande ouverte</h3>
+              <p className={style.cardDescription}>Les développeurs se proposent</p>
+
+              <ol className={style.steps}>
+                <li className={style.step}>
+                  <span className={style.stepIcon} aria-hidden="true">1</span> Décrivez votre
+                  problème et publiez-le.
+                </li>
+
+                <li className={style.step}>
+                  <span className={style.stepIcon} aria-hidden="true">2</span> Les développeurs
+                  disponibles se proposent, chacun avec son tarif; vous
+                  choisissez.
+                </li>
+
+                <li className={style.step}>
+                  <span className={style.stepIcon} aria-hidden="true">3</span> Vous échangez par
+                  messages, puis vous validez: le paiement est encaissé.
+                </li> 
+              </ol>
             </div>
           </div>
         </section>
-      </section>
-      <div className={style.devdispo}>
-        <h2 className={style.title} id="sample">
-          Développeurs disponibles
-        </h2>
+      </div>
+
+      <section className={style.devdispo} aria-labelledby="sample">
+        <h2 className={style.title} id="sample">Développeurs disponibles</h2>
         <div className={style.devDispo}>
-          <Link className={style.seeMore} href="/developers">
-            Voir plus
-          </Link>
+
+          {/* pendant le chargement */}
+          {isLoading && <p role="status">Chargement de tous les développeurs</p>}
+        
+          {/* chargement terminé, l'API ne répond pas */}
+          {!isLoading && errorMessage && <p role="alert">{errorMessage}</p>}
+
+          {/* chargement terminé, pas d'erreurs mais personne n'est disponible */}
+          {!isLoading && !errorMessage && devs.length === 0 && (
+            <p>Aucun développeurs disponibles pour le moment</p>
+          )}
+
+          {/* chargement terminé, pas d'erreurs et les developpeurs s'affichent */}
+          {!isLoading && !errorMessage && devs.length > 0 && (
           <ul className={style.devList}>
             {devs.map((dev) => (
               <li key={dev.id}>
@@ -103,8 +130,12 @@ export default function Home() {
               </li>
             ))}
           </ul>
+        )}
+          <Link className={style.seeMore} href="/developers">
+            Voir tous les développeurs
+          </Link>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import style from "../legal.module.css";
 
 // Page publique et statique : composant serveur, avec ses métadonnées pour le SEO
 export const metadata: Metadata = {
-  title: "Politique de confidentialité et cookies | DevLivery",
+  title: "Politique de confidentialité et cookies",
   description:
     "Quelles données DevLivery collecte, pourquoi, combien de temps, avec qui elles sont partagées, et comment exercer vos droits.",
 };
