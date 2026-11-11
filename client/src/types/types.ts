@@ -1,6 +1,6 @@
 export type Devs = {
   id: number;
-  priceHour: string;
+  priceHour: number;
   availability: "available" | "unavailable";
   user: {
     firstname: string;
@@ -21,7 +21,7 @@ export type AuthenticatedUser = {
   hasDeveloperProfile: boolean;
   role: "client" | "developer";
   availability?: "available" | "unavailable";
-  priceHour?: string;
+  priceHour?: number;
 };
 
 export type Client = {

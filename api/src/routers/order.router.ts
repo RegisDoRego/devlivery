@@ -25,3 +25,15 @@ router.get(
   isAuthenticated,
   orderController.getOrderProposals,
 );
+
+router.patch(
+  "/orders/:id/complete",
+  isAuthenticated,
+  isDeveloper,
+  orderController.completeOrder,
+);
+router.patch(
+  "/orders/:id/validate",
+  isAuthenticated,
+  orderController.validateOrder,
+);

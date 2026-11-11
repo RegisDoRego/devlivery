@@ -17,7 +17,7 @@ export default function ProfilePage() {
       try {
         const response = await getMyProfile();
         setProfile(response);
-        setPriceHour(response.priceHour);
+        setPriceHour(String(response.priceHour));
       } catch (error) {
         console.error("Erreur lors du chargement du profil:", error);
       }
@@ -148,6 +148,8 @@ export default function ProfilePage() {
 
               <input
                 type="number"
+                step={1}
+                min={1}
                 className={style.amount}
                 value={priceHour}
                 onChange={(event) => setPriceHour(event.target.value)}
