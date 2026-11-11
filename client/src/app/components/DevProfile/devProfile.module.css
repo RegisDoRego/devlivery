@@ -80,9 +80,7 @@
   color: var(--ink);
 }
 
-.price,
-.note,
-.responseTime {
+.price {
   font-weight: 700;
 }
 

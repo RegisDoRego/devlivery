@@ -30,6 +30,7 @@ export default function Register() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
   const [specialities, setSpecialities] = useState<string[]>([]);
   const [stacks, setStacks] = useState<Stack[]>([]);
   const [selectedStacks, setSelectedStacks] = useState<number[]>([]);
@@ -94,6 +95,14 @@ export default function Register() {
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage("");
+
+    if (!hasAcceptedTerms) {
+      setErrorMessage(
+        "Veuillez accepter les Mentions Légales et la Politique de confidentialité.",
+      );
+      return
+     }
+
     setIsLoading(true);
 
     try {
@@ -109,6 +118,7 @@ export default function Register() {
           password,
           confirm,
           accountType,
+          acceptedTerms : hasAcceptedTerms,
           ...(accountType === "developer"
             ? {
                 priceHour: Number(priceHour),
@@ -284,9 +294,22 @@ export default function Register() {
                   />{" "}
                   {st.name}
                 </label>
-              ))}
+              ))} 
             </fieldset>
           )}
+
+            <label>
+              <input
+                type="checkbox"
+                checked={hasAcceptedTerms}
+                onChange={(event) => setHasAcceptedTerms(event.target.checked)}
+              />{" "}
+                J'accepte les{" "}
+                  <Link href="/legal" target="_blank">mentions légales</Link>{" "}
+                et la{" "}
+                  <Link href="/legals/privacy" target="_blank">politique de confidentialité</Link>
+              </label>
+
           {errorMessage && (
             <p role="alert" className={style.error}>
               {errorMessage}
