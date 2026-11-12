@@ -52,7 +52,10 @@
   color: var(--white);
   font-weight: 600;
   cursor: pointer;
+  margin: 12px;
 }
+
+ 
 
 .button:hover {
   background: var(--teal-800);
@@ -65,4 +68,14 @@
   border: 1px solid var(--slate-200);
   border-radius: var(--radius-box);
   color: var(--slate-600);
+}
+
+/* Commande annulée : statut en rouge, dans un encadré */
+.cancelled {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-weight: 600;
 }
