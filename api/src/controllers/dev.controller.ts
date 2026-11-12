@@ -163,7 +163,7 @@ export async function updateMyProfile(req: Request, res: Response) {
   }
 
   const updateMyProfileBodySchema = z.object({
-    priceHour: z.number().positive(),
+    priceHour: z.number().int().positive(),
     specialities: z
       .array(z.enum(["front", "back", "fullstack", "mobile", "devops", "data"]))
       .min(1)

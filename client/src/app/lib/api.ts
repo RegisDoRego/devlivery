@@ -174,7 +174,12 @@ export async function updateMyProfile(data: UpdateProfileData): Promise<Devs> {
   });
 
   if (!response.ok) {
-    throw new Error("Impossible de mettre à jour vos informations");
+    throw new Error(
+      await apiErrorMessage(
+        response,
+        "Impossible de mettre à jour votre profil",
+      ),
+    );
   }
 
   return response.json();

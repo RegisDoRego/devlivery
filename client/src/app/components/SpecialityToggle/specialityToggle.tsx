@@ -1,21 +1,28 @@
 "use client";
 
-import { useState } from "react";
 import style from "./specialityToggle.module.css";
 
 type SpecialityToggleProps = {
   label: string;
+  isOn: boolean;
+  onToggle: () => void;
+  disabled?: boolean;
 };
 
-export default function SpecialityToggle({ label }: SpecialityToggleProps) {
-  const [isOn, setIsOn] = useState(false);
-
+// La page possède les choix ; le bouton les affiche et signale les clics.
+export default function SpecialityToggle({
+  label,
+  isOn,
+  onToggle,
+  disabled = false,
+}: SpecialityToggleProps) {
   return (
     <button
       type="button"
       className={style.speciality}
       aria-pressed={isOn}
-      onClick={() => setIsOn(!isOn)}
+      onClick={onToggle}
+      disabled={disabled}
     >
       {label}
     </button>

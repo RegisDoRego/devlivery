@@ -53,12 +53,28 @@ Cette simulation est une vérification fonctionnelle ; elle ne mesure pas une ca
 
 Le serveur Next.js de développement a dû être redémarré pour reconnaître le dossier `OrderForm` ajouté par la fusion. Le fichier était présent dans le conteneur et le build fonctionnait ; le redémarrage du seul service `client` a résolu le problème.
 
-## Défaut préexistant à traiter séparément
+## Défaut identifié lors du premier passage
 
 Sur `/dashboard/profile`, les cases de stacks ne reflètent pas le profil enregistré, et les boutons de spécialités conservent un état visuel indépendant des données envoyées à l'API.
 
 Reproduction avec le compte développeur de test : activer « Front-end », cliquer sur « Enregistrer », puis consulter le profil renvoyé par l'API. La spécialité reste `fullstack`, avec les stacks React et Node.js. L'écran affiche pourtant un succès. Le tarif est bien enregistré.
 
-Ce défaut est signalé mais le formulaire de profil n'a pas été réécrit dans le commit consacré aux commandes, propositions et sockets.
+Ce défaut avait été signalé sans réécrire le formulaire dans le commit consacré aux commandes, propositions et sockets. Il est corrigé dans la modification du profil décrite ci-dessous.
 
 Le paiement reste absent du projet ; aucun débit n'a été testé ni annoncé comme effectué.
+
+## Vérification de la correction du profil développeur
+
+Le formulaire charge désormais les stacks depuis l'API et préremplit les choix enregistrés. La page conserve les choix du formulaire dans deux tableaux ; les cases et boutons affichent ces mêmes tableaux, qui sont envoyés à l'API à l'enregistrement.
+
+Vérifications dans la session Chrome isolée du développeur QA, à 390 px de largeur :
+
+- Les stacks React et Node.js et la spécialité Full-stack étaient correctement sélectionnées au chargement.
+- Remplacement de Node.js par PostgreSQL, puis de Full-stack par Front-end et Back-end : la lecture du profil par l'API confirme ces choix, toujours sélectionnés après rechargement de la page.
+- Une troisième spécialité est désactivée lorsque deux sont sélectionnées.
+- « Annuler » restaure les dernières stacks, spécialités et le tarif enregistrés, sans envoyer les modifications abandonnées.
+- Une sélection sans stack ou sans spécialité affiche une erreur et ne déclenche pas d'enregistrement.
+- L'API refuse avec un statut 400 un tarif décimal, trois spécialités, aucune stack ou aucune spécialité ; le profil enregistré reste intact.
+- La fiche publique et le formulaire de demande directe proposent les nouvelles stacks React et PostgreSQL, sans Node.js.
+
+Le compte QA a été conservé avec React/PostgreSQL, Front-end/Back-end et un tarif de 50. Aucun compte existant hors simulation n'a été modifié.
