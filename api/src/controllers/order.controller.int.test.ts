@@ -118,3 +118,40 @@ describe("[GET] /api/orders", () => {
     assert.strictEqual(httpResponse.status, 401);
   });
 });
+
+describe("[POST] /api/orders", () => {
+  it("should create a new order", async () => {
+    //Arrange
+    const hashedPassword = await argon2.hash(PASSWORD);
+
+    const client = await prisma.user.create({
+      data: {
+        firstname: "Client",
+        lastname: "Test",
+        email: "client@test.io",
+        password: hashedPassword,
+      },
+    });
+
+    const cookie = await loginAndGetCookie(client.email);
+    const react = await prisma.stack.create({
+      data: { name: "React" },
+    });
+    // Act
+    const httpResponse = await fetch(`${BASE_URL}/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: cookie },
+      body: JSON.stringify({
+        title: "Test order number 1",
+        description: "Description du test Order number 1",
+        stackId: react.id,
+      }),
+    });
+    const body = await httpResponse.json();
+    //Assert
+    assert.equal(httpResponse.status, 201);
+    assert.equal(body.id, 1);
+    assert.equal(body.title, "Test order number 1");
+    assert.equal(body.description, "Description du test Order number 1");
+  });
+});
