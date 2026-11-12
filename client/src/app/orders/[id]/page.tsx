@@ -10,6 +10,7 @@ import {
   getOrderById,
   getOrderProposals,
   proposeOnOrder,
+  cancelOrder,
 } from "@/app/lib/api";
 import { getAuthenticatedUser } from "@/app/lib/auth";
 import { socket } from "@/app/lib/socket";
@@ -130,6 +131,7 @@ function OrderContent() {
     status,
     canChat,
     canPropose,
+    canCancel,
   } = order;
   const activeProposals = proposals.filter(
     (proposal) => new Date(proposal.expiresAt).getTime() > now,
@@ -181,6 +183,15 @@ function OrderContent() {
     }
   }
 
+ async function handleCancel() {
+    try {
+      await cancelOrder(orderId);
+      setOrder(await getOrderById(orderId));
+    } catch (error) {
+    setAnswerError("Impossible d'annuler la commande");
+    }
+  }
+
   return (
     <section className={style.orderBoard}>
       <h1>Commande</h1>
@@ -193,7 +204,7 @@ function OrderContent() {
             {client.firstname} {client.lastname.charAt(0)} ·⭐ 4,8 comme cliente
           </p>
           <div className={style.progress}></div>{" "}
-          <p className={style.step}>{STEPS[status]}</p>
+                <p className={status === "cancelled" ? `${style.step} ${style.cancelled}` : style.step}>{STEPS[status]}</p>
           {canPropose && (
             <button
               className={style.button}
@@ -210,6 +221,13 @@ function OrderContent() {
           {proposalStatus === "error" && (
             <p>Impossible d'envoyer la proposition</p>
           )}
+
+          {canCancel && (
+            <button className={style.button} onClick={handleCancel}>
+              Annuler la commande
+            </button>
+            )}
+
           {status === "searching" &&
             activeProposals.map((proposal) => (
               <div key={proposal.id}>

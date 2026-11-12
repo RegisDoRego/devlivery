@@ -10,6 +10,7 @@ import {
 import { notifyUser } from "../lib/notify.ts";
 import { io } from "../socket.ts";
 import { canAccessOrder, READ_STATUSES } from "./message.controller.ts";
+import { text } from "node:stream/consumers";
 
 export async function createOrder(req: Request, res: Response) {
   // 1.QUI? L'utilisateur connecté
@@ -181,8 +182,9 @@ export async function getOrderById(req: Request, res: Response) {
   // canAccessOrder renvoie la commande ou null : on n'envoie qu'un booléen au navigateur
   const canChat = (await canAccessOrder(userId, id, READ_STATUSES)) !== null;
   const canPropose = profile !== null && !isClient && orderById.isOpen && orderById.status === "searching"
+  const canCancel = isClient && orderById.status === "searching";
 
-  res.status(200).json({ ...orderById, canChat, canPropose });
+  res.status(200).json({ ...orderById, canChat, canPropose, canCancel });
 }
 
 export async function proposeOnOrder(req: Request, res: Response) {
@@ -415,4 +417,52 @@ export async function validateOrder(req: Request, res: Response) {
   // TODO: Capture du paiement avec Stripe
 
   res.status(200).json({ message: "Order validated" });
+}
+
+export async function cancelOrder(req: Request, res: Response) {
+  // L'utilisateur connecté
+  const userId = req.session.userId;
+
+  if (!userId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
+
+  // Quoi? L'id de la commande à annuler
+  const orderByIdSchema = z.object({
+    id: z.coerce.number().int().positive(),
+  });
+
+  const { id } = await orderByIdSchema.parseAsync(req.params);
+  const order = await prisma.order.findUnique({
+    where: { id },
+  });
+
+// on verifie que la commande existe et que c'est bien le client qui l'annule
+
+  if (!order) {
+    throw new NotFoundError("Order not found");
+  }
+
+  if (order.clientId !== userId) {
+    throw new ForbiddenError("User is not the client of this order");
+  }
+
+  // Annuler seulement si aucun developpeur n'a été retenu
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.order.updateMany({
+      where: {id: order.id, status: "searching" },
+      data: { status: "cancelled", cancelReason: "client_cancelled" },
+    });
+
+    if (count === 0) {
+     throw new ConflictError("Order can not be cancelled");
+  }
+
+  await tx.proposal.updateMany({
+    where: { orderId: order.id, status: "pending" },
+    data: { status: "declined", respondedAt: new Date() },
+  });
+});
+
+res.status(200).json({message: "Order cancelled"});
 }

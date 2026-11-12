@@ -278,3 +278,16 @@ export async function createDirectOffer(
   return response.json();
 }
 
+export async function cancelOrder(id: number): Promise<void> {
+    const response = await fetch(`${API_URL}/orders/${id}/cancel`, {
+
+    method: "PATCH",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await apiErrorMessage(response, "Impossible d'annuler la commande"),
+    );
+  }
+}
