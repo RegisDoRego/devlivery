@@ -4,10 +4,15 @@ import Link from "next/link";
 import style from "./orderForm.module.css";
 import { useState, useEffect, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
-import { createOrder, getAllStacks } from "@/app/lib/api";
+import { createDirectOffer, createOrder, getAllStacks } from "@/app/lib/api";
 import type { Stack } from "@/types/types";
 
-export default function OrderForm() {
+interface OrderFormProps {
+  // absent= commande ouverte; présent = demande directe
+  developerId?: number; 
+}
+
+export default function OrderForm({ developerId }: OrderFormProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [stackId, setStackId] = useState("");
@@ -46,12 +51,22 @@ export default function OrderForm() {
     setIsLoading(true);
 
     try {
-      const order = await createOrder({
+      const orderData = {
         title,
         description,
         stackId: Number(stackId),
-      });
-      setCreatedOrderId(order.id);
+      };
+    
+      if (developerId !== undefined) {
+        // Demande directe: la commande est réservée à ce developpeur
+        const directOffer = await createDirectOffer(developerId, orderData);
+        setCreatedOrderId(directOffer.orderId);
+      } else {
+        // commande ouverte: visible par tous les développeurs
+        const order = await createOrder(orderData);
+        setCreatedOrderId(order.id);
+      }
+
       resetForm();
     } catch (error) {
       setErrorMessage(
@@ -64,14 +79,18 @@ export default function OrderForm() {
     }
   };
 
+    const submitLabel = developerId !== undefined ? "Envoyer la demande" : "Publier la commande";
   // Après l'envoi : message de confirmation, puis redirection vers la commande
   if (createdOrderId !== null) {
     return (
       <section className={style.formOrder}>
         <div className={style.formCard} role="status">
           <h2>Commande enregistrée !</h2>
+
           <p>
-            Plus qu'à l'assigner ou à attendre qu'un développeur se propose.
+            {developerId !== undefined
+            ? "Le développeur a 15 minutes pour accepter ou refuser votre demande."
+            : "Les développeurs disponibles peuvent maintenant se proposer."}
           </p>
         </div>
       </section>
@@ -117,11 +136,13 @@ export default function OrderForm() {
         ))}
       </select>
 
+        {developerId === undefined && (
       <p>
         Commande ouverte : les développeurs disponibles se proposent et vous
         choisissez. Vous préférez un développeur précis ?{" "}
         <Link href="/developers">Voir les développeurs disponibles</Link>
       </p>
+        )}
 
       <div className={style.conditions}>
         <h3>Prix et délais</h3>
@@ -142,7 +163,7 @@ export default function OrderForm() {
 
       <div className={style.buttons}>
         <button className={style.publish} type="submit" disabled={isLoading}>
-          {isLoading ? "Envoi en cours..." : "Publier la commande"}
+          {isLoading ? "Envoi en cours..." : submitLabel}
         </button>
         <button className={style.cancel} type="button" onClick={resetForm}>
           Annuler

@@ -1,6 +1,5 @@
 import {
   Devs,
-  AuthenticatedUser,
   Stack,
   Orders,
   UpdateProfileData,
@@ -252,3 +251,30 @@ export async function createOrder(input: {
   }
   return response.json();
 }
+
+// Demande directe : crée une commande réservée à un développeur et lui envoie la proposition
+export async function createDirectOffer(
+  devId: number,
+  input: { title: string; description: string; stackId: number },
+): Promise<{ orderId: number; proposalId: number; expiresAt: string }> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/proposals/${devId}`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+      } catch {
+    throw new Error("Impossible de contacter le serveur");
+  }
+
+  if (!response.ok) {
+    const error: APIError = await response.json();
+    throw new Error(
+      await apiErrorMessage(response, "Impossible d'envoyer la demande"),
+    );
+  }
+  return response.json();
+}
+
