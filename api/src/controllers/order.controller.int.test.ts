@@ -2,6 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import argon2 from "argon2";
 import { prisma } from "../models/index.ts";
+import { isAuthenticated } from "../middlewares/authenticated.middleware.ts";
+import { isDeveloper } from "../middlewares/is-developer.middleware.ts";
 
 const BASE_URL = `http://localhost:${process.env.PORT}/api`;
 const PASSWORD = "Password123!";
@@ -29,7 +31,11 @@ async function createUser(email: string, { isDeveloper = false } = {}) {
       email,
       password: await argon2.hash(PASSWORD),
       ...(isDeveloper
-        ? { developerProfile: { create: { priceHour: 50 } } }
+        ? {
+            developerProfile: {
+              create: { priceHour: 50, availability: "available" },
+            },
+          }
         : {}),
     },
   });
@@ -214,5 +220,60 @@ describe("[POST] /api/orders", () => {
     assert.strictEqual(httpResponse.status, 400);
     assert.match(body.error, /stackId/);
     assert.strictEqual(await prisma.order.count(), 0);
+  });
+});
+
+describe("[POST] /api/orders/:id/propose", () => {
+  const PROPOSAL_DURATION_MS = 15 * 60 * 1000;
+
+  it("should create a pending proposal from the developer on an open order", async () => {
+    // Arrange
+    const client = await createUser("client@test.io");
+    const developer = await createUser("dev@test.io", { isDeveloper: true });
+    const react = await prisma.stack.create({ data: { name: "React" } });
+    const testOrder = await prisma.order.create({
+      data: {
+        clientId: client.id,
+        title: "Test order 3",
+        description: "Content of test order number 3",
+        stackId: react.id,
+        isOpen: true,
+      },
+    });
+    // Proposal.developerId points to the developer profile, not to the user
+    const profile = await prisma.developerProfile.findUnique({
+      where: { userId: developer.id },
+    });
+    assert.ok(profile);
+    const cookie = await loginAndGetCookie(developer.email);
+
+    // Act: no body, the server derives everything from the session and the URL
+    const before = Date.now();
+    const httpResponse = await fetch(
+      `${BASE_URL}/orders/${testOrder.id}/propose`,
+      { method: "POST", headers: { Cookie: cookie } },
+    );
+    const after = Date.now();
+    const body = await httpResponse.json();
+
+    // Assert: HTTP response
+    assert.strictEqual(httpResponse.status, 201);
+    assert.strictEqual(body.message, "Proposal sent");
+
+    // Assert: database
+    const proposals = await prisma.proposal.findMany();
+    assert.strictEqual(proposals.length, 1);
+    const [proposal] = proposals;
+    assert.ok(proposal);
+    assert.strictEqual(proposal.orderId, testOrder.id);
+    assert.strictEqual(proposal.developerId, profile.id);
+    assert.strictEqual(proposal.initiatedBy, "developer");
+    assert.strictEqual(proposal.status, "pending");
+    assert.strictEqual(proposal.priceHour, profile.priceHour);
+
+    // expiresAt = request time + 15 min (bounded by the time before/after the request)
+    const expiresAt = proposal.expiresAt.getTime();
+    assert.ok(expiresAt >= before + PROPOSAL_DURATION_MS);
+    assert.ok(expiresAt <= after + PROPOSAL_DURATION_MS);
   });
 });
