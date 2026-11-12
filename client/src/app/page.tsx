@@ -42,7 +42,7 @@ export default function Home() {
               <span className={style.emdash}></span>Terminée, à valider
             </li>
             <li>
-              <span className={style.tracker}>4</span>Clôturée et payée
+              <span className={style.tracker}>4</span>Clôturée
             </li>
           </ol>
 
@@ -57,12 +57,13 @@ export default function Home() {
                 développeur disponible: vous voyez son tarif.
               </p>
               <p className={style.step}>
-                <span className={style.stepIcon}>2</span> Il accepte dans les 15
-                min; le tarif est alors réservé sur votre carte
+                <span className={style.stepIcon}>2</span> Il accepte ou refuse
+                votre demande. S'il accepte, la commande démarre.
               </p>
               <p className={style.step}>
                 <span className={style.stepIcon}>3</span>Vous échangez par
-                messages, puis vous validez: le paiement est encaissé.
+                messages, puis vous validez le travail pour clôturer la
+                commande.
               </p>
             </div>
 
@@ -82,7 +83,8 @@ export default function Home() {
               </p>
               <p className={style.step}>
                 <span className={style.stepIcon}>3</span> Vous échangez par
-                messages, puis vous validez: le paiement est encaissé.
+                messages, puis vous validez le travail pour clôturer la
+                commande.
               </p>
             </div>
           </div>

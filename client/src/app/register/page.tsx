@@ -100,8 +100,8 @@ export default function Register() {
       setErrorMessage(
         "Veuillez accepter les Mentions Légales et la Politique de confidentialité.",
       );
-      return
-     }
+      return;
+    }
 
     setIsLoading(true);
 
@@ -118,7 +118,7 @@ export default function Register() {
           password,
           confirm,
           accountType,
-          acceptedTerms : hasAcceptedTerms,
+          acceptedTerms: hasAcceptedTerms,
           ...(accountType === "developer"
             ? {
                 priceHour: Number(priceHour),
@@ -294,21 +294,25 @@ export default function Register() {
                   />{" "}
                   {st.name}
                 </label>
-              ))} 
+              ))}
             </fieldset>
           )}
 
-            <label>
-              <input
-                type="checkbox"
-                checked={hasAcceptedTerms}
-                onChange={(event) => setHasAcceptedTerms(event.target.checked)}
-              />{" "}
-                J'accepte les{" "}
-                  <Link href="/legal" target="_blank">mentions légales</Link>{" "}
-                et la{" "}
-                  <Link href="/legals/privacy" target="_blank">politique de confidentialité</Link>
-              </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={hasAcceptedTerms}
+              onChange={(event) => setHasAcceptedTerms(event.target.checked)}
+            />{" "}
+            J'accepte les{" "}
+            <Link href="/legals" target="_blank">
+              mentions légales
+            </Link>{" "}
+            et la{" "}
+            <Link href="/legals/privacy" target="_blank">
+              politique de confidentialité
+            </Link>
+          </label>
 
           {errorMessage && (
             <p role="alert" className={style.error}>

@@ -29,7 +29,7 @@ export default function NewOrderPage() {
             <span className={style.emdash}></span>Terminée, à valider
           </li>
           <li>
-            <span className={style.tracker}>4</span>Clôturée et payée
+            <span className={style.tracker}>4</span>Clôturée
           </li>
         </ol>
       </div>

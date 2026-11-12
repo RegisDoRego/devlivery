@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getOpenOrders, getAllStacks, proposeOnOrder } from "@/app/lib/api";
 import { Orders, Stack } from "@/types/types";
 import Link from "next/link";
+import { socket } from "@/app/lib/socket";
 import { getAuthenticatedUser } from "@/app/lib/auth";
 
 export default function OpenOrders() {
@@ -11,14 +12,31 @@ export default function OpenOrders() {
   const [stacks, setStacks] = useState<Stack[]>([]);
   const [search, setSearch] = useState("");
   const [priceHour, setPriceHour] = useState<number | null>(null);
-  const [proposedIds, setProposedIds] = useState<number[]>([]);
+  const [sendingId, setSendingId] = useState<number | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function loadOrders() {
-      const response = await getOpenOrders();
-      setOrders(response);
+      try {
+        setOrders(await getOpenOrders());
+        setError("");
+      } catch {
+        setError("Impossible de charger les commandes disponibles");
+      }
     }
+    socket.on("orders:open-updated", loadOrders);
+    socket.on("order:updated", loadOrders);
+    socket.on("developer:updated", loadOrders);
+    socket.on("connect", loadOrders);
+    window.addEventListener("focus", loadOrders);
     loadOrders();
+    return () => {
+      socket.off("orders:open-updated", loadOrders);
+      socket.off("order:updated", loadOrders);
+      socket.off("developer:updated", loadOrders);
+      socket.off("connect", loadOrders);
+      window.removeEventListener("focus", loadOrders);
+    };
   }, []);
 
   useEffect(() => {
@@ -30,9 +48,18 @@ export default function OpenOrders() {
   }, []);
 
   useEffect(() => {
-    getAuthenticatedUser()
-      .then((user) => setPriceHour(user.priceHour ?? null))
-      .catch(() => setPriceHour(null)); // keep the button usable without a price
+    function loadUser() {
+      getAuthenticatedUser()
+        .then((user) => setPriceHour(user.priceHour ?? null))
+        .catch(() => setPriceHour(null));
+    }
+    socket.on("developer:updated", loadUser);
+    socket.on("connect", loadUser);
+    loadUser();
+    return () => {
+      socket.off("developer:updated", loadUser);
+      socket.off("connect", loadUser);
+    };
   }, []);
 
   const filteredOrders = search
@@ -40,12 +67,25 @@ export default function OpenOrders() {
     : orders;
 
   async function handlePropose(orderId: number) {
+    setSendingId(orderId);
+    setError("");
     try {
       await proposeOnOrder(orderId);
-      setProposedIds((previous) => [...previous, orderId]);
+      setOrders((previous) =>
+        previous.map((order) =>
+          order.id === orderId
+            ? { ...order, hasPendingProposal: true, canPropose: false }
+            : order,
+        ),
+      );
     } catch (err) {
-      console.error(err);
-      // show an error: a message in the card, or a page-level state
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Impossible d'envoyer la proposition",
+      );
+    } finally {
+      setSendingId(null);
     }
   }
 
@@ -58,9 +98,7 @@ export default function OpenOrders() {
         <h1 className={style.title}>Commandes disponibles</h1>
         <p className={style.text}>
           Proposez-vous sur une commande : le client voit votre fiche et votre
-          tarif (45 € / h), et choisit. Il a 15 min pour vous répondre ; passé
-          ce délai, vous êtes libéré. Passez disponible pour pouvoir vous
-          proposer.
+          tarif, et choisit. Passez disponible pour pouvoir vous proposer.
         </p>
       </div>
       <div>
@@ -85,26 +123,29 @@ export default function OpenOrders() {
             Effacer le filtre
           </button>
 
-          <p>Mise à jour automatique toutes les 10 s</p>
+          <p>Mise à jour en direct</p>
         </form>
       </div>
+      {error && <p role="alert">{error}</p>}
       <div className={style.orderList}>
         {filteredOrders.map((order) => (
           <article className={style.orderCard} key={order.id}>
-            <p>Publiée il y a 3 min</p>
             <h4>{order.title}</h4>
             <p>{order.stack.name}</p>
             <p>{order.description}</p>
-            <p>Léa M. ·⭐ 4,8 comme cliente</p>
             <div className={style.progress}></div>{" "}
             <p>Etape 1 sur 4 · A la recherche d'un développeur</p>
             <Link href={`/orders/${order.id}`}>Voir</Link>
             <button
               className={style.button}
               onClick={() => handlePropose(order.id)}
-              disabled={proposedIds.includes(order.id)}
+              disabled={
+                sendingId !== null ||
+                order.hasPendingProposal ||
+                !order.canPropose
+              }
             >
-              {proposedIds.includes(order.id)
+              {order.hasPendingProposal
                 ? "Proposition envoyée"
                 : priceHour
                   ? `Me proposer ${priceHour} € / h`

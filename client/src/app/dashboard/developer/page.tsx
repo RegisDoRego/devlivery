@@ -2,6 +2,7 @@
 
 import style from "../developer/developer.module.css";
 import Link from "next/link";
+import { socket } from "@/app/lib/socket";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -12,14 +13,6 @@ import {
 import { formatPrice, formatStatus } from "@/app/lib/format";
 import type { DeveloperOrder } from "@/types/types";
 import UserWelcomeTitle from "@/app/components/UserWelcomeTitle/UserWelcomeTitle";
-// Temps restant avant expiration, en minutes (arrondi au-dessus, jamais négatif)
-function minutesLeft(expiresAt: string) {
-  return Math.max(
-    0,
-    Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 60000),
-  );
-}
-
 export default function DashboardDeveloperPage() {
   const [myOrders, setMyOrders] = useState<DeveloperOrder[]>([]);
   const [error, setError] = useState("");
@@ -37,10 +30,16 @@ export default function DashboardDeveloperPage() {
         .catch(() => setError("Impossible de charger le tableau de bord."));
     }
 
+    // S'abonner avant le chargement pour ne pas manquer un changement.
+    socket.on("order:updated", load);
+    socket.on("connect", load);
+    window.addEventListener("focus", load);
     load();
-    // Mise à jour toutes les 10 s : nouvelles demandes, délais qui avancent
-    const timer = setInterval(load, 10000);
-    return () => clearInterval(timer); // arrête le minuteur quand on quitte la page
+    return () => {
+      socket.off("order:updated", load);
+      socket.off("connect", load);
+      window.removeEventListener("focus", load);
+    };
   }, []);
 
   // Répondre à la demande directe d'un client.
@@ -59,7 +58,7 @@ export default function DashboardDeveloperPage() {
         return;
       }
       await declineDirectOffer(proposalId);
-      // Retirée tout de suite ; le prochain rechargement (10 s) confirme
+      // Retirée tout de suite ; les autres onglets sont prévenus par socket.
       setMyOrders((previous) =>
         previous.filter((order) => order.id !== orderId),
       );
@@ -90,15 +89,12 @@ export default function DashboardDeveloperPage() {
       <UserWelcomeTitle />
 
       <div className={style.header}>
-        <p>
-          Une demande directe attend votre réponse: acceptez là avant la fin du
-          délai.
-        </p>
+        <p>Consultez les demandes reçues et suivez vos commandes.</p>
         <h1>Tableau de bord</h1>
       </div>
 
       <div className={style.header}>
-        <p>Mise à jour automatique toutes les 10 s</p>
+        <p>Mise à jour en direct</p>
         <Link href="/orders/open" className={style.postOrder}>
           Voir les commandes disponibles
         </Link>
@@ -141,7 +137,7 @@ export default function DashboardDeveloperPage() {
                       </p>
                     </div>
                     <span className={`${style.status} ${style.toValidate}`}>
-                      Répondre avant {minutesLeft(proposal.expiresAt)} min
+                      En attente de votre réponse
                     </span>
                     <Link href={`/orders/${order.id}`}>Voir la commande</Link>
                     <button
@@ -191,7 +187,7 @@ export default function DashboardDeveloperPage() {
                       </p>
                     </div>
                     <span className={`${style.status} ${style.searching}`}>
-                      Le client a {minutesLeft(proposal.expiresAt)} min
+                      En attente du client
                     </span>
                     <Link href={`/orders/${order.id}`} className={style.action}>
                       Voir
@@ -209,7 +205,7 @@ export default function DashboardDeveloperPage() {
           </div>
 
           {followed.length === 0 ? (
-            <p>Aucune commande en cours.</p>
+            <p>Aucune commande à suivre.</p>
           ) : (
             <ul className={style.orderList}>
               {followed.map((order) => (

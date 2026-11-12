@@ -105,7 +105,7 @@ export default function OrderForm({ developerId }: OrderFormProps) {
 
           <p>
             {developerId !== undefined
-              ? "Le développeur a 15 minutes pour accepter ou refuser votre demande."
+              ? "Votre demande a été envoyée au développeur."
               : "Les développeurs disponibles peuvent maintenant se proposer."}
           </p>
         </div>
@@ -120,6 +120,8 @@ export default function OrderForm({ developerId }: OrderFormProps) {
       <input
         id="title"
         name="title"
+        required
+        maxLength={150}
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         placeholder="Titre de la commande"
@@ -129,6 +131,7 @@ export default function OrderForm({ developerId }: OrderFormProps) {
       <textarea
         id="description"
         name="description"
+        required
         value={description}
         onChange={(event) => setDescription(event.target.value)}
         cols={50}
@@ -141,6 +144,7 @@ export default function OrderForm({ developerId }: OrderFormProps) {
         className={style.select}
         id="stack"
         name="stack"
+        required
         value={stackId}
         onChange={(event) => setStackId(event.target.value)}
       >
@@ -161,13 +165,12 @@ export default function OrderForm({ developerId }: OrderFormProps) {
       )}
 
       <div className={style.conditions}>
-        <h3>Prix et délais</h3>
+        <h3>Tarif et suivi</h3>
         <p>
-          Chaque développeur fixe son tarif ; vous voyez le prix avant de
-          choisir. Faute de développeur retenu dans l'heure, la commande est
-          annulée et rien n'est débité. Le paiement n'a lieu qu'à la fin, après
-          validation. Première commande : vous enregistrez votre carte sur la
-          page sécurisée de Stripe (aucun débit).
+          Chaque développeur fixe son tarif horaire. Le développeur indique
+          quand le travail est terminé, puis vous le validez pour clôturer la
+          commande. Aucun paiement n'est effectué dans l'application pour le
+          moment.
         </p>
       </div>
 
@@ -182,7 +185,7 @@ export default function OrderForm({ developerId }: OrderFormProps) {
           {isLoading ? "Envoi en cours..." : submitLabel}
         </button>
         <button className={style.cancel} type="button" onClick={resetForm}>
-          Annuler
+          Effacer le formulaire
         </button>
       </div>
     </form>

@@ -41,7 +41,7 @@ export default function DevList() {
         <h1 className={style.title}>Développeurs disponibles</h1>
         <p className={style.text}>
           Ouvrez la fiche d'un développeur disponible pour lui proposer une
-          commande: il a 15 minutes pour vous répondre.
+          commande : il pourra accepter ou refuser votre demande.
         </p>
       </div>
 

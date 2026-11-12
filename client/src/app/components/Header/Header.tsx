@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import style from "./header.module.css";
+import { socket } from "@/app/lib/socket";
 import { API_URL } from "@/app/lib/api";
 import ToggleButton from "../ToggleButton/toggleButton";
 import type { AuthenticatedUser } from "@/types/types";
@@ -25,7 +26,11 @@ export default function Header() {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      if (pathname.startsWith("/dashboard/developer")) {
+      if (
+        pathname.startsWith("/dashboard/developer") ||
+        pathname.startsWith("/orders/open") ||
+        pathname.startsWith("/dashboard/profile")
+      ) {
         setCurrentMode("developer");
       } else if (pathname.startsWith("/dashboard/client")) {
         setCurrentMode("client");
@@ -46,24 +51,31 @@ export default function Header() {
   useEffect(() => {
     let cancelled = false;
 
-    fetch(`${API_URL}/auth/me`, { credentials: "include" })
-      .then((res) => {
-        if (!res.ok) throw new Error("Utilisateur non authentifié");
-        return res.json();
-      })
-      .then((data: AuthenticatedUser) => {
-        if (cancelled) return;
-        setUser(data);
-        setIsAvailable(data.availability === "available");
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setUser(null);
-        setIsAvailable(false);
-      });
+    function loadUser() {
+      fetch(`${API_URL}/auth/me`, { credentials: "include" })
+        .then((res) => {
+          if (!res.ok) throw new Error("Utilisateur non authentifié");
+          return res.json();
+        })
+        .then((data: AuthenticatedUser) => {
+          if (cancelled) return;
+          setUser(data);
+          setIsAvailable(data.availability === "available");
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setUser(null);
+          setIsAvailable(false);
+        });
+    }
+    socket.on("developer:updated", loadUser);
+    socket.on("connect", loadUser);
+    loadUser();
 
     return () => {
       cancelled = true;
+      socket.off("developer:updated", loadUser);
+      socket.off("connect", loadUser);
     };
   }, [pathname]);
 
@@ -76,6 +88,8 @@ export default function Header() {
 
   const handleModeSwitch = (mode: "client" | "developer") => {
     if (mode === "developer" && !hasDeveloperProfile) return;
+    // Le changement de mode doit fonctionner sur toutes les pages.
+    setCurrentMode(mode);
 
     // Sur l'accueil et les pages publiques, on change uniquement le mode.
     if (pathname === "/" || pathname.startsWith("/developers")) {
@@ -109,6 +123,7 @@ export default function Header() {
       });
 
       if (response.ok) {
+        socket.disconnect();
         setUser(null);
         setIsMenuOpen(false);
         router.replace("/?logout=true");
@@ -218,6 +233,11 @@ export default function Header() {
                   </Link>
 
                   <Link href="/dashboard/account">Mon compte</Link>
+                  {hasDeveloperProfile && isDeveloper && (
+                    <Link href="/dashboard/profile">
+                      Mon profil développeur
+                    </Link>
+                  )}
 
                   <Link
                     href={

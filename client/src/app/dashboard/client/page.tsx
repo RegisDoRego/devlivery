@@ -2,6 +2,7 @@
 
 import style from "../client/client.module.css";
 import Link from "next/link";
+import { socket } from "@/app/lib/socket";
 import { useState, useEffect } from "react";
 import { getMyClientOrders } from "@/app/lib/api";
 import { formatPrice, formatStatus } from "@/app/lib/format";
@@ -28,10 +29,16 @@ export default function DashboardClient() {
         .catch(() => setError("Impossible de charger vos commandes."));
     }
 
+    // S'abonner avant le chargement pour ne pas manquer un changement.
+    socket.on("order:updated", load);
+    socket.on("connect", load);
+    window.addEventListener("focus", load);
     load();
-    // Mise à jour toutes les 10 s : nouvelles candidatures, changements de statut
-    const timer = setInterval(load, 10000);
-    return () => clearInterval(timer); // arrête le minuteur quand on quitte la page
+    return () => {
+      socket.off("order:updated", load);
+      socket.off("connect", load);
+      window.removeEventListener("focus", load);
+    };
   }, []);
 
   // Commandes en cours seulement : les clôturées et annulées vont dans l'historique
@@ -45,14 +52,14 @@ export default function DashboardClient() {
 
       <div className={style.header}>
         <p>
-          Une commande attend votre intervention: Validez-là pour procéder au
-          paiement
+          Consultez vos commandes et validez le travail terminé pour les
+          clôturer.
         </p>
         <h1>Mes commandes en cours</h1>
       </div>
 
       <div className={style.header}>
-        <p>Mise à jour automatique toutes les 10 s</p>
+        <p>Mise à jour en direct</p>
         <Link href="/orders" className={style.postOrder}>
           Déposer une commande
         </Link>
@@ -107,7 +114,7 @@ export default function DashboardClient() {
                         )}
                       {order.price && (
                         <span className={style.price}>
-                          {formatPrice(order.price)} €
+                          {formatPrice(order.price)} € / h
                         </span>
                       )}
                       <Link
@@ -121,6 +128,23 @@ export default function DashboardClient() {
                 })}
               </ul>
             )}
+          </section>
+          <section
+            className={style.orders}
+            aria-label="Historique des commandes"
+          >
+            <h2>Historique</h2>
+            {orders
+              ?.filter(
+                (order) =>
+                  order.status === "closed" || order.status === "cancelled",
+              )
+              .map((order) => (
+                <p key={order.id}>
+                  <Link href={`/orders/${order.id}`}>{order.title}</Link> ·{" "}
+                  {formatStatus(order.status)}
+                </p>
+              ))}
           </section>
         </div>
       )}

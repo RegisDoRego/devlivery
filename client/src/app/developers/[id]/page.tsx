@@ -51,7 +51,6 @@ function DevContent() {
           Spécialités : {dev.specialities.map((s) => s.speciality).join(" / ")}
         </p>
         <p>Tarif horaire : {Number(dev.priceHour)} €</p>
-        <p>Note moyenne ·⭐ 4,8</p>
       </article>
       <section className={style.orderCard}>
         <h2>Proposer une commande</h2>
