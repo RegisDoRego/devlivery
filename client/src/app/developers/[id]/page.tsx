@@ -1,60 +1,34 @@
-"use client";
-import style from "./dev.module.css";
-import { Devs } from "@/types/types";
-import { getDevById } from "@/app/lib/api";
-import { Suspense, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import style from "@/app/orders/orders.module.css";
+import OrderForm from "@/app/components/OrderForm/OrderForm";
 
-// useParams() n'est connu qu'à la requête : sans Suspense, le build de production échoue sur cette route dynamique
-export default function ViewDev() {
-  return (
-    <Suspense fallback={null}>
-      <DevContent />
-    </Suspense>
-  );
-}
+// Demande directe : /developers/5 → formulaire de commande adressé au développeur n°5
+export default async function DirectOrderPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const developerId = Number(id);
 
-function DevContent() {
-  const { id } = useParams<{ id: string }>();
-  const [dev, setDev] = useState<Devs | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    async function loadDev() {
-      try {
-        const response = await getDevById(Number(id));
-        setDev(response);
-      } catch {
-        setError("Développeur introuvable");
-      }
-    }
-    loadDev();
-  }, [id]);
-
-  if (error) return <p>{error}</p>;
-  if (!dev) return <p>Chargement…</p>;
-
-  const { firstname, lastname } = dev.user;
+  // /developers/abc ou /developers/-3 : l'adresse n'est pas valide → page 404
+  if (!Number.isInteger(developerId) || developerId <= 0) {
+    notFound();
+  }
 
   return (
-    <section className={style.devBoard}>
-      <h1>Profil développeur</h1>
-      <article className={style.orderCard}>
-        <h3>
-          {firstname} {lastname.charAt(0)}.
-        </h3>
-        {dev.stacks.map(({ stack }) => (
-          <p key={stack.id}>{stack.name}</p>
-        ))}
-        <p>
-          Spécialités : {dev.specialities.map((s) => s.speciality).join(" / ")}
-        </p>
-        <p>Tarif horaire : {Number(dev.priceHour)} €</p>
-        <p>Note moyenne ·⭐ 4,8</p>
-        <button className={style.button}>
-          Proposer une commande {Number(dev.priceHour)} €
-        </button>
-      </article>
+    <section className={style.page}>
+      <div>
+        <Link className={style.cancel} href="/developers">
+          ← Retour aux développeurs
+        </Link>
+        <h1>Proposer une commande</h1>
+      </div>
+
+      <div className={style.card}>
+        <OrderForm developerId={developerId} />
+      </div>
     </section>
   );
 }
