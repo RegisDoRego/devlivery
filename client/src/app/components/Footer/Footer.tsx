@@ -1,14 +1,15 @@
 import Link from "next/link";
 import style from "./footer.module.css";
 
+
 export default function Footer() {
   return (
     <footer className={style.footer}>
       <section className={style.legal} aria-label="Mentions légales">
-        <Link href="/TODO" className={style.footerLegal}>
+        <Link href="/legals" className={style.footerLegal}>
           Mentions légales
         </Link>
-        <Link href="/TODO" className={style.footerConfidential}>
+        <Link href="/legals/privacy" className={style.footerConfidential}>
           Confidentialité
         </Link>
       </section>

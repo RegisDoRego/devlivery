@@ -1,5 +1,6 @@
 "use client";
 import style from "./dev.module.css";
+import OrderForm from "@/app/components/OrderForm/OrderForm";
 import { Devs } from "@/types/types";
 import { getDevById } from "@/app/lib/api";
 import { Suspense, useEffect, useState } from "react";
@@ -51,10 +52,15 @@ function DevContent() {
         </p>
         <p>Tarif horaire : {Number(dev.priceHour)} €</p>
         <p>Note moyenne ·⭐ 4,8</p>
-        <button className={style.button}>
-          Proposer une commande {Number(dev.priceHour)} €
-        </button>
       </article>
+      <section className={style.orderCard}>
+        <h2>Proposer une commande</h2>
+        {dev.availability === "available" ? (
+          <OrderForm key={dev.id} developerId={dev.id} />
+        ) : (
+          <p>Ce développeur est actuellement indisponible.</p>
+        )}
+      </section>
     </section>
   );
 }

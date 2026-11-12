@@ -6,8 +6,8 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   getMyDeveloperOrders,
-  acceptProposal,
-  declineProposal,
+  acceptDirectOffer,
+  declineDirectOffer,
 } from "@/app/lib/api";
 import { formatPrice, formatStatus } from "@/app/lib/format";
 import type { DeveloperOrder } from "@/types/types";
@@ -44,8 +44,7 @@ export default function DashboardDeveloperPage() {
   }, []);
 
   // Répondre à la demande directe d'un client.
-  // ⚠️ À brancher côté API : aujourd'hui /proposals/:id/accept|decline n'acceptent que le client
-  // propriétaire de la commande (le développeur reçoit une 403, affichée dans answerError).
+
   async function answer(
     orderId: number,
     proposalId: number,
@@ -55,11 +54,11 @@ export default function DashboardDeveloperPage() {
     setAnswerError("");
     try {
       if (choice === "accept") {
-        await acceptProposal(proposalId);
+        await acceptDirectOffer(proposalId);
         router.push(`/orders/${orderId}`); // la commande démarre : on va sur sa page
         return;
       }
-      await declineProposal(proposalId);
+      await declineDirectOffer(proposalId);
       // Retirée tout de suite ; le prochain rechargement (10 s) confirme
       setMyOrders((previous) =>
         previous.filter((order) => order.id !== orderId),

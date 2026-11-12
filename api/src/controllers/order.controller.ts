@@ -155,6 +155,13 @@ export async function getOrderById(req: Request, res: Response) {
     where: { id: id },
 
     include: {
+      proposals: {
+        where: {
+          initiatedBy: "client",
+          status: "pending",
+          expiresAt: { gt: new Date() },
+        },
+      },
       stack: true,
       client: { select: { firstname: true, lastname: true } },
     },
@@ -167,20 +174,34 @@ export async function getOrderById(req: Request, res: Response) {
   const profile = await prisma.developerProfile.findUnique({
     where: { userId: userId },
   });
+  const isTargetedDeveloper =
+    profile !== null &&
+    orderById.proposals.some((proposal) => proposal.developerId === profile.id);
 
   const isClient = orderById.clientId === userId;
   const isAllowedDeveloper =
     profile !== null && orderById.developerId === profile.id;
-  const canViewOrder = profile !== null && orderById.isOpen === true;
+  const canViewOrder = profile !== null && orderById.isOpen;
 
-  if (!(isClient || isAllowedDeveloper || canViewOrder)) {
+  if (!(
+    isClient ||
+    isAllowedDeveloper ||
+    canViewOrder ||
+    isTargetedDeveloper
+  )) {
     throw new ForbiddenError("User not authorized to view this order");
   }
 
   // Chat : seulement le client et le développeur de la commande, une fois celle-ci démarrée (même règle que le socket)
   // canAccessOrder renvoie la commande ou null : on n'envoie qu'un booléen au navigateur
   const canChat = (await canAccessOrder(userId, id, READ_STATUSES)) !== null;
-  res.status(200).json({ ...orderById, canChat });
+  const canPropose =
+    profile !== null &&
+    !isClient &&
+    orderById.isOpen &&
+    orderById.status === "searching";
+
+  res.status(200).json({ ...orderById, canChat, canPropose });
 }
 
 export async function proposeOnOrder(req: Request, res: Response) {
