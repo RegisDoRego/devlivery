@@ -129,6 +129,7 @@ function OrderContent() {
     client,
     status,
     canChat,
+    canPropose,
   } = order;
   const activeProposals = proposals.filter(
     (proposal) => new Date(proposal.expiresAt).getTime() > now,
@@ -193,7 +194,7 @@ function OrderContent() {
           </p>
           <div className={style.progress}></div>{" "}
           <p className={style.step}>{STEPS[status]}</p>
-          {status === "searching" && user?.role === "developer" && (
+          {canPropose && (
             <button
               className={style.button}
               onClick={handlePropose}
@@ -213,7 +214,8 @@ function OrderContent() {
             activeProposals.map((proposal) => (
               <div key={proposal.id}>
                 <p>{proposal.developerName} se propose</p>
-                <button
+
+                <button className={style.button}
                   onClick={() => handleAccept(proposal.id)}
                   disabled={answeringId !== null}
                 >
@@ -221,7 +223,9 @@ function OrderContent() {
                     ? "…"
                     : `Accepter ${formatPrice(proposal.priceHour)} € / h`}
                 </button>
-                <button
+
+                <button 
+                className ={style.button}
                   onClick={() => handleDecline(proposal.id)}
                   disabled={answeringId !== null}
                 >

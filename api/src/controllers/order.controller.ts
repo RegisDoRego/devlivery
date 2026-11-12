@@ -180,7 +180,9 @@ export async function getOrderById(req: Request, res: Response) {
   // Chat : seulement le client et le développeur de la commande, une fois celle-ci démarrée (même règle que le socket)
   // canAccessOrder renvoie la commande ou null : on n'envoie qu'un booléen au navigateur
   const canChat = (await canAccessOrder(userId, id, READ_STATUSES)) !== null;
-  res.status(200).json({ ...orderById, canChat });
+  const canPropose = profile !== null && !isClient && orderById.isOpen && orderById.status === "searching"
+
+  res.status(200).json({ ...orderById, canChat, canPropose });
 }
 
 export async function proposeOnOrder(req: Request, res: Response) {

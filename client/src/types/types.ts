@@ -42,6 +42,7 @@ export type Orders = {
   stack: Stack;
   client: Client;
   canChat?: boolean; // envoyé seulement par GET /orders/:id
+  canPropose?: boolean;
 };
 
 export type Proposal = {
