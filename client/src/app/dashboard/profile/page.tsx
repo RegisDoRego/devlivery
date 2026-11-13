@@ -66,6 +66,18 @@ export default function ProfilePage() {
     loadProfile();
   }, []);
 
+  // Le message de félicitation disparaît après 5 secondes
+  // Les messages d'erreur ne disparaissent pas automatiquement
+  useEffect(() => {
+    if (!message || isError) return;
+
+    const timer = setTimeout(() => {
+      setMessage("");
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [message, isError]);
+
   // Comme à l'inscription : retirer un choix existant, ou ajouter un nouveau choix.
   function toggleStack(id: number) {
     if (selectedStacks.includes(id)) {
