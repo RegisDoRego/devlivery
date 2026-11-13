@@ -1,8 +1,31 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { socket } from "../../lib/socket";
+import { getAuthenticatedUser } from "../../lib/auth";
 import styles from "./chat.module.css";
+
+// Capturing group: split() keeps the URLs, at odd indexes
+const URL_PATTERN = /(https?:\/\/[^\s]+)/;
+
+// Turns URLs written in a message into clickable links
+function renderContent(content: string) {
+  return content.split(URL_PATTERN).map((part, index) =>
+    index % 2 === 1 ? (
+      <a
+        key={index}
+        href={part}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.link}
+      >
+        {part}
+      </a>
+    ) : (
+      part
+    ),
+  );
+}
 
 type ChatMessage = {
   id: number;
@@ -22,6 +45,20 @@ export default function Chat({
   const [text, setText] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
+  const [myId, setMyId] = useState<number | null>(null);
+  const messagesRef = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    getAuthenticatedUser()
+      .then((user) => setMyId(user.id))
+      .catch(() => setMyId(null));
+  }, []);
+
+  // Each time the list changes (history, new message), scroll to the bottom
+  useEffect(() => {
+    const list = messagesRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [messages]);
 
   useEffect(() => {
     const joinOrder = () => socket.emit("order:join", orderId);
@@ -75,12 +112,19 @@ export default function Chat({
         </p>
       )}
 
-      <ul className={styles.messages}>
+      <ul ref={messagesRef} className={styles.messages}>
         {messages.length === 0 && !errorMessage && (
           <li className={styles.empty}>Aucun message pour l’instant.</li>
         )}
         {messages.map((message) => (
-          <li key={message.id} className={styles.message}>
+          <li
+            key={message.id}
+            className={
+              message.authorId === myId
+                ? `${styles.message} ${styles.mine}`
+                : styles.message
+            }
+          >
             <div className={styles.meta}>
               <span className={styles.author}>{message.authorName}</span>
               <time className={styles.time} dateTime={message.createdAt}>
@@ -92,7 +136,7 @@ export default function Chat({
                 })}
               </time>
             </div>
-            {message.content}
+            {renderContent(message.content)}
           </li>
         ))}
       </ul>

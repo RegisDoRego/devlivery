@@ -23,7 +23,9 @@ export async function register(req: Request, res: Response) {
       .array(z.enum(["front", "back", "fullstack", "mobile", "devops", "data"]))
       .optional(),
     stacks: z.array(z.number().int().positive()).optional(),
-    acceptedTerms: z.literal(true, { error: "You must accept the legal notice and privacy policy" })
+    acceptedTerms: z.literal(true, {
+      error: "You must accept the legal notice and privacy policy",
+    }),
   });
 
   const {
@@ -193,6 +195,7 @@ export async function me(req: Request, res: Response) {
   const accountType = user.developerProfile ? "developer" : "client";
 
   res.status(200).json({
+    id: user.id, // lets the chat tell my messages from the other person's
     firstname: user.firstname,
     lastname: user.lastname,
     email: user.email,
