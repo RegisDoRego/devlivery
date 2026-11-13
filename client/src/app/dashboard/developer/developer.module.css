@@ -201,7 +201,7 @@
   background: var(--teal-800);
 }
 
-/* Demande directe : Accepter (principal) puis Refuser (lien) */
+/* Demande directe : Accepter en vert, Refuser en rouge */
 .actionAccept {
   align-self: flex-start;
   display: inline-flex;
@@ -221,8 +221,15 @@
 
 .actionRefuse {
   align-self: flex-start;
-  color: var(--teal-700);
-  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 20px;
+  border-radius: var(--radius-button);
+  background: var(--red-800);
+  color: var(--white);
+  font-weight: 600;
 }
 
 /* Accepter / Refuser sont des <button> : on retire le style par défaut du navigateur */
@@ -230,11 +237,8 @@ button.actionAccept,
 button.actionRefuse {
   border: none;
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
-}
-
-button.actionRefuse {
-  background: none;
 }
 
 button.actionAccept:disabled,

@@ -54,8 +54,29 @@
   cursor: pointer;
 }
 
+.cancelButton {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius-button);
+  background: var(--red-800);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .button:hover {
   background: var(--teal-800);
+}
+
+.cancelButton:hover {
+  background: var(--red-800);
+}
+
+.cancelButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Messagerie pas encore ouverte : encadré d'information gris */
