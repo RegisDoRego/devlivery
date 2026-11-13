@@ -447,3 +447,53 @@ PATCH http://localhost:3001/api/orders/{{orderId}}/complete
 
 ### Validation sans connexion — attendu : 401
 PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+------------------------------------------------------------------------------------------
+
+### 1. Retirer sans être connecté → 401
+PATCH http://localhost:3001/api/orders/24/withdraw
+
+### 2. Connexion d'un développeur DISPONIBLE
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "rose.berger@gmail.com",
+  "password": "Password123!"
+}
+
+### 2b. Les stacks de Rose
+GET http://localhost:3001/api/developers/me
+
+### 2c. Les commandes ouvertes qu'elle peut prendre (chercher "canPropose": true)
+GET http://localhost:3001/api/orders
+
+### 3. Se proposer sur une commande ouverte → 201
+POST http://localhost:3001/api/orders/24/propose
+
+### 4. Retirer sa proposition → 200
+PATCH http://localhost:3001/api/orders/24/withdraw
+
+### 5. Retirer une 2e fois (plus rien en attente) → 409
+PATCH http://localhost:3001/api/orders/24/withdraw
+
+### 6. Commande inexistante → 404
+PATCH http://localhost:3001/api/orders/99999/withdraw
+
+### 7. Id invalide → 400
+PATCH http://localhost:3001/api/orders/abc/withdraw
+
+### 8. Connexion d'un CLIENT sans profil développeur
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice.test@example.com",
+  "password": "Test1234!"
+}
+
+### 9. Un client essaie de retirer → 403 (bloqué par isDeveloper)
+PATCH http://localhost:3001/api/orders/24/withdraw
+
+### 0. Déconnexion (pour repartir sans session)
+POST http://localhost:3001/api/auth/logout
