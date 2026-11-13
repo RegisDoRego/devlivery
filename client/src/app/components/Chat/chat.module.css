@@ -46,13 +46,31 @@
   color: var(--slate-600);
 }
 
+/* Bulle de l'autre personne : à gauche, blanche, coin pointu côté auteur */
 .message {
+  align-self: flex-start;
+  max-width: 80%;
   padding: 10px 14px;
   background: var(--white);
   border: 1px solid var(--slate-200);
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-box);
+  border-bottom-left-radius: 4px;
   color: var(--slate-800);
   overflow-wrap: anywhere;
+}
+
+/* Ma bulle : à droite, teinte claire de la charte adoucie avec du blanc */
+.mine {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--teal-100) 50%, var(--white));
+  border-color: var(--teal-100);
+  border-bottom-left-radius: var(--radius-box);
+  border-bottom-right-radius: 4px;
+}
+
+.link {
+  color: var(--teal-700);
+  text-decoration: underline;
 }
 
 .meta {
