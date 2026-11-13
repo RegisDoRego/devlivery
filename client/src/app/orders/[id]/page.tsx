@@ -204,6 +204,10 @@ function OrderContent() {
           >
             {STEPS[status]}
           </p>
+          {order.status === "cancelled" &&
+            order.cancelReason === "no_developer" && (
+              <p> · Le développeur a refusé la proposition.</p>
+            )}
           {(canPropose || order.hasPendingProposal) && (
             <button
               className={style.button}

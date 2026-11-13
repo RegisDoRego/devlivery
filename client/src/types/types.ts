@@ -47,6 +47,7 @@ export type Orders = {
   canCancel?: boolean;
   canChat?: boolean; // envoyé seulement par GET /orders/:id
   canPropose?: boolean;
+  cancelReason: "client_cancelled" | "no_developer" | null;
 };
 
 export type Proposal = {
@@ -88,4 +89,5 @@ export type ClientOrder = {
   stack: Stack;
   developer: { user: { firstname: string; lastname: string } } | null;
   _count: { proposals: number }; // propositions en attente
+  cancelReason: "client_cancelled" | "no_developer" | null;
 };

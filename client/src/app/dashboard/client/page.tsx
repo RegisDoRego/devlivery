@@ -143,6 +143,10 @@ export default function DashboardClient() {
                 <p key={order.id}>
                   <Link href={`/orders/${order.id}`}>{order.title}</Link> ·{" "}
                   {formatStatus(order.status)}
+                  {order.status === "cancelled" &&
+                    order.cancelReason === "no_developer" && (
+                      <span> · Le développeur a refusé la proposition.</span>
+                    )}
                 </p>
               ))}
           </section>
