@@ -15,6 +15,7 @@ export type Stack = {
   name: string;
 };
 export type AuthenticatedUser = {
+  id: number;
   firstname: string;
   lastname: string;
   email: string;
