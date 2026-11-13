@@ -32,3 +32,4 @@ router.patch(
   isDeveloper,
   devController.updateMyProfile,
 );
+router.post("/developers/me", isAuthenticated, devController.createMyProfile);

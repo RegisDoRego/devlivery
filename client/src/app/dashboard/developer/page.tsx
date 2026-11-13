@@ -12,7 +12,8 @@ import {
 } from "@/app/lib/api";
 import { formatPrice, formatStatus } from "@/app/lib/format";
 import type { DeveloperOrder, OrderStatus } from "@/types/types";
-
+import UserWelcomeTitle from "@/app/components/UserWelcomeTitle/UserWelcomeTitle";
+        
 function statusClass(status: OrderStatus) {
   if (status === "in_progress") return style.inProgress;
   if (status === "closed") return style.closed;
@@ -108,7 +109,12 @@ export default function DashboardDeveloperPage() {
       order.status === "searching" &&
       order.pendingProposals[0]?.initiatedBy === "developer",
   );
-  const followed = myOrders.filter((order) => order.status !== "searching");
+  const followed = myOrders.filter(
+    (order) =>
+      order.status === "in_progress" || order.status === "awaiting_validation",
+  );
+
+  const history = myOrders.filter((order) => order.status === "closed");
 
   return (
     <>
@@ -241,6 +247,36 @@ export default function DashboardDeveloperPage() {
                   >
                     {formatStatus(order.status)}
                   </span>
+                  <Link href={`/orders/${order.id}`} className={style.action}>
+                    Voir
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className={style.orders} aria-labelledby="history-title">
+          <div className={style.ordersHeader}>
+            <h2 id="history-title">Historique</h2>
+          </div>
+
+          {history.length === 0 ? (
+            <p>Aucune mission terminée pour le moment.</p>
+          ) : (
+            <ul className={style.orderList}>
+              {history.map((order) => (
+                <li className={style.order} key={order.id}>
+                  <div className={style.orderInfo}>
+                    <p className={style.orderTitle}>{order.title}</p>
+                    <p className={style.orderData}>
+                      {order.client.name} · {order.stack.name}
+                    </p>
+                  </div>
+
+                  <span className={`${style.status} ${style.completed}`}>
+                    Mission terminée
+                  </span>
+
                   <Link href={`/orders/${order.id}`} className={style.action}>
                     Voir
                   </Link>

@@ -11,6 +11,18 @@ import { APIError } from "@/types/api";
 
 export const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api`;
 
+export async function getMe() {
+  const response = await fetch(`${API_URL}/auth/me`, {
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error("Impossible de récupérer votre compte");
+  }
+
+  return response.json();
+}
+
 export async function getAllDevs(): Promise<Devs[]> {
   const response = await fetch(`${API_URL}/developers`);
 
@@ -178,6 +190,26 @@ export async function updateMyProfile(data: UpdateProfileData): Promise<Devs> {
       await apiErrorMessage(
         response,
         "Impossible de mettre à jour votre profil",
+      ),
+    );
+  }
+
+  return response.json();
+}
+
+export async function createMyProfile(data: UpdateProfileData): Promise<Devs> {
+  const response = await fetch(`${API_URL}/developers/me`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await apiErrorMessage(
+        response,
+        "Impossible de créer votre profil développeur",
       ),
     );
   }

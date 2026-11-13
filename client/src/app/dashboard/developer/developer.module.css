@@ -96,7 +96,7 @@
   color: var(--ink);
 }
 
-/* Trois blocs : demandes reçues, candidatures, commandes à suivre */
+/* Quatre blocs : demandes, candidatures, commandes à suivre et historique */
 .wrapper {
   display: flex;
   flex-direction: column;
@@ -255,6 +255,12 @@
 .paid {
   background: var(--success-bg);
   border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.completed {
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
   color: var(--success-text);
 }
 
