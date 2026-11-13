@@ -255,9 +255,10 @@ export default function ProfilePage() {
                 className={
                   isError
                     ? `${style.message} ${style.messageError}`
-                    : style.message
+                    : style.messageSuccess
                 }
               >
+                {!isError && "✓"}
                 {message}
               </p>
             )}

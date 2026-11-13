@@ -204,3 +204,19 @@
   font-weight: 700;
   color: var(--ink);
 }
+.messageSuccess {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 24px;
+  margin: 20px 0;
+  background: #dcfce7;
+  border: 2px solid #16a34a;
+  border-radius: 14px;
+  color: #166534;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 4px 12px rgb(22 163 74 / 12%);
+}

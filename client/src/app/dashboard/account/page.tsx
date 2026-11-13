@@ -250,6 +250,14 @@ export default function AccountPage() {
           </>
         )}
 
+        {!user?.hasDeveloperProfile && (
+          <div className={style.devButtonContainer}>
+            <Link href="/dashboard/profile" className={style.button}>
+              Devenir développeur
+            </Link>
+          </div>
+        )}
+
         {user?.hasDeveloperProfile && (
           <p className={style.info}>
             Vos stacks, spécialités et tarif se règlent sur{" "}
