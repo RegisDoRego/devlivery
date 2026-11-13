@@ -58,6 +58,11 @@
   background: var(--teal-800);
 }
 
+.danger,
+.danger:hover {
+  background: var(--red-800);
+}
+
 /* Messagerie pas encore ouverte : encadré d'information gris */
 .chatClosed {
   padding: 16px 18px;

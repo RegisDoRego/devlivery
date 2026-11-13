@@ -6,7 +6,7 @@
   --teal-100: #ccfbf1; /* sélection active seulement */
   --coral: #c2412f; /* accent rare : trait des surtitres */
   --coral-border: rgba(194, 65, 47, 0.4); /* bordure des panneaux de cartes */
-  --red-800: #991b1b; /* erreurs */
+  --red-800: #991b1b; /* erreurs/refus/indispo */
 
   /* Neutres */
   --ink: #0f172a; /* titres, pied de page */
