@@ -51,7 +51,7 @@ export default function DevProfile({ dev }: DevProfileProps) {
       </div>
 
       <Link href={`/developers/${dev.id}`} className={style.button}>
-        Voir la fiche
+        Proposer une commande
       </Link>
     </article>
   );

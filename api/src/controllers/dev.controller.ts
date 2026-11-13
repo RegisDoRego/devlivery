@@ -1,3 +1,4 @@
+import { notifyDeveloperUpdated } from "../lib/notify.ts";
 import type { Request, Response } from "express";
 import { prisma } from "../models/index.ts";
 import {
@@ -113,6 +114,7 @@ export async function updateAvailability(req: Request, res: Response) {
     data: { availability },
   });
 
+  notifyDeveloperUpdated(userId);
   // On renvoie la nouvelle disponibilité
   res.status(200).json({
     availability: dev.availability,
@@ -161,7 +163,7 @@ export async function updateMyProfile(req: Request, res: Response) {
   }
 
   const updateMyProfileBodySchema = z.object({
-    priceHour: z.number().positive(),
+    priceHour: z.number().int().positive(),
     specialities: z
       .array(z.enum(["front", "back", "fullstack", "mobile", "devops", "data"]))
       .min(1)
@@ -210,6 +212,7 @@ export async function updateMyProfile(req: Request, res: Response) {
     },
   });
 
+  notifyDeveloperUpdated(userId);
   res.status(200).json(updateProfile);
 }
 
@@ -227,11 +230,10 @@ export async function getMyDeveloperOrders(req: Request, res: Response) {
   });
   if (!profile) throw new ForbiddenError("User is not a developer");
 
-  // Une proposition dont le délai est passé ne compte plus, même si elle est encore "pending" en base
+  // Seules les propositions encore en attente sont affichées.
   const pendingMine = {
     developerId: profile.id,
     status: "pending" as const,
-    expiresAt: { gt: new Date() },
   };
 
   const orders = await prisma.order.findMany({
@@ -239,7 +241,7 @@ export async function getMyDeveloperOrders(req: Request, res: Response) {
       OR: [
         {
           developerId: profile.id,
-          status: { in: ["in_progress", "awaiting_validation"] },
+          status: { in: ["in_progress", "awaiting_validation", "closed"] },
         },
         { status: "searching", proposals: { some: pendingMine } },
       ],
@@ -253,7 +255,6 @@ export async function getMyDeveloperOrders(req: Request, res: Response) {
           id: true,
           initiatedBy: true,
           priceHour: true,
-          expiresAt: true,
         },
       },
     },

@@ -12,7 +12,13 @@ type ChatMessage = {
   createdAt: string;
 };
 
-export default function Chat({ orderId }: { orderId: number }) {
+export default function Chat({
+  orderId,
+  readOnly = false,
+}: {
+  orderId: number;
+  readOnly?: boolean;
+}) {
   const [text, setText] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
@@ -52,7 +58,7 @@ export default function Chat({ orderId }: { orderId: number }) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (text.trim() === "") return;
+    if (readOnly || text.trim() === "") return;
 
     socket.emit("message:send", { orderId, content: text });
     setText("");
@@ -91,18 +97,22 @@ export default function Chat({ orderId }: { orderId: number }) {
         ))}
       </ul>
 
-      <form onSubmit={handleSubmit} className={styles.form}>
-        <input
-          className={styles.input}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder="Votre message"
-          aria-label="Votre message"
-        />
-        <button type="submit" className={styles.send}>
-          Envoyer
-        </button>
-      </form>
+      {readOnly ? (
+        <p>Commande clôturée : vous pouvez consulter les échanges.</p>
+      ) : (
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <input
+            className={styles.input}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder="Votre message"
+            aria-label="Votre message"
+          />
+          <button type="submit" className={styles.send}>
+            Envoyer
+          </button>
+        </form>
+      )}
     </section>
   );
 }

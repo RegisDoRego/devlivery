@@ -1,6 +1,5 @@
 import {
   Devs,
-  AuthenticatedUser,
   Stack,
   Orders,
   UpdateProfileData,
@@ -84,7 +83,9 @@ export async function proposeOnOrder(id: number): Promise<void> {
   });
 
   if (!response.ok) {
-    throw new Error(`Impossible d'envoyer la proposition(${response.status})`);
+    throw new Error(
+      await apiErrorMessage(response, "Impossible d'envoyer la proposition"),
+    );
   }
 }
 
@@ -108,7 +109,9 @@ export async function acceptProposal(id: number): Promise<void> {
   });
 
   if (!response.ok) {
-    throw new Error(`Impossible d'accepter la proposition(${response.status})`);
+    throw new Error(
+      await apiErrorMessage(response, "Impossible d'accepter la proposition"),
+    );
   }
 }
 
@@ -119,7 +122,35 @@ export async function declineProposal(id: number): Promise<void> {
   });
 
   if (!response.ok) {
-    throw new Error(`Impossible de refuser la proposition(${response.status})`);
+    throw new Error(
+      await apiErrorMessage(response, "Impossible de refuser la proposition"),
+    );
+  }
+}
+
+export async function acceptDirectOffer(id: number): Promise<void> {
+  const response = await fetch(`${API_URL}/offers/${id}/accept`, {
+    method: "PATCH",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await apiErrorMessage(response, "Impossible d'accepter la proposition"),
+    );
+  }
+}
+
+export async function declineDirectOffer(id: number): Promise<void> {
+  const response = await fetch(`${API_URL}/offers/${id}/decline`, {
+    method: "PATCH",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await apiErrorMessage(response, "Impossible de refuser la proposition"),
+    );
   }
 }
 
@@ -143,7 +174,12 @@ export async function updateMyProfile(data: UpdateProfileData): Promise<Devs> {
   });
 
   if (!response.ok) {
-    throw new Error("Impossible de mettre à jour vos informations");
+    throw new Error(
+      await apiErrorMessage(
+        response,
+        "Impossible de mettre à jour votre profil",
+      ),
+    );
   }
 
   return response.json();
@@ -251,4 +287,62 @@ export async function createOrder(input: {
     throw new Error(error.error);
   }
   return response.json();
+}
+
+// Demande directe : crée une commande réservée à un développeur et lui envoie la proposition
+export async function createDirectOffer(
+  devId: number,
+  input: { title: string; description: string; stackId: number },
+): Promise<{ orderId: number; proposalId: number }> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/proposals/${devId}`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    throw new Error("Impossible de contacter le serveur");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      await apiErrorMessage(response, "Impossible d'envoyer la demande"),
+    );
+  }
+  return response.json();
+}
+
+export async function completeOrder(id: number): Promise<void> {
+  const response = await fetch(`${API_URL}/orders/${id}/complete`, {
+    method: "PATCH",
+    credentials: "include",
+  });
+  if (!response.ok)
+    throw new Error(
+      await apiErrorMessage(response, "Impossible de terminer la commande"),
+    );
+}
+
+export async function validateOrder(id: number): Promise<void> {
+  const response = await fetch(`${API_URL}/orders/${id}/validate`, {
+    method: "PATCH",
+    credentials: "include",
+  });
+  if (!response.ok)
+    throw new Error(
+      await apiErrorMessage(response, "Impossible de valider la commande"),
+    );
+}
+
+export async function cancelOrder(id: number): Promise<void> {
+  const response = await fetch(`${API_URL}/orders/${id}/cancel`, {
+    method: "PATCH",
+    credentials: "include",
+  });
+  if (!response.ok)
+    throw new Error(
+      await apiErrorMessage(response, "Impossible d'annuler la commande"),
+    );
 }

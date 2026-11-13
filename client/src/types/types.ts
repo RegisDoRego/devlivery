@@ -41,7 +41,12 @@ export type Orders = {
   status: OrderStatus;
   stack: Stack;
   client: Client;
+  hasPendingProposal?: boolean;
+  canComplete?: boolean;
+  canValidate?: boolean;
+  canCancel?: boolean;
   canChat?: boolean; // envoyé seulement par GET /orders/:id
+  canPropose?: boolean;
 };
 
 export type Proposal = {
@@ -49,7 +54,6 @@ export type Proposal = {
   orderId: number;
   developerName: string;
   priceHour: number;
-  expiresAt: string; // a Date on the API side, a string once sent as JSON
 };
 
 export type UpdateProfileData = {
@@ -65,12 +69,11 @@ export type DeveloperOrder = {
   status: OrderStatus;
   stack: Stack;
   client: { name: string }; // « Léa M. », jamais le nom complet
-  // Ses propositions encore valables : demande d'un client ou sa propre candidature
+  // Ses propositions en attente : demande d'un client ou sa propre candidature
   pendingProposals: {
     id: number;
     initiatedBy: "client" | "developer";
-    priceHour: string; // Decimal Prisma, envoyé en texte
-    expiresAt: string;
+    priceHour: number; // Tarif horaire entier, comme dans Prisma
   }[];
 };
 

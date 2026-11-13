@@ -37,3 +37,9 @@ router.patch(
   isAuthenticated,
   orderController.validateOrder,
 );
+
+router.patch(
+  "/orders/:id/cancel",
+  isAuthenticated,
+  orderController.cancelOrder,
+);

@@ -4,11 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "pnpm test:unit && pnpm test:int",
+    "test:unit": "node --test \"src/**/*.unit.test.ts\"",
+    "test:int": "node --env-file=test/config/.env.test --test-isolation=none --import ./test/config/global-setup.ts --test \"src/**/*.int.test.ts\"",
+    "test:controller": "node --env-file=test/config/.env.test --test-isolation=none --import ./test/config/global-setup.ts --test \"src/**/order.controller.int.test.ts\"",
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test:docker": "docker compose exec api node --test \"src/**/*.test.ts\"",
+    "test:docker": "docker compose exec api pnpm test:unit",
     "db:migrate:dev": "docker compose exec api pnpm exec prisma migrate dev",
     "db:migrate:reset": "docker compose exec api pnpm exec prisma migrate reset --force",
     "db:seed": "docker compose exec api pnpm exec prisma db seed"

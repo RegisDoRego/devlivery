@@ -1,5 +1,5 @@
 # Offres directes : un client envoie une commande réservée à un développeur,
-# qui l'accepte ou la refuse.
+# qui l'accepte ou la refuse. Aucun délai de réponse ni expiration.
 #
 # Comptes du seed (mot de passe commun P@ssword123) :
 # - client : dev1@devlivery.test (profil 1, joue ici le rôle du client)
@@ -223,6 +223,9 @@ PATCH {{api}}/offers/abc/accept
 
 ### Offre inexistante — attendu : 404 "Proposal not found"
 PATCH {{api}}/offers/999999/accept
+
+### dev3 consulte la demande avant de répondre — attendu : 200, canChat false
+GET {{api}}/orders/{{acceptOrderId}}
 
 ### dev3 accepte l'offre — attendu : 200 "Offer accepted"
 PATCH {{api}}/offers/{{acceptOfferId}}/accept

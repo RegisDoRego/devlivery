@@ -7,7 +7,11 @@ import {
   ConflictError,
 } from "../lib/errors.ts";
 import { z } from "zod";
-import { notifyUser } from "../lib/notify.ts";
+import {
+  notifyUser,
+  notifyOrderUpdated,
+  notifyOpenOrdersUpdated,
+} from "../lib/notify.ts";
 
 async function findPendingDevOffer(proposalId: number, userId: number) {
   const proposal = await prisma.proposal.findUnique({
@@ -29,7 +33,7 @@ async function findPendingDevOffer(proposalId: number, userId: number) {
   if (proposal.initiatedBy !== "developer") {
     throw new ForbiddenError("Only the developer can answer this proposal");
   }
-  if (proposal.status !== "pending" || proposal.expiresAt <= new Date()) {
+  if (proposal.status !== "pending") {
     throw new ConflictError("Proposal is no longer pending");
   }
   return proposal;
@@ -65,6 +69,7 @@ export async function declineOffer(req: Request, res: Response) {
     text: `Votre proposition sur « ${proposal.order.title} » a été refusée`,
     createdAt: new Date(),
   });
+  notifyOrderUpdated(proposal.orderId, [userId, proposal.developer.userId]);
   res.status(200).json({ message: "Proposal declined" });
 }
 
@@ -86,7 +91,7 @@ export async function acceptOffer(req: Request, res: Response) {
     throw new ConflictError("Order is no longer open");
   }
 
-  await prisma.$transaction(async (tx) => {
+  const declinedProposals = await prisma.$transaction(async (tx) => {
     // Condition dans le where : si deux acceptations arrivent en même temps, une seule passe
     const { count } = await tx.order.updateMany({
       where: { id: proposal.orderId, isOpen: true, status: "searching" },
@@ -103,12 +108,30 @@ export async function acceptOffer(req: Request, res: Response) {
       throw new ConflictError("Order is no longer open"); // annule la transaction
     }
 
-    await tx.proposal.update({
-      where: { id: proposal.id },
+    const developer = await tx.developerProfile.findUnique({
+      where: { id: proposal.developerId },
+    });
+    if (!developer || developer.availability !== "available") {
+      throw new ConflictError("Developer is not available");
+    }
+
+    // Le statut est revérifié au moment d'écrire : un refus peut être arrivé entre-temps.
+    const answer = await tx.proposal.updateMany({
+      where: { id: proposal.id, status: "pending" },
       data: { status: "accepted", respondedAt: new Date() },
     });
+    if (answer.count === 0)
+      throw new ConflictError("Proposal is no longer pending");
 
-    // Les autres propositions en attente sur cette commande sont refusées
+    const others = await tx.proposal.findMany({
+      where: {
+        orderId: proposal.orderId,
+        status: "pending",
+        id: { not: proposal.id },
+      },
+      include: { developer: { select: { userId: true } } },
+    });
+    // Les autres propositions en attente sur cette commande sont refusées.
     await tx.proposal.updateMany({
       where: {
         orderId: proposal.orderId,
@@ -117,16 +140,30 @@ export async function acceptOffer(req: Request, res: Response) {
       },
       data: { status: "declined", respondedAt: new Date() },
     });
+    return others;
   });
+  for (const other of declinedProposals) {
+    notifyUser(other.developer.userId, {
+      type: "order:status",
+      orderId: proposal.orderId,
+      text: `Un autre développeur a été choisi pour « ${proposal.order.title} »`,
+      createdAt: new Date(),
+    });
+  }
   notifyUser(proposal.developer.userId, {
     type: "order:status",
     orderId: proposal.orderId,
     text: `Votre proposition sur « ${proposal.order.title} » a été acceptée`,
     createdAt: new Date(),
   });
+  notifyOrderUpdated(proposal.orderId, [
+    userId,
+    proposal.developer.userId,
+    ...declinedProposals.map((other) => other.developer.userId),
+  ]);
+  notifyOpenOrdersUpdated(proposal.orderId);
   res.status(200).json({ message: "Proposal accepted" });
 }
-const PROPOSAL_DURATION_MS = 15 * 60 * 1000; // le développeur a 15 min pour répondre
 
 export async function directOffer(req: Request, res: Response) {
   const clientId = req.session.userId;
@@ -165,8 +202,6 @@ export async function directOffer(req: Request, res: Response) {
     throw new ConflictError("Developer does not work with this stack");
   }
 
-  const expiresAt = new Date(Date.now() + PROPOSAL_DURATION_MS);
-
   // Création imbriquée : la commande et la proposition sont enregistrées ensemble ou pas du tout
   const order = await prisma.order.create({
     data: {
@@ -175,13 +210,11 @@ export async function directOffer(req: Request, res: Response) {
       stackId,
       clientId,
       isOpen: false, // réservée à ce développeur, absente de la liste publique
-      deadlineAt: expiresAt,
       proposals: {
         create: {
           developerId: developer.id,
           initiatedBy: "client",
           priceHour: developer.priceHour, // copie du tarif au moment de l'offre
-          expiresAt,
         },
       },
     },
@@ -200,10 +233,10 @@ export async function directOffer(req: Request, res: Response) {
     createdAt: new Date(),
   });
 
+  notifyOrderUpdated(order.id, [clientId, developer.userId]);
   res.status(201).json({
     orderId: order.id,
     proposalId: proposal.id,
-    expiresAt: proposal.expiresAt,
     message: "Offer sent",
   });
 }
@@ -228,7 +261,7 @@ async function findPendingOffer(proposalId: number, userId: number) {
   if (proposal.initiatedBy !== "client") {
     throw new ForbiddenError("Only the client can answer this proposal");
   }
-  if (proposal.status !== "pending" || proposal.expiresAt <= new Date()) {
+  if (proposal.status !== "pending") {
     throw new ConflictError("Proposal is no longer pending");
   }
   return proposal;
@@ -278,10 +311,20 @@ export async function acceptProposal(req: Request, res: Response) {
       throw new ConflictError("Order is no longer available"); // annule la transaction
     }
 
-    await tx.proposal.update({
-      where: { id: proposal.id },
+    const developer = await tx.developerProfile.findUnique({
+      where: { id: proposal.developerId },
+    });
+    if (!developer || developer.availability !== "available") {
+      throw new ConflictError("Developer is not available");
+    }
+
+    // Le statut est revérifié au moment d'écrire : un refus peut être arrivé entre-temps.
+    const answer = await tx.proposal.updateMany({
+      where: { id: proposal.id, status: "pending" },
       data: { status: "accepted", respondedAt: new Date() },
     });
+    if (answer.count === 0)
+      throw new ConflictError("Proposal is no longer pending");
   });
   notifyUser(proposal.order.clientId, {
     type: "order:status",
@@ -289,6 +332,7 @@ export async function acceptProposal(req: Request, res: Response) {
     text: `Votre demande « ${proposal.order.title} » a été acceptée`,
     createdAt: new Date(),
   });
+  notifyOrderUpdated(proposal.orderId, [proposal.order.clientId, userId]);
   res.status(200).json({ message: "Offer accepted" });
 }
 
@@ -308,18 +352,7 @@ export async function declineProposal(req: Request, res: Response) {
   const proposal = await findPendingOffer(id, userId);
 
   await prisma.$transaction(async (tx) => {
-    // Avec updateMany, on prévient les demandes simultanées éventuelles
-    const { count } = await tx.proposal.updateMany({
-      where: { id: proposal.id, status: "pending" },
-      data: { status: "declined", respondedAt: new Date() },
-    });
-
-    if (count === 0) {
-      throw new ConflictError("Proposal is no longer pending"); // annule la transaction
-    }
-
-    // La commande était réservée à ce développeur : sans lui, elle est annulée
-    await tx.order.updateMany({
+    const order = await tx.order.updateMany({
       where: {
         id: proposal.orderId,
         isOpen: false,
@@ -328,6 +361,16 @@ export async function declineProposal(req: Request, res: Response) {
       },
       data: { status: "cancelled", cancelReason: "no_developer" },
     });
+    if (order.count === 0)
+      throw new ConflictError("Order is no longer available");
+
+    const answer = await tx.proposal.updateMany({
+      where: { id: proposal.id, status: "pending" },
+      data: { status: "declined", respondedAt: new Date() },
+    });
+    // Une erreur annule aussi la modification de la commande.
+    if (answer.count === 0)
+      throw new ConflictError("Proposal is no longer pending");
   });
 
   notifyUser(proposal.order.clientId, {
@@ -337,5 +380,6 @@ export async function declineProposal(req: Request, res: Response) {
     createdAt: new Date(),
   });
 
+  notifyOrderUpdated(proposal.orderId, [proposal.order.clientId, userId]);
   res.status(200).json({ message: "Offer declined" });
 }

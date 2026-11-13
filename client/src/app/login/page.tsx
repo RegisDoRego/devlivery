@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import style from "./login.module.css";
+import { socket } from "@/app/lib/socket";
 import { API_URL } from "@/app/lib/api";
 
 export default function Login() {
@@ -39,6 +40,7 @@ export default function Login() {
       }
       setEmail("");
       setPassword("");
+      socket.disconnect();
       // Redirection page d'accueil
       router.push("/");
     } catch {

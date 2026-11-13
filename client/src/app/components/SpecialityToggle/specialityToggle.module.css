@@ -24,3 +24,8 @@
   border-color: var(--teal-700);
   color: var(--teal-800);
 }
+
+.speciality:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

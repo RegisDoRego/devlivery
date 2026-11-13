@@ -7,8 +7,11 @@ import {
   ForbiddenError,
   ConflictError,
 } from "../lib/errors.ts";
-import { notifyUser } from "../lib/notify.ts";
-import { io } from "../socket.ts";
+import {
+  notifyUser,
+  notifyOrderUpdated,
+  notifyOpenOrdersUpdated,
+} from "../lib/notify.ts";
 import { canAccessOrder, READ_STATUSES } from "./message.controller.ts";
 
 export async function createOrder(req: Request, res: Response) {
@@ -38,22 +41,18 @@ export async function createOrder(req: Request, res: Response) {
     throw new NotFoundError("Stack not found");
   }
 
-  // 4. calculer deadlineAt (maintenant + 2h)
-  const SEARCH_DURATION_MS: number = 2 * 60 * 60 * 1000; // 2 heures in millisecondes
-
-  const deadlineAt = new Date(Date.now() + SEARCH_DURATION_MS);
-
-  // 5. Enregistrer la commande dans la BDD
+  // Enregistrer la commande, sans limite de temps.
   const newOrder = await prisma.order.create({
     data: {
       title: title,
       description: description,
       stackId: stackId,
       clientId: clientId,
-      deadlineAt: deadlineAt,
       isOpen: true,
     },
   });
+  notifyOrderUpdated(newOrder.id, [clientId]);
+  notifyOpenOrdersUpdated(newOrder.id);
   res.status(201).json({ ...newOrder, message: "Order created successfully" });
 }
 
@@ -71,6 +70,10 @@ export async function getOpenOrders(req: Request, res: Response) {
   });
 
   const { stackId } = await openOrdersQuerySchema.parseAsync(req.query);
+  const profile = await prisma.developerProfile.findUnique({
+    where: { userId },
+    include: { stacks: true },
+  });
 
   // 3. Récupérer les commandes ouvertes dans la BDD
   const openOrders = await prisma.order.findMany({
@@ -84,6 +87,15 @@ export async function getOpenOrders(req: Request, res: Response) {
 
     include: {
       stack: true,
+      // Seulement les candidatures de l'utilisateur connecté.
+      proposals: {
+        where: {
+          status: "pending",
+          initiatedBy: "developer",
+          developer: { userId },
+        },
+        select: { id: true },
+      },
     },
 
     orderBy: {
@@ -91,7 +103,17 @@ export async function getOpenOrders(req: Request, res: Response) {
     },
   });
 
-  res.status(200).json(openOrders);
+  res.status(200).json(
+    openOrders.map(({ proposals, ...order }) => ({
+      ...order,
+      hasPendingProposal: proposals.length > 0,
+      canPropose:
+        profile !== null &&
+        profile.availability === "available" &&
+        profile.stacks.some((stack) => stack.stackId === order.stackId) &&
+        proposals.length === 0,
+    })),
+  );
 }
 
 export async function getMyOrders(req: Request, res: Response) {
@@ -122,6 +144,7 @@ export async function getMyOrders(req: Request, res: Response) {
           proposals: {
             where: {
               status: "pending",
+              initiatedBy: "developer",
             },
           },
         },
@@ -155,6 +178,12 @@ export async function getOrderById(req: Request, res: Response) {
     where: { id: id },
 
     include: {
+      proposals: {
+        where: {
+          initiatedBy: "client",
+          status: "pending",
+        },
+      },
       stack: true,
       client: { select: { firstname: true, lastname: true } },
     },
@@ -166,21 +195,62 @@ export async function getOrderById(req: Request, res: Response) {
   // Verifier l'accès client, developer authorisé ou developer sur la commande ouverte
   const profile = await prisma.developerProfile.findUnique({
     where: { userId: userId },
+    include: { stacks: { where: { stackId: orderById.stackId } } },
   });
+  const isTargetedDeveloper =
+    profile !== null &&
+    orderById.proposals.some((proposal) => proposal.developerId === profile.id);
 
   const isClient = orderById.clientId === userId;
   const isAllowedDeveloper =
     profile !== null && orderById.developerId === profile.id;
-  const canViewOrder = profile !== null && orderById.isOpen === true;
+  const canViewOrder = profile !== null && orderById.isOpen;
 
-  if (!(isClient || isAllowedDeveloper || canViewOrder)) {
+  if (!(
+    isClient ||
+    isAllowedDeveloper ||
+    canViewOrder ||
+    isTargetedDeveloper
+  )) {
     throw new ForbiddenError("User not authorized to view this order");
   }
 
   // Chat : seulement le client et le développeur de la commande, une fois celle-ci démarrée (même règle que le socket)
   // canAccessOrder renvoie la commande ou null : on n'envoie qu'un booléen au navigateur
   const canChat = (await canAccessOrder(userId, id, READ_STATUSES)) !== null;
-  res.status(200).json({ ...orderById, canChat });
+  const hasPendingProposal =
+    profile !== null &&
+    (await prisma.proposal.count({
+      where: {
+        orderId: id,
+        developerId: profile.id,
+        status: "pending",
+        initiatedBy: "developer",
+      },
+    })) > 0;
+  const canPropose =
+    profile !== null &&
+    !isClient &&
+    orderById.isOpen &&
+    orderById.status === "searching" &&
+    profile.availability === "available" &&
+    profile.stacks.length > 0 &&
+    !hasPendingProposal;
+  const canComplete = isAllowedDeveloper && orderById.status === "in_progress";
+  const canValidate = isClient && orderById.status === "awaiting_validation";
+  const canCancel = isClient && orderById.status === "searching";
+
+  // Les propositions servent à contrôler l'accès ; la liste a sa propre route.
+  const { proposals, ...order } = orderById;
+  res.status(200).json({
+    ...order,
+    canChat,
+    canPropose,
+    hasPendingProposal,
+    canComplete,
+    canValidate,
+    canCancel,
+  });
 }
 
 export async function proposeOnOrder(req: Request, res: Response) {
@@ -217,7 +287,10 @@ export async function proposeOnOrder(req: Request, res: Response) {
 
   const profile = await prisma.developerProfile.findUnique({
     where: { userId },
-    include: { user: { select: { firstname: true, lastname: true } } },
+    include: {
+      user: { select: { firstname: true, lastname: true } },
+      stacks: { where: { stackId: order.stackId } },
+    },
   });
 
   if (!profile) {
@@ -228,31 +301,33 @@ export async function proposeOnOrder(req: Request, res: Response) {
     throw new ConflictError("You must be available to send proposals");
   }
 
-  const developerName = `${profile.user.firstname} ${profile.user.lastname.charAt(0).toUpperCase()}.`;
-  // Un développeur ne peut avoir qu'une proposition en attente par commande
-  const existing = await prisma.proposal.findFirst({
-    where: {
-      orderId: order.id,
-      developerId: profile.id,
-      status: "pending",
-      expiresAt: { gt: new Date() },
-    },
-  });
-
-  if (existing) {
-    throw new ConflictError("Proposal already pending");
+  if (profile.stacks.length === 0) {
+    throw new ConflictError("Developer does not work with this stack");
   }
 
-  const PROPOSAL_DURATION_MS = 15 * 60 * 1000; // le client a 15 min pour répondre
+  const developerName = `${profile.user.firstname} ${profile.user.lastname.charAt(0).toUpperCase()}.`;
+  const proposal = await prisma.$transaction(async (tx) => {
+    // Modifier la commande en premier fait attendre un éventuel autre envoi.
+    // L'acceptation et l'annulation passent aussi par cette commande.
+    const { count } = await tx.order.updateMany({
+      where: { id: order.id, isOpen: true, status: "searching" },
+      data: { status: "searching" },
+    });
+    if (count === 0) throw new ConflictError("Order is no longer open");
 
-  const proposal = await prisma.proposal.create({
-    data: {
-      orderId: order.id,
-      developerId: profile.id,
-      initiatedBy: "developer",
-      priceHour: profile.priceHour, // copie du tarif au moment de la proposition
-      expiresAt: new Date(Date.now() + PROPOSAL_DURATION_MS),
-    },
+    const existing = await tx.proposal.findFirst({
+      where: { orderId: order.id, developerId: profile.id, status: "pending" },
+    });
+    if (existing) throw new ConflictError("Proposal already pending");
+
+    return tx.proposal.create({
+      data: {
+        orderId: order.id,
+        developerId: profile.id,
+        initiatedBy: "developer",
+        priceHour: profile.priceHour,
+      },
+    });
   });
 
   notifyUser(order.clientId, {
@@ -262,14 +337,7 @@ export async function proposeOnOrder(req: Request, res: Response) {
     createdAt: new Date(),
   });
 
-  io.to(`user:${order.clientId}`).emit("proposal:new", {
-    id: proposal.id,
-    orderId: order.id,
-    developerName,
-    priceHour: Number(proposal.priceHour),
-    expiresAt: proposal.expiresAt,
-  });
-
+  notifyOrderUpdated(order.id, [order.clientId, userId]);
   res.status(201).json({ message: "Proposal sent" });
 }
 
@@ -302,7 +370,7 @@ export async function getOrderProposals(req: Request, res: Response) {
   }
 
   const proposals = await prisma.proposal.findMany({
-    where: { orderId: id, status: "pending", expiresAt: { gt: new Date() } },
+    where: { orderId: id, status: "pending", initiatedBy: "developer" },
     include: {
       developer: {
         include: { user: { select: { firstname: true, lastname: true } } },
@@ -316,7 +384,6 @@ export async function getOrderProposals(req: Request, res: Response) {
       orderId: p.orderId,
       developerName: `${p.developer.user.firstname} ${p.developer.user.lastname.charAt(0).toUpperCase()}.`,
       priceHour: Number(p.priceHour),
-      expiresAt: p.expiresAt,
     })),
   );
 }
@@ -363,6 +430,7 @@ export async function completeOrder(req: Request, res: Response) {
     createdAt: new Date(),
   });
 
+  notifyOrderUpdated(order.id, [order.clientId, userId]);
   res.status(200).json({ message: "Order completed" });
 }
 
@@ -410,7 +478,59 @@ export async function validateOrder(req: Request, res: Response) {
     });
   }
 
-  // TODO: Capture du paiement avec Stripe
-
+  notifyOrderUpdated(order.id, [
+    userId,
+    ...(order.developer ? [order.developer.userId] : []),
+  ]);
   res.status(200).json({ message: "Order validated" });
+}
+
+// Le client peut annuler une commande tant qu'aucun travail n'a démarré.
+export async function cancelOrder(req: Request, res: Response) {
+  const userId = req.session.userId;
+  if (!userId) throw new UnauthorizedError("User not authenticated");
+
+  const { id } = await z
+    .object({ id: z.coerce.number().int().positive() })
+    .parseAsync(req.params);
+  const order = await prisma.order.findUnique({ where: { id } });
+  if (!order) throw new NotFoundError("Order not found");
+  if (order.clientId !== userId)
+    throw new ForbiddenError("User is not the client of this order");
+
+  const proposals = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.order.updateMany({
+      where: { id, status: "searching" },
+      data: {
+        status: "cancelled",
+        isOpen: false,
+        cancelReason: "client_cancelled",
+      },
+    });
+    if (count === 0)
+      throw new ConflictError("Only a searching order can be cancelled");
+    const pending = await tx.proposal.findMany({
+      where: { orderId: id, status: "pending" },
+      include: { developer: { select: { userId: true } } },
+    });
+    await tx.proposal.updateMany({
+      where: { orderId: id, status: "pending" },
+      data: { status: "declined", respondedAt: new Date() },
+    });
+    return pending;
+  });
+  for (const proposal of proposals) {
+    notifyUser(proposal.developer.userId, {
+      type: "order:status",
+      orderId: id,
+      text: `« ${order.title} » a été annulée par le client`,
+      createdAt: new Date(),
+    });
+  }
+  notifyOrderUpdated(id, [
+    userId,
+    ...proposals.map((proposal) => proposal.developer.userId),
+  ]);
+  if (order.isOpen) notifyOpenOrdersUpdated(id);
+  res.status(200).json({ message: "Order cancelled" });
 }

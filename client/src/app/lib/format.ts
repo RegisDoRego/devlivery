@@ -15,7 +15,7 @@ export function formatStatus(status: OrderStatus) {
     case "awaiting_validation":
       return "Terminée, à valider";
     case "closed":
-      return "Clôturée et payée";
+      return "Clôturée";
     case "cancelled":
       return "Annulée";
   }
