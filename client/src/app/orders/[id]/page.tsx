@@ -49,6 +49,7 @@ function OrderContent() {
   const [isProposing, setIsProposing] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [availabilityMessage, setAvailabilityMessage] = useState("");
 
   useEffect(() => {
     // Une seule fonction recharge la commande et, si autorisé, ses candidatures.
@@ -113,7 +114,17 @@ function OrderContent() {
     canChat,
     canPropose,
   } = order;
+
+  const isUnavailable = user?.availability === "unavailable";
+  const showUnavailableButton = isUnavailable && order.isOpen && status === "searching" && !order.canCancel;  
+  
   async function handlePropose() {
+
+    if (isUnavailable) {
+      setAvailabilityMessage("Vous devez passer en mode disponible pour vous proposer");
+      return;
+    }
+    setAvailabilityMessage("");
     setIsProposing(true);
     try {
       await proposeOnOrder(orderId);
@@ -204,9 +215,9 @@ function OrderContent() {
           >
             {STEPS[status]}
           </p>
-          {(canPropose || order.hasPendingProposal) && (
+          {(canPropose || order.hasPendingProposal || showUnavailableButton) && (
             <button
-              className={style.button}
+              className={ isUnavailable ? `${style.button} ${style.buttonUnavailable}` : style.button}
               onClick={handlePropose}
               disabled={isProposing || order.hasPendingProposal}
             >
@@ -217,6 +228,13 @@ function OrderContent() {
                   : "Me proposer"}
             </button>
           )}
+
+          {isUnavailable && availabilityMessage && (
+            <p role="alert" className={style.unavailableMessage}>
+              {availabilityMessage}
+            </p>
+          )}
+          
           {proposalStatus === "error" && (
             <p>Impossible d'envoyer la proposition</p>
           )}
