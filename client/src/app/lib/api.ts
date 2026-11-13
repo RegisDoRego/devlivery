@@ -185,6 +185,26 @@ export async function updateMyProfile(data: UpdateProfileData): Promise<Devs> {
   return response.json();
 }
 
+export async function createMyProfile(data: UpdateProfileData): Promise<Devs> {
+  const response = await fetch(`${API_URL}/developers/me`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await apiErrorMessage(
+        response,
+        "Impossible de créer votre profil développeur",
+      ),
+    );
+  }
+
+  return response.json();
+}
+
 export async function getMyClientOrders(): Promise<ClientOrder[]> {
   const response = await fetch(`${API_URL}/orders/mine`, {
     credentials: "include",

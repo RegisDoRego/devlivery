@@ -4,7 +4,12 @@ import style from "../profile/profile.module.css";
 import SpecialityToggle from "../../components/SpecialityToggle/specialityToggle";
 import React, { useState, useEffect } from "react";
 import type { Devs, Stack } from "@/types/types";
-import { getMyProfile, updateMyProfile, getAllStacks } from "@/app/lib/api";
+import {
+  getMyProfile,
+  updateMyProfile,
+  createMyProfile,
+  getAllStacks,
+} from "@/app/lib/api";
 
 const specialities = [
   { value: "front", label: "Front-end" },
@@ -31,21 +36,26 @@ export default function ProfilePage() {
   useEffect(() => {
     async function loadProfile() {
       try {
-        const response = await getMyProfile();
         const availableStacks = await getAllStacks();
         setStacks(availableStacks);
-        setProfile(response);
-        setPriceHour(String(response.priceHour));
-        setSelectedStacks(response.stacks.map((item) => item.stack.id));
-        setSelectedSpecialities(
-          response.specialities.map((item) => item.speciality),
-        );
+
+        try {
+          const response = await getMyProfile();
+          setProfile(response);
+          setPriceHour(String(response.priceHour));
+          setSelectedStacks(response.stacks.map((item) => item.stack.id));
+          setSelectedSpecialities(
+            response.specialities.map((item) => item.speciality),
+          );
+        } catch {
+          // Client sans profil développeur : formulaire vierge.
+          setProfile(null);
+        }
       } catch {
-        setLoadError(
-          "Impossible de charger votre profil. Vérifiez votre connexion et votre compte développeur.",
-        );
+        setLoadError("Impossible de charger les stacks.");
       }
     }
+
     loadProfile();
   }, []);
 
