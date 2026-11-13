@@ -1,9 +1,19 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Header from "./components/Header/Header";
 import Footer from "./components/Footer/Footer";
 import Notifications from "./components/Notifications/Notifications";
 import "./globals.css";
+
+export const metadata: Metadata = {
+  title: {
+    default: "DevLivery | Un développeur pour débloquer votre projet",
+    template: "%s | DevLivery",
+  },
+  description:
+    "Bloqué sur un bug ? DevLivery vous met en relation avec des développeurs disponibles. Choisissez un profil, échangez et suivez votre commande.",
+};
 
 // Charte graphique : Inter pour l'interface, JetBrains Mono pour le code et les données techniques
 const inter = Inter({
