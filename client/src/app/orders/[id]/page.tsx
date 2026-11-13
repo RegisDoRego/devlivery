@@ -13,6 +13,7 @@ import {
   getOrderById,
   getOrderProposals,
   proposeOnOrder,
+  withdrawProposal,
 } from "@/app/lib/api";
 import { getAuthenticatedUser } from "@/app/lib/auth";
 import { socket } from "@/app/lib/socket";
@@ -89,7 +90,10 @@ function OrderContent() {
   useEffect(() => {
     function loadUser() {
       getAuthenticatedUser()
-        .then(setUser)
+        .then((user) => {
+          setUser(user);
+          setAvailabilityMessage("");
+        })
         .catch(() => setUser(null));
     }
     socket.on("developer:updated", loadUser);
@@ -128,15 +132,29 @@ function OrderContent() {
     setIsProposing(true);
     try {
       await proposeOnOrder(orderId);
-      setProposalStatus("sent");
-      setOrder(await getOrderById(orderId));
+        setProposalStatus("sent");
+        setOrder(await getOrderById(orderId));
     } catch (err) {
-      console.error(err);
-      setProposalStatus("error");
+        console.error(err);
+        setProposalStatus("error");
     } finally {
-      setIsProposing(false);
+        setIsProposing(false);
     }
   }
+
+  async function handleWithdraw() {
+  setIsProposing(true);
+  try {
+    await withdrawProposal(orderId);
+    setProposalStatus("idle");
+    setOrder(await getOrderById(orderId));
+  } catch (err) {
+    console.error(err);
+    setProposalStatus("error");
+  } finally {
+    setIsProposing(false);
+  }
+}
 
   async function handleOrderAction(action: "complete" | "validate" | "cancel") {
     setIsUpdating(true);
@@ -219,13 +237,23 @@ function OrderContent() {
             <button
               className={ isUnavailable ? `${style.button} ${style.buttonUnavailable}` : style.button}
               onClick={handlePropose}
-              disabled={isProposing || order.hasPendingProposal}
+              disabled={isProposing || order.hasPendingProposal} aria-disabled={isUnavailable}
             >
               {order.hasPendingProposal
                 ? "Proposition envoyée"
                 : user?.priceHour
                   ? `Me proposer ${formatPrice(user.priceHour)} € / h`
                   : "Me proposer"}
+            </button>
+          )}
+
+          {order.hasPendingProposal && (
+            <button
+              className={style.button}
+              onClick={handleWithdraw}
+              disabled={isProposing}
+            >
+              Retirer ma proposition
             </button>
           )}
 
@@ -236,7 +264,7 @@ function OrderContent() {
           )}
           
           {proposalStatus === "error" && (
-            <p>Impossible d'envoyer la proposition</p>
+            <p role="alert">Impossible d'envoyer la proposition</p>
           )}
           {status === "searching" &&
             proposals.map((proposal) => (
