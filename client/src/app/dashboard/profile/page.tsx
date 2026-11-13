@@ -5,6 +5,7 @@ import SpecialityToggle from "../../components/SpecialityToggle/specialityToggle
 import React, { useState, useEffect } from "react";
 import type { Devs, Stack } from "@/types/types";
 import {
+  getMe,
   getMyProfile,
   updateMyProfile,
   createMyProfile,
@@ -21,6 +22,10 @@ const specialities = [
 ];
 
 export default function ProfilePage() {
+  const [user, setUser] = useState<{
+    firstname: string;
+    lastname: string;
+  } | null>(null);
   const [profile, setProfile] = useState<Devs | null>(null);
   const [priceHour, setPriceHour] = useState("");
   const [stacks, setStacks] = useState<Stack[]>([]);
@@ -38,6 +43,8 @@ export default function ProfilePage() {
       try {
         const availableStacks = await getAllStacks();
         setStacks(availableStacks);
+        const currentUser = await getMe();
+        setUser(currentUser);
 
         try {
           const response = await getMyProfile();
@@ -81,27 +88,30 @@ export default function ProfilePage() {
   }
 
   function resetForm() {
-    if (!profile) return;
-    // profile contient la dernière version confirmée par l'API.
-    setPriceHour(String(profile.priceHour));
-    setSelectedStacks(profile.stacks.map((item) => item.stack.id));
-    setSelectedSpecialities(
-      profile.specialities.map((item) => item.speciality),
-    );
+    if (profile) {
+      setPriceHour(String(profile.priceHour));
+      setSelectedStacks(profile.stacks.map((item) => item.stack.id));
+      setSelectedSpecialities(
+        profile.specialities.map((item) => item.speciality),
+      );
+    } else {
+      setPriceHour("");
+      setSelectedStacks([]);
+      setSelectedSpecialities([]);
+    }
+
     setMessage("");
     setIsError(false);
   }
 
-  if (loadError) return <p role="alert">{loadError}</p>;
+  const isDeveloper = profile !== null;
 
-  if (!profile) {
-    return <p>Chargement du profil…</p>;
-  }
+  if (loadError) return <p role="alert">{loadError}</p>;
 
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!profile || isSaving) return;
+    if (isSaving) return;
     setMessage("");
     if (selectedStacks.length === 0 || selectedSpecialities.length === 0) {
       setIsError(true);
@@ -113,11 +123,15 @@ export default function ProfilePage() {
 
     setIsSaving(true);
     try {
-      const updatedProfile = await updateMyProfile({
+      const profileData = {
         priceHour: Number(priceHour),
         specialities: selectedSpecialities,
         stacks: selectedStacks,
-      });
+      };
+
+      const updatedProfile = isDeveloper
+        ? await updateMyProfile(profileData)
+        : await createMyProfile(profileData);
 
       setProfile(updatedProfile);
       setPriceHour(String(updatedProfile.priceHour));
@@ -126,7 +140,11 @@ export default function ProfilePage() {
         updatedProfile.specialities.map((item) => item.speciality),
       );
       setIsError(false);
-      setMessage("Votre profil a été mis à jour avec succès !");
+      setMessage(
+        isDeveloper
+          ? "Votre profil a été mis à jour avec succès !"
+          : "Félicitations ! Votre profil développeur a été créé.",
+      );
     } catch (error) {
       console.error("Erreur lors de l'enregistrement du profil :", error);
       setIsError(true);
@@ -143,7 +161,7 @@ export default function ProfilePage() {
   return (
     <>
       <main className={style.devProfile}>
-        <h1>Modifier mon profil</h1>
+        <h1>{isDeveloper ? "Modifier mon profil" : "Devenir développeur"}</h1>
         <p>
           Choisissez vos stacks, une ou deux spécialités et votre tarif horaire.
           Votre disponibilité se règle dans le menu en haut de la page.
@@ -153,20 +171,16 @@ export default function ProfilePage() {
           <form className={style.presentationCard} onSubmit={handleSubmit}>
             <div className={style.profileHeader}>
               <article className={style.avatar}>
-                <p>{profile.user.firstname[0]}</p>
+                <p>{user?.firstname?.[0]}</p>
               </article>
               <article className={style.names}>
-                {profile.user.firstname} {profile.user.lastname[0]}.
+                {user?.firstname} {user?.lastname?.[0]}.
               </article>
             </div>
 
             <div className={style.name}>
-              <article className={style.firstName}>
-                {profile.user.firstname}
-              </article>
-              <article className={style.lastName}>
-                {profile.user.lastname}
-              </article>
+              <article className={style.firstName}>{user?.firstname}</article>
+              <article className={style.lastName}>{user?.lastname}</article>
             </div>
 
             <div className={style.stacks}>
@@ -254,7 +268,11 @@ export default function ProfilePage() {
                 className={style.register}
                 disabled={isSaving}
               >
-                {isSaving ? "Enregistrement…" : "Enregistrer"}
+                {isSaving
+                  ? "Enregistrement…"
+                  : isDeveloper
+                    ? "Enregistrer"
+                    : "Devenir développeur"}
               </button>
 
               <button
@@ -270,10 +288,10 @@ export default function ProfilePage() {
 
           <div className={style.sideCard}>
             <article className={style.avatar}>
-              <p>{profile.user.firstname[0]}</p>
+              <p>{user?.firstname?.[0]}</p>
             </article>
             <article className={style.name}>
-              {profile.user.firstname} {profile.user.lastname[0]}.
+              {user?.firstname} {user?.lastname?.[0]}.
             </article>
           </div>
         </section>
