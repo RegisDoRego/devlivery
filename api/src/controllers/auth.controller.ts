@@ -193,6 +193,7 @@ export async function me(req: Request, res: Response) {
   const accountType = user.developerProfile ? "developer" : "client";
 
   res.status(200).json({
+    id: user.id, // lets the chat tell my messages from the other person's
     firstname: user.firstname,
     lastname: user.lastname,
     email: user.email,
