@@ -257,15 +257,6 @@ export default function ProfilePage() {
               </button>
             </div>
           </form>
-
-          <div className={style.sideCard}>
-            <article className={style.avatar}>
-              <p>{profile.user.firstname[0]}</p>
-            </article>
-            <article className={style.name}>
-              {profile.user.firstname} {profile.user.lastname[0]}.
-            </article>
-          </div>
         </section>
       </main>
     </>

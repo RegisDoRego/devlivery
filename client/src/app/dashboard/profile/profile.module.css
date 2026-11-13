@@ -16,28 +16,18 @@
 /* Formulaire à gauche, aperçu de la fiche à droite ; une seule colonne sur petit écran */
 .layout {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: 1fr;
   gap: 24px;
   align-items: start;
   margin-top: 16px;
 }
 
-@media (max-width: 900px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-.presentationCard,
-.sideCard {
+.presentationCard {
   padding: 28px;
   background: var(--white);
   border: 1px solid var(--slate-200);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-}
-
-.presentationCard {
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -188,19 +178,4 @@
   color: var(--teal-700);
   text-decoration: underline;
   cursor: pointer;
-}
-
-/* Aperçu de la fiche */
-.sideCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
-}
-
-.sideCard .name {
-  display: block;
-  font-weight: 700;
-  color: var(--ink);
 }
