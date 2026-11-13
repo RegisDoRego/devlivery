@@ -4,7 +4,7 @@ import style from "./legal.module.css";
 
 // permet d'exporter les métadonnées pour le SEO (titre de l'onglet, description).
 export const metadata: Metadata = {
-  title: "Mentions légales | DevLivery",
+  title: "Mentions légales",
   description:
     "Mentions légales de DevLivery : éditeur, hébergement, équipe du projet et propriété intellectuelle.",
 };
@@ -29,13 +29,14 @@ export default function LegalPage() {
         <h2 id="legal-project">Un projet pédagogique</h2>
         <p>
           DevLivery est un <strong>projet de fin de formation</strong>, réalisé
-          dans le cadre de la formation <strong>Concepteur Développeur
-          d&apos;Applications</strong> (titre professionnel de niveau 6) dispensée
-          par l&apos;école <strong>O&apos;clock</strong>.
+          dans le cadre de la formation{" "}
+          <strong>Concepteur Développeur d&apos;Applications</strong> (titre
+          professionnel de niveau 6) dispensée par l&apos;école{" "}
+          <strong>O&apos;clock</strong>.
         </p>
         <p>
-          Il s&apos;agit d&apos;une démonstration : <strong>aucun service
-          commercial n&apos;est proposé</strong>.
+          Il s&apos;agit d&apos;une démonstration :{" "}
+          <strong>aucun service commercial n&apos;est proposé</strong>.
         </p>
       </section>
 
@@ -68,20 +69,24 @@ export default function LegalPage() {
         <h2 id="legal-publisher">Éditeur et directeur de la publication</h2>
         <dl className={style.details}>
           <dt>Éditeur</dt>
-          <dd>L&apos;équipe projet DevLivery (projet étudiant, non commercial)</dd>
+          <dd>
+            L&apos;équipe projet DevLivery (projet étudiant, non commercial)
+          </dd>
         </dl>
       </section>
 
       <section className={style.section} aria-labelledby="legal-hosting">
         <h2 id="legal-hosting">Hébergement</h2>
         <p>
-          Le site est hébergé sur un serveur privé virtuel (VPS) mis à disposition
-          dans le cadre de la formation.
+          Le site est hébergé sur un serveur privé virtuel (VPS) mis à
+          disposition dans le cadre de la formation.
         </p>
         <dl className={style.details}>
           <dt>Hébergeur</dt>
           <dd>
-            <span className={style.todo}>[VPS KOUROU fourni par O&apos;clock]</span>
+            <span className={style.todo}>
+              [VPS KOUROU fourni par O&apos;clock]
+            </span>
           </dd>
         </dl>
       </section>
@@ -90,8 +95,8 @@ export default function LegalPage() {
         <h2 id="legal-ip">Propriété intellectuelle</h2>
         <p>
           Le code, les maquettes, les textes et le logo de DevLivery ont été
-          créés par l&apos;équipe projet. Toute reproduction, même partielle, sans
-          autorisation de l&apos;équipe est interdite.
+          créés par l&apos;équipe projet. Toute reproduction, même partielle,
+          sans autorisation de l&apos;équipe est interdite.
         </p>
         <h3>Crédits</h3>
         <p>
@@ -104,20 +109,21 @@ export default function LegalPage() {
         <h2 id="legal-liability">Responsabilité</h2>
         <p>
           DevLivery étant un projet de démonstration, l&apos;équipe ne peut pas
-          garantir la disponibilité permanente du site ni l&apos;absence de bugs.
-          Oui, même sur une plateforme qui promet de les corriger.
+          garantir la disponibilité permanente du site ni l&apos;absence de
+          bugs. Oui, même sur une plateforme qui promet de les corriger.
         </p>
       </section>
 
       <section className={style.section} aria-labelledby="legal-data">
         <h2 id="legal-data">Données personnelles et cookies</h2>
         <p>
-          Les données que vous nous confiez, et le seul cookie que nous utilisons,
-          sont détaillés dans notre{" "}
+          Les données que vous nous confiez, et le seul cookie que nous
+          utilisons, sont détaillés dans notre{" "}
           <Link href="/legals/privacy">politique de confidentialité</Link>.
         </p>
         <p className={style.wink}>
-          $ made with a lot of coffee & console.log() — et beaucoup de relectures.
+          $ made with a lot of coffee & console.log() — et beaucoup de
+          relectures.
         </p>
       </section>
     </article>

@@ -5,7 +5,7 @@ import style from "../legal.module.css";
 
 // Page publique et statique : composant serveur, avec ses métadonnées pour le SEO
 export const metadata: Metadata = {
-  title: "Politique de confidentialité et cookies | DevLivery",
+  title: "Politique de confidentialité et cookies",
   description:
     "Quelles données DevLivery collecte, pourquoi, combien de temps, avec qui elles sont partagées, et comment exercer vos droits.",
 };
@@ -20,8 +20,8 @@ export default function PrivacyPage() {
         <p className={style.updated}>Dernière mise à jour : 10 novembre 2026</p>
         <p className={style.lead}>
           Sur DevLivery, aucune coordonnée n&apos;est jamais affichée à
-          l&apos;autre partie. Nous appliquons la même discrétion à vos données :
-          nous ne collectons que ce qui est nécessaire pour vous mettre en
+          l&apos;autre partie. Nous appliquons la même discrétion à vos données
+          : nous ne collectons que ce qui est nécessaire pour vous mettre en
           relation, et rien de plus.
         </p>
       </header>
@@ -32,14 +32,15 @@ export default function PrivacyPage() {
           DevLivery est un projet pédagogique réalisé par une équipe de quatre
           apprenants de la formation Concepteur Développeur d&apos;Applications
           d&apos;O&apos;clock (voir les{" "}
-          <Link href="/legals">mentions légales</Link>). L&apos;équipe projet est
-          responsable du traitement de vos données.
+          <Link href="/legals">mentions légales</Link>). L&apos;équipe projet
+          est responsable du traitement de vos données.
         </p>
       </section>
 
-
       <section className={style.section} aria-labelledby="privacy-data">
-        <h2 id="privacy-data">Quelles données collectons-nous, et pourquoi ?</h2>
+        <h2 id="privacy-data">
+          Quelles données collectons-nous, et pourquoi ?
+        </h2>
         <div className={style.tableWrapper}>
           {/* Respect des standards d'accessibilité du Web pour la lecture du tableau par un mal voyant  -  */}
           {/* L'utilisation de <caption>, <thread> et <th> indique le titre du tableau, ses entetes de colonnes et les cellules */}
@@ -56,25 +57,31 @@ export default function PrivacyPage() {
               <tr>
                 <td>Prénom, nom, adresse e-mail, mot de passe</td>
                 <td>
-                  Créer votre compte et vous connecter. Les autres membres ne voient
-                  que « Prénom N. » ; votre e-mail n&apos;est jamais affiché.
+                  Créer votre compte et vous connecter. Les autres membres ne
+                  voient que « Prénom N. » ; votre e-mail n&apos;est jamais
+                  affiché.
                 </td>
                 <td>Exécution du service</td>
               </tr>
               <tr>
-                <td>Profil développeur : stacks, spécialités, tarif horaire, disponibilité</td>
-                <td>Vous présenter aux clients et vous proposer des commandes</td>
+                <td>
+                  Profil développeur : stacks, spécialités, tarif horaire,
+                  disponibilité
+                </td>
+                <td>
+                  Vous présenter aux clients et vous proposer des commandes
+                </td>
                 <td>Exécution du service</td>
               </tr>
               <tr>
                 <td>Commandes, propositions, messages, notes</td>
                 <td>
-                  Réaliser les commandes, échanger avec l&apos;autre partie, tenir
-                  votre historique
+                  Réaliser les commandes, échanger avec l&apos;autre partie,
+                  tenir votre historique
                 </td>
                 <td>Exécution du service</td>
               </tr>
-              
+
               <tr>
                 <td>Données techniques (tentatives de connexion)</td>
                 <td>Protéger les comptes contre les tentatives de piratage</td>
@@ -84,8 +91,8 @@ export default function PrivacyPage() {
           </table>
         </div>
         <p>
-          Nous ne faisons <strong>ni publicité, ni revente</strong>.
-          Vos données ne servent qu&apos;à faire fonctionner DevLivery.
+          Nous ne faisons <strong>ni publicité, ni revente</strong>. Vos données
+          ne servent qu&apos;à faire fonctionner DevLivery.
         </p>
       </section>
 
@@ -93,25 +100,24 @@ export default function PrivacyPage() {
         <h2 id="privacy-recipients">Avec qui sont-elles partagées ?</h2>
         <ul>
           <li>
-            <strong>L&apos;autre partie d&apos;une commande</strong> : uniquement
-            votre prénom, l&apos;initiale de votre nom et les messages échangés
-            dans la commande.
+            <strong>L&apos;autre partie d&apos;une commande</strong> :
+            uniquement votre prénom, l&apos;initiale de votre nom et les
+            messages échangés dans la commande.
           </li>
-         
+
           <li>
-            <strong>Notre hébergeur</strong>, qui stocke la base de données sur un
-            serveur sécurisé.
+            <strong>Notre hébergeur</strong>, qui stocke la base de données sur
+            un serveur sécurisé.
           </li>
         </ul>
-       
       </section>
 
       <section className={style.section} aria-labelledby="privacy-retention">
         <h2 id="privacy-retention">Combien de temps les conservons-nous ?</h2>
         <ul>
           <li>
-            <strong>Votre compte et votre profil</strong> : tant que votre compte
-            existe.
+            <strong>Votre compte et votre profil</strong> : tant que votre
+            compte existe.
           </li>
           <li>
             <strong>Vos commandes, messages et notes</strong> : tant que votre
@@ -123,26 +129,20 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          DevLivery étant un projet de démonstration, l&apos;équipe se réserve la
-          possibilité de réinitialiser la base de données à la fin du projet.
+          DevLivery étant un projet de démonstration, l&apos;équipe se réserve
+          la possibilité de réinitialiser la base de données à la fin du projet.
         </p>
       </section>
 
-      
-
       <section className={style.section} aria-labelledby="privacy-cookies">
         <h2 id="privacy-cookies">Cookies</h2>
+        <p>DevLivery n&apos;utilise aucun cookie publicitaire.</p>
+        <div className={style.tableWrapper}></div>
         <p>
-          DevLivery n&apos;utilise aucun cookie publicitaire. 
-        </p>
-        <div className={style.tableWrapper}>
-          
-        </div>
-        <p>
-          Ce cookie est <strong>strictement nécessaire</strong> au fonctionnement
-          du site : il est dispensé de consentement, c&apos;est pourquoi aucun
-          bandeau ne vous est présenté. Si vous le bloquez dans votre navigateur,
-          vous ne pourrez plus vous connecter.
+          Ce cookie est <strong>strictement nécessaire</strong> au
+          fonctionnement du site : il est dispensé de consentement, c&apos;est
+          pourquoi aucun bandeau ne vous est présenté. Si vous le bloquez dans
+          votre navigateur, vous ne pourrez plus vous connecter.
         </p>
       </section>
 
@@ -156,20 +156,26 @@ export default function PrivacyPage() {
           <li>récupérer vos données dans un format lisible (portabilité).</li>
         </ul>
         <p>
-          La suppression du compte se fait pour l&apos;instant sur simple demande auprès de l'equipe.
-          Nous vous répondons dans un délai d&apos;un mois.
+          La suppression du compte se fait pour l&apos;instant sur simple
+          demande auprès de l&apos;équipe. Nous vous répondons dans un délai
+          d&apos;un mois.
         </p>
         <p>
           Si vous estimez que vos droits ne sont pas respectés, vous pouvez
           adresser une réclamation à la{" "}
-          <a href="https://www.cnil.fr/" target="_blank" rel="noopener noreferrer">
+          <a
+            href="https://www.cnil.fr/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             CNIL
           </a>
           .
         </p>
         <p className={style.wink}>
-          // Aucune donnée n&apos;a été maltraitée pendant le développement de ce
-          site.
+          {
+            "// Aucune donnée n'a été maltraitée pendant le développement de ce site."
+          }
         </p>
       </section>
     </article>
