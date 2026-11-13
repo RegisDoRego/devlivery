@@ -195,7 +195,15 @@ function OrderContent() {
             {client.firstname} {client.lastname.charAt(0)}
           </p>
           <div className={style.progress}></div>{" "}
-          <p className={style.step}>{STEPS[status]}</p>
+          <p
+            className={
+              status === "cancelled"
+                ? `${style.step} ${style.cancelled}`
+                : style.step
+            }
+          >
+            {STEPS[status]}
+          </p>
           {(canPropose || order.hasPendingProposal) && (
             <button
               className={style.button}

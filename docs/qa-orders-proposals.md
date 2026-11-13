@@ -78,3 +78,16 @@ Vérifications dans la session Chrome isolée du développeur QA, à 390 px de l
 - La fiche publique et le formulaire de demande directe proposent les nouvelles stacks React et PostgreSQL, sans Node.js.
 
 Le compte QA a été conservé avec React/PostgreSQL, Front-end/Back-end et un tarif de 50. Aucun compte existant hors simulation n'a été modifié.
+
+## Vérification après fusion de `feat/order-form` — 13 novembre 2026
+
+Les ajouts du formulaire ont été réunis dans `feat/orders` en conservant une seule annulation, les contrôles d'accès et les notifications socket. Les cartes développeur proposent désormais une commande ; le formulaire revient au tableau de bord client après création. Une commande annulée porte un badge rouge.
+
+Les tests d'intégration ont été alignés sur les règles décidées par l'équipe : `deadlineAt` et `expiresAt` valent `null`, et le développeur du scénario de candidature maîtrise bien la stack de la commande.
+
+- `pnpm test` dans `api/` : 23 tests unitaires et 6 tests d'intégration réussis. La base Docker de test a été créée pour l'exécution puis supprimée par le dispositif de test existant.
+- Vérifications TypeScript API/client et build Next.js réussis.
+- Deux sessions navigateur isolées : publication, retour au tableau de bord, candidature, annulation avec badge rouge, demande directe, acceptation et accès à la commande démarrée réussis.
+- Aucun doublon de route, de fonction ou de bouton d'annulation conservé.
+
+Les améliorations d'accessibilité/SEO restent dans une branche séparée et ne font pas partie de cette fusion.

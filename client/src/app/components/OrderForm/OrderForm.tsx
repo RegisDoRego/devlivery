@@ -54,7 +54,7 @@ export default function OrderForm({ developerId }: OrderFormProps) {
     if (createdOrderId === null) return;
 
     const timer = setTimeout(() => {
-      router.push(`/orders/${createdOrderId}`);
+      router.push("/dashboard/client");
     }, 3000);
 
     return () => clearTimeout(timer);

@@ -2,8 +2,6 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import argon2 from "argon2";
 import { prisma } from "../models/index.ts";
-import { isAuthenticated } from "../middlewares/authenticated.middleware.ts";
-import { isDeveloper } from "../middlewares/is-developer.middleware.ts";
 
 const BASE_URL = `http://localhost:${process.env.PORT}/api`;
 const PASSWORD = "Password123!";
@@ -124,8 +122,6 @@ describe("[GET] /api/orders", () => {
 });
 
 describe("[POST] /api/orders", () => {
-  const SEARCH_DURATION_MS = 2 * 60 * 60 * 1000;
-
   it("should create a new order", async () => {
     // Arrange
     const client = await createUser("client@test.io");
@@ -138,13 +134,11 @@ describe("[POST] /api/orders", () => {
     };
 
     // Act
-    const before = Date.now();
     const httpResponse = await fetch(`${BASE_URL}/orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Cookie: cookie },
       body: JSON.stringify(payload),
     });
-    const after = Date.now();
     const body = await httpResponse.json();
 
     // Assert: HTTP response
@@ -158,10 +152,8 @@ describe("[POST] /api/orders", () => {
     assert.strictEqual(body.status, "searching");
     assert.strictEqual(body.isOpen, true);
 
-    // deadlineAt = request time + 2h (bounded by the time before/after the request)
-    const deadline = new Date(body.deadlineAt).getTime();
-    assert.ok(deadline >= before + SEARCH_DURATION_MS);
-    assert.ok(deadline <= after + SEARCH_DURATION_MS);
+    // Orders no longer have a search deadline.
+    assert.strictEqual(body.deadlineAt, null);
 
     // Assert: database, compared with the expected values (not with the response)
     const orders = await prisma.order.findMany();
@@ -175,7 +167,7 @@ describe("[POST] /api/orders", () => {
     assert.strictEqual(saved.stackId, payload.stackId);
     assert.strictEqual(saved.status, "searching");
     assert.strictEqual(saved.isOpen, true);
-    assert.strictEqual(saved.deadlineAt?.getTime(), deadline);
+    assert.strictEqual(saved.deadlineAt, null);
   });
 
   it("should return 401 when the user is not authenticated", async () => {
@@ -224,8 +216,6 @@ describe("[POST] /api/orders", () => {
 });
 
 describe("[POST] /api/orders/:id/propose", () => {
-  const PROPOSAL_DURATION_MS = 15 * 60 * 1000;
-
   it("should create a pending proposal from the developer on an open order", async () => {
     // Arrange
     const client = await createUser("client@test.io");
@@ -245,15 +235,16 @@ describe("[POST] /api/orders/:id/propose", () => {
       where: { userId: developer.id },
     });
     assert.ok(profile);
+    await prisma.developerStack.create({
+      data: { developerId: profile.id, stackId: react.id },
+    });
     const cookie = await loginAndGetCookie(developer.email);
 
     // Act: no body, the server derives everything from the session and the URL
-    const before = Date.now();
     const httpResponse = await fetch(
       `${BASE_URL}/orders/${testOrder.id}/propose`,
       { method: "POST", headers: { Cookie: cookie } },
     );
-    const after = Date.now();
     const body = await httpResponse.json();
 
     // Assert: HTTP response
@@ -271,9 +262,7 @@ describe("[POST] /api/orders/:id/propose", () => {
     assert.strictEqual(proposal.status, "pending");
     assert.strictEqual(proposal.priceHour, profile.priceHour);
 
-    // expiresAt = request time + 15 min (bounded by the time before/after the request)
-    const expiresAt = proposal.expiresAt.getTime();
-    assert.ok(expiresAt >= before + PROPOSAL_DURATION_MS);
-    assert.ok(expiresAt <= after + PROPOSAL_DURATION_MS);
+    // A pending proposal stays valid until someone answers or cancels the order.
+    assert.strictEqual(proposal.expiresAt, null);
   });
 });
