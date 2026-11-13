@@ -39,15 +39,29 @@
 
 .header {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  gap: 14px 20px;
-  margin-top: 12px;
+  gap: 12px;
+  margin-top: 32px;
+  text-align: center;
 }
 
 .header p {
-  flex: 1 1 320px;
   color: var(--slate-600);
+}
+
+.pageTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.orders > p a {
+  color: var(--teal-700);
+  text-decoration: underline;
 }
 
 .postOrder,
@@ -136,13 +150,78 @@
 }
 
 .orderInfo {
-  flex: 1;
-  min-width: 260px;
+  flex: 1 1 260px;
+  min-width: 0;
 }
 
 .orderTitle {
   font-weight: 600;
   color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 8px;
+  list-style: none;
+  font-size: 14px;
+  color: var(--slate-600);
+}
+
+.tag {
+  padding: 2px 10px;
+  border-radius: var(--radius-field);
+  background: var(--panel);
+  color: var(--slate-700);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.client {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px 3px 4px;
+  border: 1px solid var(--slate-200);
+  border-radius: 999px;
+  background: var(--panel);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--teal-700);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.clientLabel {
+  font-size: 12px;
+  color: var(--slate-600);
+}
+
+.client strong {
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.detailsLink {
+  color: var(--teal-700);
+  text-decoration: underline;
 }
 
 .orderData {
@@ -179,6 +258,18 @@
   color: var(--success-text);
 }
 
+.closed {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.cancelled {
+  background: var(--panel);
+  border-color: var(--slate-300);
+  color: var(--slate-700);
+}
+
 .price {
   min-width: 56px;
   text-align: right;
@@ -201,13 +292,11 @@
   background: var(--teal-800);
 }
 
-/* Demande directe : Accepter (principal) puis Refuser (lien) */
+/* Demande directe : Accepter en vert, Refuser en rouge */
 .actionAccept {
-  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-top: 14px;
   padding: 0 20px;
   border-radius: var(--radius-button);
   background: var(--teal-700);
@@ -220,9 +309,14 @@
 }
 
 .actionRefuse {
-  align-self: flex-start;
-  color: var(--teal-700);
-  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-button);
+  background: var(--red-800);
+  color: var(--white);
+  font-weight: 600;
 }
 
 /* Accepter / Refuser sont des <button> : on retire le style par défaut du navigateur */
@@ -230,11 +324,8 @@ button.actionAccept,
 button.actionRefuse {
   border: none;
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
-}
-
-button.actionRefuse {
-  background: none;
 }
 
 button.actionAccept:disabled,

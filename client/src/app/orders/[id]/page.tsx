@@ -204,6 +204,10 @@ function OrderContent() {
           >
             {STEPS[status]}
           </p>
+          {order.status === "cancelled" &&
+            order.cancelReason === "no_developer" && (
+              <p> · Le développeur a refusé la proposition.</p>
+            )}
           {(canPropose || order.hasPendingProposal) && (
             <button
               className={style.button}
@@ -218,7 +222,7 @@ function OrderContent() {
             </button>
           )}
           {proposalStatus === "error" && (
-            <p>Impossible d'envoyer la proposition</p>
+            <p>Impossible d&apos;envoyer la proposition</p>
           )}
           {status === "searching" &&
             proposals.map((proposal) => (
@@ -236,7 +240,7 @@ function OrderContent() {
                 </button>
 
                 <button
-                  className={style.button}
+                  className={style.cancelButton}
                   onClick={() => handleDecline(proposal.id)}
                   disabled={answeringId !== null}
                 >
@@ -265,7 +269,7 @@ function OrderContent() {
           )}
           {order.canCancel && (
             <button
-              className={style.button}
+              className={style.cancelButton}
               disabled={isUpdating}
               onClick={() => handleOrderAction("cancel")}
             >
@@ -285,8 +289,8 @@ function OrderContent() {
             />
           ) : (
             <p className={style.chatClosed}>
-              La messagerie s'ouvre quand la commande démarre, pour le client et
-              le développeur choisi.
+              La messagerie s&apos;ouvre quand la commande démarre, pour le
+              client et le développeur choisi.
             </p>
           )}
         </div>
