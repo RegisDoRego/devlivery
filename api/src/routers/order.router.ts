@@ -43,3 +43,7 @@ router.patch(
   isAuthenticated,
   orderController.cancelOrder,
 );
+
+router.patch("/orders/:id/withdraw", 
+isAuthenticated, isDeveloper, 
+orderController.withdrawProposal);

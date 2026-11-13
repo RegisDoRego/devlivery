@@ -14,6 +14,8 @@ export default function OpenOrders() {
   const [priceHour, setPriceHour] = useState<number | null>(null);
   const [sendingId, setSendingId] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [isUnavailable, setIsUnavailable] = useState(false);
+  const [availabilityOrderId, setAvailabilityOrderId] = useState<number | null>(null);
 
   useEffect(() => {
     async function loadOrders() {
@@ -49,10 +51,17 @@ export default function OpenOrders() {
 
   useEffect(() => {
     function loadUser() {
-      getAuthenticatedUser()
-        .then((user) => setPriceHour(user.priceHour ?? null))
-        .catch(() => setPriceHour(null));
-    }
+  getAuthenticatedUser()
+    .then((user) => {
+      setPriceHour(user.priceHour ?? null);
+      setIsUnavailable(user.availability === "unavailable");
+      setAvailabilityOrderId(null);
+    })
+    .catch(() => {
+      setPriceHour(null);
+      setIsUnavailable(false);
+    });
+}
     socket.on("developer:updated", loadUser);
     socket.on("connect", loadUser);
     loadUser();
@@ -67,6 +76,12 @@ export default function OpenOrders() {
     : orders;
 
   async function handlePropose(orderId: number) {
+
+    if (isUnavailable) {
+      setAvailabilityOrderId(orderId);
+      return;
+    }
+    setAvailabilityOrderId(null);
     setSendingId(orderId);
     setError("");
     try {
@@ -136,14 +151,15 @@ export default function OpenOrders() {
             <div className={style.progress}></div>{" "}
             <p>Etape 1 sur 4 · A la recherche d'un développeur</p>
             <Link href={`/orders/${order.id}`}>Voir</Link>
+
             <button
-              className={style.button}
+              className={ isUnavailable ? `${style.button} ${style.buttonUnavailable}` : style.button}
               onClick={() => handlePropose(order.id)}
               disabled={
                 sendingId !== null ||
                 order.hasPendingProposal ||
-                !order.canPropose
-              }
+                (!order.canPropose && !isUnavailable)
+              } aria-disabled={isUnavailable}
             >
               {order.hasPendingProposal
                 ? "Proposition envoyée"
@@ -151,6 +167,13 @@ export default function OpenOrders() {
                   ? `Me proposer ${priceHour} € / h`
                   : "Me proposer"}
             </button>
+
+            {isUnavailable && availabilityOrderId === order.id && (
+              <p role="alert" className={style.unavailableMessage}>
+                Vous devez passer en mode disponible pour vous proposer
+              </p>
+            )}
+
           </article>
         ))}
       </div>
