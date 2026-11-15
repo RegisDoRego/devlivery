@@ -154,3 +154,18 @@
 .button:hover {
   background: var(--teal-800);
 }
+
+/* Développeur indisponible : bouton gris, sans effet au survol */
+.button.buttonUnavailable,
+.button.buttonUnavailable:hover {
+  background: #cbd5e1;
+  color: #475569;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.orderCard .unavailableMessage {
+  color: #b91c1c;
+  font-size: 0.9rem;
+}

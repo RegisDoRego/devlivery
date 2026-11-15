@@ -13,6 +13,7 @@ import {
   notifyOpenOrdersUpdated,
 } from "../lib/notify.ts";
 import { canAccessOrder, READ_STATUSES } from "./message.controller.ts";
+import { throws } from "node:assert";
 
 export async function createOrder(req: Request, res: Response) {
   // 1.QUI? L'utilisateur connecté
@@ -533,4 +534,50 @@ export async function cancelOrder(req: Request, res: Response) {
   ]);
   if (order.isOpen) notifyOpenOrdersUpdated(id);
   res.status(200).json({ message: "Order cancelled" });
+}
+
+export async function withdrawProposal(req: Request, res: Response) {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
+
+  const orderByIdSchema = z.object({ id: z.coerce.number().int().positive(), 
+  });
+
+  const { id } = await orderByIdSchema.parseAsync(req.params);
+
+  const order = await prisma.order.findUnique({
+    where: { id },
+  });
+
+  if (!order) {
+    throw new NotFoundError("Order not found");
+  }
+
+  const profile = await prisma.developerProfile.findUnique({
+    where: { userId },
+  });
+
+  if (!profile) {
+    throw new ForbiddenError("User is not a developer");
+  }
+
+  const { count } = await prisma.proposal.deleteMany({
+    where: {
+      orderId: order.id,
+      developerId: profile.id,
+      status: "pending",
+      initiatedBy: "developer",
+    },
+  });
+
+  if (count === 0) {
+    throw new ConflictError("No pending proposal to withdraw");
+  }
+
+  notifyOrderUpdated(order.id, [order.clientId, userId]);
+  
+  res.status(200).json({message: "Proposal withdrawn"});
 }

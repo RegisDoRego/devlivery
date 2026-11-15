@@ -97,3 +97,18 @@
   color: #b91c1c;
   font-weight: 600;
 }
+
+/* Développeur indisponible : bouton gris, sans effet au survol */
+.buttonUnavailable,
+.buttonUnavailable:hover {
+  background: #cbd5e1;
+  color: #475569;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.unavailableMessage {
+  color: #b91c1c;
+  font-size: 0.9rem;
+}

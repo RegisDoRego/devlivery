@@ -49,6 +49,7 @@ export type Orders = {
   canChat?: boolean; // envoyé seulement par GET /orders/:id
   canPropose?: boolean;
   cancelReason: "client_cancelled" | "no_developer" | null;
+  isOpen: boolean;
 };
 
 export type Proposal = {

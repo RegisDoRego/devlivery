@@ -64,6 +64,7 @@ model User {
   lastname              String   @db.VarChar(100)
   email                 String   @unique @db.VarChar(255)
   password              String   @db.VarChar(255)
+  //  notifications         Notification[]
   stripeCustomerId      String?  @unique @map("stripe_customer_id") @db.VarChar(255)
   stripePaymentMethodId String?  @unique @map("stripe_payment_method_id") @db.VarChar(255)
   createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz
@@ -74,6 +75,7 @@ model User {
   // messages         Message[]
   //  ratings          Rating[]
   messages         Message[]
+  //  notifications    Notification[]
 
   @@map("users")
 }
@@ -153,6 +155,7 @@ model Order {
   //   ratings   Rating[]
   messages  Message[]
   proposals Proposal[]
+  //  notifications Notification[]
 
   @@map("orders")
 }
@@ -217,3 +220,18 @@ model Message {
 //   @@unique([orderId, authorId])
 //   @@map("ratings")
 // }
+
+// model Notification {
+//  id        Int       @id @default(autoincrement())
+// orderId   Int       @map("order_id")
+//  userId    Int       @map("user_id")
+//  content   String    @db.Text
+// createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+// readAt    DateTime? @db.Timestamptz()
+
+// order  Order @relation(fields: [orderId], references: [id])
+// author User  @relation(fields: [authorId], references: [id])
+
+//  @@index([orderId])
+//  @@map("notifications")
+//}
