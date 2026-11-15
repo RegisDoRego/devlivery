@@ -11,8 +11,35 @@ import {
   declineDirectOffer,
 } from "@/app/lib/api";
 import { formatPrice, formatStatus } from "@/app/lib/format";
-import type { DeveloperOrder } from "@/types/types";
+import type { DeveloperOrder, OrderStatus } from "@/types/types";
 import UserWelcomeTitle from "@/app/components/UserWelcomeTitle/UserWelcomeTitle";
+        
+function statusClass(status: OrderStatus) {
+  if (status === "in_progress") return style.inProgress;
+  if (status === "closed") return style.closed;
+  if (status === "cancelled") return style.cancelled;
+  return style.toValidate;
+}
+
+// Même présentation que côté client : titre, technologie et personne concernée.
+function OrderInfo({ order }: { order: DeveloperOrder }) {
+  return (
+    <div className={style.orderInfo}>
+      <p className={style.orderTitle}>{order.title}</p>
+      <ul className={style.meta}>
+        <li className={style.tag}>{order.stack.name}</li>
+        <li className={style.client}>
+          <span className={style.avatar} aria-hidden="true">
+            {order.client.name.charAt(0).toUpperCase()}
+          </span>
+          <span className={style.clientLabel}>Client</span>
+          <strong>{order.client.name}</strong>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
 export default function DashboardDeveloperPage() {
   const [myOrders, setMyOrders] = useState<DeveloperOrder[]>([]);
   const [error, setError] = useState("");
@@ -82,19 +109,26 @@ export default function DashboardDeveloperPage() {
       order.status === "searching" &&
       order.pendingProposals[0]?.initiatedBy === "developer",
   );
-  const followed = myOrders.filter((order) => order.status !== "searching");
+  const followed = myOrders.filter(
+    (order) =>
+      order.status === "in_progress" || order.status === "awaiting_validation",
+  );
+
+  const history = myOrders.filter((order) => order.status === "closed");
 
   return (
     <>
-      <UserWelcomeTitle />
-
       <div className={style.header}>
+        <h1 className={style.pageTitle}>
+          <span className={style.emdash} aria-hidden="true">
+            —
+          </span>
+          Mon dashboard
+          <span className={style.emdash} aria-hidden="true">
+            —
+          </span>
+        </h1>
         <p>Consultez les demandes reçues et suivez vos commandes.</p>
-        <h1>Tableau de bord</h1>
-      </div>
-
-      <div className={style.header}>
-        <p>Mise à jour en direct</p>
         <Link href="/orders/open" className={style.postOrder}>
           Voir les commandes disponibles
         </Link>
@@ -130,32 +164,34 @@ export default function DashboardDeveloperPage() {
                 if (!proposal) return null;
                 return (
                   <li className={style.order} key={order.id}>
-                    <div className={style.orderInfo}>
-                      <p className={style.orderTitle}>{order.title}</p>
-                      <p className={style.orderData}>
-                        {order.client.name} · {order.stack.name}
-                      </p>
-                    </div>
+                    <OrderInfo order={order} />
                     <span className={`${style.status} ${style.toValidate}`}>
                       En attente de votre réponse
                     </span>
-                    <Link href={`/orders/${order.id}`}>Voir la commande</Link>
-                    <button
-                      type="button"
-                      className={style.actionAccept}
-                      disabled={busy}
-                      onClick={() => answer(order.id, proposal.id, "accept")}
-                    >
-                      Accepter · {formatPrice(proposal.priceHour)} € / h
-                    </button>
-                    <button
-                      type="button"
-                      className={style.actionRefuse}
-                      disabled={busy}
-                      onClick={() => answer(order.id, proposal.id, "decline")}
-                    >
-                      Refuser
-                    </button>
+                    <div className={style.actions}>
+                      <Link
+                        href={`/orders/${order.id}`}
+                        className={style.detailsLink}
+                      >
+                        Voir la commande
+                      </Link>
+                      <button
+                        type="button"
+                        className={style.actionAccept}
+                        disabled={busy}
+                        onClick={() => answer(order.id, proposal.id, "accept")}
+                      >
+                        Accepter · {formatPrice(proposal.priceHour)} € / h
+                      </button>
+                      <button
+                        type="button"
+                        className={style.actionRefuse}
+                        disabled={busy}
+                        onClick={() => answer(order.id, proposal.id, "decline")}
+                      >
+                        Refuser
+                      </button>
+                    </div>
                   </li>
                 );
               })}
@@ -180,12 +216,7 @@ export default function DashboardDeveloperPage() {
                 if (!proposal) return null;
                 return (
                   <li className={style.order} key={order.id}>
-                    <div className={style.orderInfo}>
-                      <p className={style.orderTitle}>{order.title}</p>
-                      <p className={style.orderData}>
-                        {order.client.name} · {order.stack.name}
-                      </p>
-                    </div>
+                    <OrderInfo order={order} />
                     <span className={`${style.status} ${style.searching}`}>
                       En attente du client
                     </span>
@@ -210,17 +241,42 @@ export default function DashboardDeveloperPage() {
             <ul className={style.orderList}>
               {followed.map((order) => (
                 <li className={style.order} key={order.id}>
+                  <OrderInfo order={order} />
+                  <span
+                    className={`${style.status} ${statusClass(order.status)}`}
+                  >
+                    {formatStatus(order.status)}
+                  </span>
+                  <Link href={`/orders/${order.id}`} className={style.action}>
+                    Voir
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className={style.orders} aria-labelledby="history-title">
+          <div className={style.ordersHeader}>
+            <h2 id="history-title">Historique</h2>
+          </div>
+
+          {history.length === 0 ? (
+            <p>Aucune mission terminée pour le moment.</p>
+          ) : (
+            <ul className={style.orderList}>
+              {history.map((order) => (
+                <li className={style.order} key={order.id}>
                   <div className={style.orderInfo}>
                     <p className={style.orderTitle}>{order.title}</p>
                     <p className={style.orderData}>
                       {order.client.name} · {order.stack.name}
                     </p>
                   </div>
-                  <span
-                    className={`${style.status} ${order.status === "in_progress" ? style.inProgress : style.toValidate}`}
-                  >
-                    {formatStatus(order.status)}
+
+                  <span className={`${style.status} ${style.completed}`}>
+                    Mission terminée
                   </span>
+
                   <Link href={`/orders/${order.id}`} className={style.action}>
                     Voir
                   </Link>

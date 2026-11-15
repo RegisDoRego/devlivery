@@ -270,3 +270,62 @@ export async function getMyDeveloperOrders(req: Request, res: Response) {
     })),
   );
 }
+
+export async function createMyProfile(req: Request, res: Response) {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    throw new UnauthorizedError("Utilisateur non authentifié");
+  }
+
+  const createMyProfileBodySchema = z.object({
+    priceHour: z.number().int().positive(),
+    specialities: z
+      .array(z.enum(["front", "back", "fullstack", "mobile", "devops", "data"]))
+      .min(1)
+      .max(2),
+    stacks: z.array(z.number().int().positive()).min(1),
+  });
+
+  const { stacks, specialities, priceHour } =
+    await createMyProfileBodySchema.parseAsync(req.body);
+
+  const existingProfile = await prisma.developerProfile.findUnique({
+    where: { userId },
+  });
+
+  if (existingProfile) {
+    throw new ForbiddenError("Vous possédez déjà un profil développeur");
+  }
+
+  const newProfile = await prisma.developerProfile.create({
+    data: {
+      userId,
+      priceHour,
+      specialities: {
+        create: specialities.map((speciality) => ({ speciality })),
+      },
+      stacks: {
+        create: stacks.map((stackId) => ({
+          stack: { connect: { id: stackId } },
+        })),
+      },
+    },
+    include: {
+      user: {
+        omit: {
+          password: true,
+          email: true,
+          stripeCustomerId: true,
+          stripePaymentMethodId: true,
+        },
+      },
+      stacks: { include: { stack: true } },
+      specialities: true,
+    },
+  });
+
+  notifyDeveloperUpdated(userId);
+
+  res.status(201).json(newProfile);
+}

@@ -15,6 +15,7 @@ export type Stack = {
   name: string;
 };
 export type AuthenticatedUser = {
+  id: number;
   firstname: string;
   lastname: string;
   email: string;
@@ -47,6 +48,7 @@ export type Orders = {
   canCancel?: boolean;
   canChat?: boolean; // envoyé seulement par GET /orders/:id
   canPropose?: boolean;
+  cancelReason: "client_cancelled" | "no_developer" | null;
   isOpen: boolean;
 };
 
@@ -89,4 +91,5 @@ export type ClientOrder = {
   stack: Stack;
   developer: { user: { firstname: string; lastname: string } } | null;
   _count: { proposals: number }; // propositions en attente
+  cancelReason: "client_cancelled" | "no_developer" | null;
 };

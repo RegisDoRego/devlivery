@@ -250,11 +250,25 @@ export default function AccountPage() {
           </>
         )}
 
+        {!user?.hasDeveloperProfile && (
+          <div className={style.devButtonContainer}>
+            <Link href="/dashboard/profile" className={style.button}>
+              Devenir développeur
+            </Link>
+          </div>
+        )}
+
         {user?.hasDeveloperProfile && (
-          <p className={style.info}>
-            Vos stacks, spécialités et tarif se règlent sur{" "}
-            <Link href="/dashboard/profile">Mon profil développeur</Link>.
-          </p>
+          <div className={style.developerSection}>
+            <Link href="/dashboard/profile" className={style.developerButton}>
+              Mon profil développeur
+            </Link>
+
+            <p className={style.supportText}>
+              Pour supprimer votre compte veuillez contacter le support
+              technique.
+            </p>
+          </div>
         )}
       </div>
     </>

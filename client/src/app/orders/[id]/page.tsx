@@ -120,41 +120,43 @@ function OrderContent() {
   } = order;
 
   const isUnavailable = user?.availability === "unavailable";
-  const showUnavailableButton = isUnavailable && order.isOpen && status === "searching" && !order.canCancel;  
-  
-  async function handlePropose() {
+  const showUnavailableButton =
+    isUnavailable && order.isOpen && status === "searching" && !order.canCancel;
 
+  async function handlePropose() {
     if (isUnavailable) {
-      setAvailabilityMessage("Vous devez passer en mode disponible pour vous proposer");
+      setAvailabilityMessage(
+        "Vous devez passer en mode disponible pour vous proposer",
+      );
       return;
     }
     setAvailabilityMessage("");
     setIsProposing(true);
     try {
       await proposeOnOrder(orderId);
-        setProposalStatus("sent");
-        setOrder(await getOrderById(orderId));
+      setProposalStatus("sent");
+      setOrder(await getOrderById(orderId));
     } catch (err) {
-        console.error(err);
-        setProposalStatus("error");
+      console.error(err);
+      setProposalStatus("error");
     } finally {
-        setIsProposing(false);
+      setIsProposing(false);
     }
   }
 
   async function handleWithdraw() {
-  setIsProposing(true);
-  try {
-    await withdrawProposal(orderId);
-    setProposalStatus("idle");
-    setOrder(await getOrderById(orderId));
-  } catch (err) {
-    console.error(err);
-    setProposalStatus("error");
-  } finally {
-    setIsProposing(false);
+    setIsProposing(true);
+    try {
+      await withdrawProposal(orderId);
+      setProposalStatus("idle");
+      setOrder(await getOrderById(orderId));
+    } catch (err) {
+      console.error(err);
+      setProposalStatus("error");
+    } finally {
+      setIsProposing(false);
+    }
   }
-}
 
   async function handleOrderAction(action: "complete" | "validate" | "cancel") {
     setIsUpdating(true);
@@ -233,11 +235,22 @@ function OrderContent() {
           >
             {STEPS[status]}
           </p>
-          {(canPropose || order.hasPendingProposal || showUnavailableButton) && (
+          {order.status === "cancelled" &&
+            order.cancelReason === "no_developer" && (
+              <p> · Le développeur a refusé la proposition.</p>
+            )}
+          {(canPropose ||
+            order.hasPendingProposal ||
+            showUnavailableButton) && (
             <button
-              className={ isUnavailable ? `${style.button} ${style.buttonUnavailable}` : style.button}
+              className={
+                isUnavailable
+                  ? `${style.button} ${style.buttonUnavailable}`
+                  : style.button
+              }
               onClick={handlePropose}
-              disabled={isProposing || order.hasPendingProposal} aria-disabled={isUnavailable}
+              disabled={isProposing || order.hasPendingProposal}
+              aria-disabled={isUnavailable}
             >
               {order.hasPendingProposal
                 ? "Proposition envoyée"
@@ -246,7 +259,6 @@ function OrderContent() {
                   : "Me proposer"}
             </button>
           )}
-
           {order.hasPendingProposal && (
             <button
               className={style.button}
@@ -256,15 +268,13 @@ function OrderContent() {
               Retirer ma proposition
             </button>
           )}
-
           {isUnavailable && availabilityMessage && (
             <p role="alert" className={style.unavailableMessage}>
               {availabilityMessage}
             </p>
           )}
-          
           {proposalStatus === "error" && (
-            <p role="alert">Impossible d'envoyer la proposition</p>
+            <p role="alert">Impossible d&apos;envoyer la proposition</p>
           )}
           {status === "searching" &&
             proposals.map((proposal) => (
@@ -282,7 +292,7 @@ function OrderContent() {
                 </button>
 
                 <button
-                  className={style.button}
+                  className={style.cancelButton}
                   onClick={() => handleDecline(proposal.id)}
                   disabled={answeringId !== null}
                 >
@@ -311,7 +321,7 @@ function OrderContent() {
           )}
           {order.canCancel && (
             <button
-              className={style.button}
+              className={style.cancelButton}
               disabled={isUpdating}
               onClick={() => handleOrderAction("cancel")}
             >
@@ -331,8 +341,8 @@ function OrderContent() {
             />
           ) : (
             <p className={style.chatClosed}>
-              La messagerie s'ouvre quand la commande démarre, pour le client et
-              le développeur choisi.
+              La messagerie s&apos;ouvre quand la commande démarre, pour le
+              client et le développeur choisi.
             </p>
           )}
         </div>

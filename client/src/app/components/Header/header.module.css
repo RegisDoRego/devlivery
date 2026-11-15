@@ -144,6 +144,9 @@
 /* Menu burger */
 .menuContainer {
   position: relative;
+  margin-left: auto;
+}
+.switchStatus ~ .menuContainer {
   margin-left: 0;
 }
 

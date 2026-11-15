@@ -97,3 +97,55 @@
   color: var(--teal-700);
   text-decoration: underline;
 }
+.devButtonContainer {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  margin: 24px auto 0;
+  text-align: center;
+}
+
+.devButtonContainer a {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+}
+.developerSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--slate-300);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+.developerButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 2px solid var(--teal-700);
+  border-radius: var(--radius-button);
+  background: var(--teal-700);
+  color: var(--white);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.developerButton:hover {
+  background: var(--teal-800);
+}
+
+.supportText {
+  margin: 0;
+  color: var(--slate-600);
+  font-size: 14px;
+  text-align: center;
+}
