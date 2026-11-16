@@ -1,0 +1,55 @@
+{
+  "name": "devlivery-api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "pnpm test:unit && pnpm test:int",
+    "test:unit": "node --test \"src/**/*.unit.test.ts\"",
+    "test:int": "node --env-file=test/config/.env.test --test-isolation=none --import ./test/config/global-setup.ts --test \"src/**/*.int.test.ts\"",
+    "test:controller": "node --env-file=test/config/.env.test --test-isolation=none --import ./test/config/global-setup.ts --test \"src/**/order.controller.int.test.ts\"",
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test:docker": "docker compose exec api pnpm test:unit",
+    "db:migrate:dev": "docker compose exec api pnpm exec prisma migrate dev",
+    "db:migrate:reset": "docker compose exec api pnpm exec prisma migrate reset --force",
+    "db:seed": "docker compose exec api pnpm exec prisma db seed"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.15.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.15.0",
+  "type": "module",
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "argon2": "^0.45.1",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "pg": "^8.23.1",
+    "socket.io": "^4.8.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/express-session": "^1.19.0",
+    "@types/node": "^26.6.5",
+    "@types/pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

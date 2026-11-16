@@ -1,0 +1,96 @@
+/* Page de Commande: colonne de 840px centrée 
+(charte: largeur des formulaires) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 840px;
+  margin: 0 auto;
+}
+
+/* Lien retour + titre */
+.page > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Carte blanche : étapes, puis formulaire */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.card > h3 {
+  font-size: 16px;
+  align-items: center;
+}
+
+/* Les quatre étapes, encore « à venir » : anneaux ardoise */
+.tracking {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  list-style: none;
+}
+
+.tracking li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;     
+  text-align: center;     
+  gap: 8px;
+  font-size: 14px;
+  color: var(--slate-700);
+}
+
+.tracker {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--slate-500);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--slate-600);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Trait du centre d'un cercle au centre du suivant, caché sous les cercles */
+.emdash {
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--slate-300);
+}
+
+
+/* Lien "← Retour" et bouton "Annuler" : style lien */
+.cancel {
+  border: none;
+  background: none;
+  color: var(--teal-700);
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cancel:hover {
+  color: var(--teal-800);
+}
+

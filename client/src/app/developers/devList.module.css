@@ -1,0 +1,82 @@
+.devList {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pitch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Surtitre en capitales, précédé du trait corail */
+.motto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-600);
+}
+
+.emdash {
+  color: var(--coral);
+  font-weight: 700;
+}
+
+.text {
+  max-width: 680px;
+  color: var(--slate-600);
+}
+
+/* Barre de filtre : une ligne, dans une carte blanche */
+.stackSearch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-box);
+}
+
+.stackName {
+  font-size: 14px;
+}
+
+.stackSelect {
+  min-width: 240px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--slate-500);
+  border-radius: var(--radius-field);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.results {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Panneau gris qui regroupe les cartes */
+.devProfile {
+  padding: 32px;
+  background: var(--panel);
+  border: 1px solid var(--coral-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+/* Autant de colonnes de 300 px minimum que la largeur le permet ; min() : toute la largeur sur un écran plus étroit */
+.devProfileList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+  list-style: none;
+}

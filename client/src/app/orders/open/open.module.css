@@ -1,0 +1,171 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pitch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Surtitre en capitales, précédé du trait corail */
+.motto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-600);
+}
+
+.emdash {
+  color: var(--coral);
+  font-weight: 700;
+}
+
+.text {
+  max-width: 680px;
+  color: var(--slate-600);
+}
+
+/* Barre de filtre : une ligne, dans une carte blanche */
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-box);
+}
+
+.card label {
+  font-size: 14px;
+}
+
+.stackChoice {
+  min-width: 240px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--slate-500);
+  border-radius: var(--radius-field);
+  background: var(--white);
+  color: var(--ink);
+}
+
+/* Nombre de commandes */
+.card p {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* "Effacer le filtre" : style lien */
+.card button {
+  border: none;
+  background: none;
+  color: var(--teal-700);
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* "Mise à jour automatique" : poussé à droite, discret */
+.card p:last-child {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--slate-600);
+}
+
+/* Panneau gris qui regroupe les cartes */
+.orderList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+  padding: 32px;
+  background: var(--panel);
+  border: 1px solid var(--coral-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+/* Carte de commande */
+.orderCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.orderCard p {
+  font-size: 14px;
+  color: var(--slate-600);
+}
+
+/* Premier paragraphe : la stack, en tag neutre */
+.orderCard p:first-child {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border: 1px solid var(--slate-300);
+  border-radius: 6px;
+  color: var(--slate-700);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.orderCard h4 {
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+/* Le paragraphe juste après le titre : la description */
+.orderCard h4 + p {
+  font-size: 15px;
+  color: var(--slate-800);
+}
+
+.orderCard a {
+  color: var(--teal-700);
+  text-decoration: underline;
+}
+
+.button {
+  min-height: 44px;
+  margin-top: auto;
+  border: none;
+  border-radius: var(--radius-button);
+  background: var(--teal-700);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--teal-800);
+}
+
+/* Développeur indisponible : bouton gris, sans effet au survol */
+.button.buttonUnavailable,
+.button.buttonUnavailable:hover {
+  background: #cbd5e1;
+  color: #475569;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.orderCard .unavailableMessage {
+  color: #b91c1c;
+  font-size: 0.9rem;
+}

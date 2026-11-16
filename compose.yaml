@@ -1,0 +1,43 @@
+services:
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    ports:
+      - "5432:5432"
+
+
+  api:
+    build: ./api
+    ports: 
+      - "3001:3001"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      SESSION_SECRET: ${SESSION_SECRET}
+      CLIENT_URL: ${CLIENT_URL}
+    volumes:
+      - ./api/src:/app/src
+      - ./api/prisma:/app/prisma
+
+
+  client: 
+    build: ./client
+    ports: 
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+    volumes:
+      - ./client/src:/app/src
+      - ./client/public:/app/public
+
+  
+
+
+volumes:
+  postgres_data:

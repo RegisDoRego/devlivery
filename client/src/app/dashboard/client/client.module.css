@@ -1,0 +1,310 @@
+/* L'en-tête du compte prend toute la largeur ; le contenu suit la colonne de 1 200 px */
+.title,
+.header,
+.alert,
+.wrapper {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 24px;
+}
+
+.title {
+  margin-top: 40px;
+}
+
+/* Surtitre « — Espace client », comme sur la page des commandes ouvertes */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-600);
+}
+
+.emdash {
+  color: var(--coral);
+  font-weight: 700;
+}
+
+.alert {
+  margin-top: 16px;
+  color: var(--red-800);
+}
+
+/* Liens du message « Aucune commande en cours » */
+.orders > p a {
+  color: var(--teal-700);
+  text-decoration: underline;
+}
+
+/* En-tête centré : titre, phrase d'intro, puis le bouton en dessous */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+  text-align: center;
+}
+
+.header p {
+  color: var(--slate-600);
+}
+
+/* Titre de page encadré de deux tirets corail */
+.pageTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.postOrder,
+.devList {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: var(--radius-button);
+  font-weight: 600;
+}
+
+/* Bouton principal */
+.postOrder {
+  background: var(--teal-700);
+  color: var(--white);
+}
+
+.postOrder:hover {
+  background: var(--teal-800);
+}
+
+/* Bouton secondaire */
+.devList {
+  border: 1px solid var(--slate-500);
+  background: var(--white);
+  color: var(--slate-700);
+}
+
+.devList:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* Les deux cartes s'empilent avec le même espacement */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 24px;
+  margin-bottom: 64px;
+}
+
+.orders {
+  padding: 28px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.ordersHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ordersHeader h2 {
+  font-size: 20px;
+}
+
+.ordersHeader a {
+  color: var(--teal-700);
+  font-size: 15px;
+  text-decoration: underline;
+}
+
+.orderList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  list-style: none;
+}
+
+.order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-box);
+}
+
+.orderInfo {
+  flex: 1;
+  min-width: 260px;
+}
+
+/* Titre + techno sur la même ligne */
+.orderHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.orderTitle {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Date discrète, à droite du titre */
+.date {
+  font-size: 13px;
+  color: var(--slate-600);
+}
+
+.orderData {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--slate-600);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 8px;
+  list-style: none;
+  font-size: 14px;
+  color: var(--slate-600);
+}
+
+/* La techno se démarque comme une étiquette */
+.tag {
+  padding: 2px 10px;
+  border-radius: var(--radius-field);
+  background: var(--panel);
+  color: var(--slate-700);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Développeur mis en avant : initiale + nom en gras */
+.dev {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px 3px 4px;
+  border: 1px solid var(--slate-200);
+  border-radius: 999px;
+  background: var(--panel);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--teal-700);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.devLabel {
+  font-size: 12px;
+  color: var(--slate-600);
+}
+
+.dev strong {
+  color: var(--ink);
+}
+
+/* Pastilles d'état : couleurs de statut de la charte, avec toujours le libellé */
+.status {
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.searching,
+.toValidate {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.inProgress {
+  background: var(--panel);
+  border-color: var(--slate-300);
+  color: var(--slate-700);
+}
+
+.paid {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-button);
+  background: var(--teal-700);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.action:hover {
+  background: var(--teal-800);
+}
+
+.sectionTitle {
+  margin-bottom: 18px;
+  font-size: 20px;
+}
+
+/* Liste sobre : de simples séparateurs, pas une carte par ligne */
+/* Titre d'une commande de l'historique : lien vers sa page */
+.historyLink {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.historyLink:hover {
+  color: var(--teal-700);
+  text-decoration: underline;
+}
+
+/* Réutilisent la pastille .status déjà définie */
+.closed {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.cancelled {
+  background: var(--panel);
+  border-color: var(--slate-300);
+  color: var(--slate-700);
+}

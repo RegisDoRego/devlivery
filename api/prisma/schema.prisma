@@ -1,0 +1,237 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enums ----------
+
+enum Availability {
+  available
+  unavailable
+}
+
+enum Speciality {
+  front
+  back
+  fullstack
+  mobile
+  devops
+  data
+}
+
+enum OrderStatus {
+  searching
+  in_progress
+  awaiting_validation
+  closed
+  cancelled
+}
+
+enum CancelReason {
+  client_cancelled
+  no_developer
+  payment_failed
+}
+
+enum ProposalInitiatedBy {
+  client
+  developer
+}
+
+enum ProposalStatus {
+  pending
+  accepted
+  declined
+  expired
+}
+
+enum PaymentStatus {
+  authorized
+  captured
+  released
+  failed
+}
+
+// ---------- Models ----------
+
+model User {
+  id                    Int      @id @default(autoincrement())
+  firstname             String   @db.VarChar(100)
+  lastname              String   @db.VarChar(100)
+  email                 String   @unique @db.VarChar(255)
+  password              String   @db.VarChar(255)
+  //  notifications         Notification[]
+  stripeCustomerId      String?  @unique @map("stripe_customer_id") @db.VarChar(255)
+  stripePaymentMethodId String?  @unique @map("stripe_payment_method_id") @db.VarChar(255)
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  developerProfile DeveloperProfile?
+  orders           Order[]
+  // messages         Message[]
+  //  ratings          Rating[]
+  messages         Message[]
+  //  notifications    Notification[]
+
+  @@map("users")
+}
+
+model DeveloperProfile {
+  id           Int          @id @default(autoincrement())
+  userId       Int          @unique @map("user_id")
+  priceHour    Int          @map("price_hour")
+  availability Availability @default(unavailable)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  user         User                  @relation(fields: [userId], references: [id])
+  stacks       DeveloperStack[]
+  specialities DeveloperSpeciality[]
+  orders       Order[]
+  // proposals    Proposal[]
+  proposals    Proposal[]
+
+  @@map("developer_profiles")
+}
+
+model Stack {
+  id   Int    @id @default(autoincrement())
+  name String @unique @db.VarChar(100)
+
+  developers DeveloperStack[]
+  orders     Order[]
+
+  @@map("stacks")
+}
+
+model DeveloperStack {
+  developerId Int @map("developer_id")
+  stackId     Int @map("stack_id")
+
+  developer DeveloperProfile @relation(fields: [developerId], references: [id])
+  stack     Stack            @relation(fields: [stackId], references: [id])
+
+  @@id([developerId, stackId])
+  @@index([stackId])
+  @@map("developer_stacks")
+}
+
+model DeveloperSpeciality {
+  developerId Int        @map("developer_id")
+  speciality  Speciality
+
+  developer DeveloperProfile @relation(fields: [developerId], references: [id])
+
+  @@id([developerId, speciality])
+  @@map("developer_specialities")
+}
+
+model Order {
+  id           Int           @id @default(autoincrement())
+  clientId     Int           @map("client_id")
+  developerId  Int?          @map("developer_id")
+  stackId      Int           @map("stack_id")
+  title        String        @db.VarChar(150)
+  description  String        @db.Text
+  price        Decimal?      @db.Decimal(6, 2)
+  status       OrderStatus   @default(searching)
+  isOpen       Boolean       @default(false) @map("is_open")
+  cancelReason CancelReason? @map("cancel_reason")
+  deadlineAt   DateTime?     @map("deadline_at") @db.Timestamptz
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  startedAt    DateTime?     @map("started_at") @db.Timestamptz
+  completedAt  DateTime?     @map("completed_at") @db.Timestamptz
+
+  client    User              @relation(fields: [clientId], references: [id])
+  developer DeveloperProfile? @relation(fields: [developerId], references: [id])
+  stack     Stack             @relation(fields: [stackId], references: [id])
+  //   payment   Payment?
+  //   messages  Message[]
+  //   ratings   Rating[]
+  messages  Message[]
+  proposals Proposal[]
+  //  notifications Notification[]
+
+  @@map("orders")
+}
+
+model Proposal {
+  id          Int                 @id @default(autoincrement())
+  orderId     Int                 @map("order_id")
+  developerId Int                 @map("developer_id")
+  initiatedBy ProposalInitiatedBy @map("initiated_by")
+  status      ProposalStatus      @default(pending)
+  priceHour   Int                 @map("price_hour")
+  respondedAt DateTime?           @map("responded_at") @db.Timestamptz
+  expiresAt   DateTime?           @map("expires_at") @db.Timestamptz
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz
+
+  order     Order            @relation(fields: [orderId], references: [id])
+  developer DeveloperProfile @relation(fields: [developerId], references: [id])
+
+  @@index([orderId])
+  @@index([developerId])
+  @@map("proposals")
+}
+
+// model Payment {
+//   id                    Int           @id @default(autoincrement())
+//   orderId               Int           @unique @map("order_id")
+//   stripePaymentIntentId String        @map("stripe_payment_intent_id") @db.VarChar(255)
+//   stripeReceiptUrl      String?       @map("stripe_receipt_url") @db.VarChar(500)
+//   status                PaymentStatus
+//   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+//   updatedAt             DateTime  @default(now()) @updatedAt  @map("updated_at") @db.Timestamptz
+
+//   order Order @relation(fields: [orderId], references: [id])
+
+//   @@map("payments")
+// }
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @map("order_id")
+  authorId  Int      @map("author_id")
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  order  Order @relation(fields: [orderId], references: [id])
+  author User  @relation(fields: [authorId], references: [id])
+
+  @@index([orderId])
+  @@map("messages")
+}
+
+// model Rating {
+//   id        Int      @id @default(autoincrement())
+//   orderId   Int      @map("order_id")
+//   authorId  Int      @map("author_id")
+//   score     Int      @db.SmallInt
+//   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+//   order  Order @relation(fields: [orderId], references: [id])
+//   author User  @relation(fields: [authorId], references: [id])
+
+//   @@unique([orderId, authorId])
+//   @@map("ratings")
+// }
+
+// model Notification {
+//  id        Int       @id @default(autoincrement())
+// orderId   Int       @map("order_id")
+//  userId    Int       @map("user_id")
+//  content   String    @db.Text
+// createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+// readAt    DateTime? @db.Timestamptz()
+
+// order  Order @relation(fields: [orderId], references: [id])
+// author User  @relation(fields: [authorId], references: [id])
+
+//  @@index([orderId])
+//  @@map("notifications")
+//}

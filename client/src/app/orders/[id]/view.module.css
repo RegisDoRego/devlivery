@@ -1,0 +1,114 @@
+/* Suivi d'une commande : colonne de 1 080 px (charte) */
+.orderBoard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* Deux colonnes : la commande à gauche, la messagerie à droite ; une seule colonne sur petit écran */
+.layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+/* min-width: 0 empêche un long message de faire déborder la colonne */
+.chatColumn {
+  min-width: 0;
+}
+
+.orderCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 28px;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.orderCard p {
+  color: var(--slate-600);
+}
+
+/* Étape en cours : écrite en clair, jamais la couleur seule */
+.orderCard .step {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.button {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius-button);
+  background: var(--teal-700);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancelButton {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius-button);
+  background: var(--red-800);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--teal-800);
+}
+
+.cancelButton:hover {
+  background: var(--red-800);
+}
+
+.cancelButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Messagerie pas encore ouverte : encadré d'information gris */
+.chatClosed {
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-box);
+  color: var(--slate-600);
+}
+
+/* Commande annulée : statut en rouge, dans un encadré */
+.cancelled {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+/* Développeur indisponible : bouton gris, sans effet au survol */
+.buttonUnavailable,
+.buttonUnavailable:hover {
+  background: #cbd5e1;
+  color: #475569;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.unavailableMessage {
+  color: #b91c1c;
+  font-size: 0.9rem;
+}

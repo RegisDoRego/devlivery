@@ -1,0 +1,499 @@
+### Créer une commande sans être connecté — attendu : 401
+POST http://localhost:3001/api/auth/logout
+
+###
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Formulaire de contact qui ne s'envoie plus",
+  "description": "Le bouton Envoyer ne fait plus rien depuis la mise à jour.",
+  "stackId": 1
+}
+
+### Login Alice (cliente) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice.test@example.com",
+  "password": "Test1234!"
+}
+
+### Créer une commande — attendu : 201, avec status "searching" et isOpen true
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Formulaire de contact qui ne s'envoie plus",
+  "description": "Le bouton Envoyer ne fait plus rien depuis la mise à jour.",
+  "stackId": 1
+}
+
+### Titre vide — attendu : 400 (Zod)
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "   ",
+  "description": "Une description",
+  "stackId": 1
+}
+
+### Stack inexistante — attendu : 404
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Une commande",
+  "description": "Une description",
+  "stackId": 999
+}
+
+// ------------------getOpenOrders---------------------------
+
+### Alice dépose deux commandes
+
+### Login Alice (cliente) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice.test@example.com",
+  "password": "Test1234!"
+}
+
+### Alice crée une commande sur la stack 1 — attendu : 201
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Bug sur la page d'accueil",
+  "description": "Le carrousel ne défile plus.",
+  "stackId": 1
+}
+
+### Alice crée une commande sur la stack 3 — attendu : 201
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "API trop lente",
+  "description": "La route des produits est trop lente à répondre.",
+  "stackId": 3
+}
+
+### Alice (cliente) consulte le fil — attendu : 403 (pas de profil développeur)
+GET http://localhost:3001/api/orders
+
+
+### ─── TESTS AVEC ROSE (développeuse) ───
+
+### Login Rose — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "rose.berger@gmail.com",
+  "password": "Password123!"
+}
+
+### Rose consulte le fil — attendu : 200, les deux commandes d'Alice (la plus récente en premier)
+GET http://localhost:3001/api/orders
+
+### Rose filtre sur la stack 1 — attendu : 200"
+GET http://localhost:3001/api/orders?stackId=1
+
+### Filtre sur une stack sans commande — attendu : 200 et une liste vide []
+GET http://localhost:3001/api/orders?stackId=8
+
+### Filtre invalide — attendu : 400 (Zod)
+GET http://localhost:3001/api/orders?stackId=abc
+
+### Rose dépose sa propre commande — attendu : 201
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Commande de Rose",
+  "description": "Elle ne doit pas apparaître dans son propre fil.",
+  "stackId": 1
+}
+
+### Rose consulte à nouveau le fil — attendu : 200, toujours SANS "Commande de Rose"
+GET http://localhost:3001/api/orders
+
+
+### ─── SANS ÊTRE CONNECTÉ ───
+
+### Logout — attendu : 204
+POST http://localhost:3001/api/auth/logout
+
+### Fil sans être connecté — attendu : 401
+GET http://localhost:3001/api/orders
+
+-----------------------getOrderById-----------------------
+
+### ─── PRÉPARATION ───
+
+### Login Alice (cliente) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice.test@example.com",
+  "password": "Test1234!"
+}
+
+### Alice crée une commande — attendu : 201 (NOTE L'ID RENVOYÉ)
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Commande pour tester getOrderById",
+  "description": "Test des droits d'accès.",
+  "stackId": 1
+}
+
+### ─── CAS 1 : LE CLIENT ───
+
+### Alice consulte SA commande — attendu : 200
+GET http://localhost:3001/api/orders/1
+
+### Commande inexistante — attendu : 404
+GET http://localhost:3001/api/orders/99999
+
+### Id invalide — attendu : 400 (Zod)
+GET http://localhost:3001/api/orders/abc
+
+### ─── CAS 3 : UN DÉVELOPPEUR, COMMANDE OUVERTE ───
+
+### Login Rose (développeuse) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "rose.berger@gmail.com",
+  "password": "Password123!"
+}
+
+### Rose consulte la commande ouverte d'Alice — attendu : 200
+GET http://localhost:3001/api/orders/1
+
+### ─── REFUS : UN AUTRE CLIENT ───
+
+### Inscription de Bob (simple client) — attendu : 201 (ou 409 s'il existe déjà)
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Bob",
+  "lastname": "Client",
+  "email": "bob.test@example.com",
+  "password": "Test1234!",
+  "confirm": "Test1234!"
+}
+
+### Login Bob — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "bob.test@example.com",
+  "password": "Test1234!"
+}
+
+### Bob consulte la commande d'Alice — attendu : 403 (ni client, ni développeur)
+GET http://localhost:3001/api/orders/1
+
+### ─── SANS ÊTRE CONNECTÉ ───
+
+### Logout — attendu : 204
+POST http://localhost:3001/api/auth/logout
+
+### Consultation sans connexion — attendu : 401
+GET http://localhost:3001/api/orders/1
+# ------------------getMyOrders---------------------------
+### Sans connexion — attendu : 401
+POST http://localhost:3001/api/auth/logout
+
+###
+GET http://localhost:3001/api/orders/mine
+### Login Léa
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "lea.test@example.com",
+  "password": "Test1234!"
+}
+### Vérifier le développeur et les propositions
+GET http://localhost:3001/api/orders/mine
+
+### Commande de Léa
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Bug formulaire de contact",
+  "description": "Le formulaire ne fonctionne plus.",
+  "stackId": 1
+}
+### Léa consulte ses commandes
+GET http://localhost:3001/api/orders/mine
+
+
+### Login Karim
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "karim.test@example.com",
+  "password": "Test1234!"
+}
+### Commande de Karim
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Problème affichage mobile",
+  "description": "Le menu ne s'affiche plus correctement sur mobile.",
+  "stackId": 12
+}
+### Karim consulte ses commandes
+GET http://localhost:3001/api/orders/mine
+
+### Login Dev18
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev18@devlivery.test",
+  "password": "P@ssword123"
+}
+### Proposition de Dev18 sur la commande de Léa
+POST http://localhost:3001/api/orders/1/propose
+
+### Léa accepte la proposition
+PATCH http://localhost:3001/api/proposals/1/accept
+
+
+# =================== CYCLE DE VIE D'UNE COMMANDE ===================
+# Une seule histoire, à exécuter dans l'ordre : Hippolyte (client) publie
+# une commande, Francine (développeuse) se propose, est retenue, termine
+# le travail, puis Hippolyte valide. Chaque étape teste aussi les refus.
+
+# ─── 1. HIPPOLYTE PUBLIE UNE COMMANDE ───
+
+### Login Hippolyte (client) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev1@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Hippolyte crée une commande ouverte — attendu : 201 (l'id est mémorisé dans {{orderId}})
+POST http://localhost:3001/api/orders
+Content-Type: application/json
+
+{
+  "title": "Commande pour tester le cycle de vie",
+  "description": "De la proposition à la validation.",
+  "stackId": 1
+}
+
+> {%
+  client.global.set("orderId", response.body.id);
+%}
+
+### Hippolyte valide une commande encore en recherche — attendu : 409 "Order is not awaiting validation"
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+# ─── 2. FRANCINE SE PROPOSE (proposeOnOrder) ───
+
+### Login Francine (développeuse) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev2@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Francine passe en indisponible — attendu : 200, availability "unavailable"
+PATCH http://localhost:3001/api/developers/me/availability
+Content-Type: application/json
+
+{
+  "availability": "unavailable"
+}
+
+### Francine se propose alors qu'elle est indisponible — attendu : 409 "You must be available to send proposals"
+POST http://localhost:3001/api/orders/{{orderId}}/propose
+
+### Francine repasse en disponible — attendu : 200, availability "available"
+PATCH http://localhost:3001/api/developers/me/availability
+Content-Type: application/json
+
+{
+  "availability": "available"
+}
+
+### Francine se propose sur la commande — attendu : 201 "Proposal sent"
+POST http://localhost:3001/api/orders/{{orderId}}/propose
+
+### Francine se propose une seconde fois — attendu : 409 "Proposal already pending"
+POST http://localhost:3001/api/orders/{{orderId}}/propose
+
+### Francine signale la commande terminée avant d'être retenue — attendu : 403 "User is not the developer of this order"
+PATCH http://localhost:3001/api/orders/{{orderId}}/complete
+
+### Francine valide la commande d'Hippolyte — attendu : 403 "User is not the client of this order"
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+# ─── 3. HIPPOLYTE RETIENT FRANCINE (acceptOffer) ───
+
+### Login Hippolyte (client) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev1@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Hippolyte consulte les propositions — attendu : 200 (l'id de la proposition de Francine est mémorisé dans {{proposalId}})
+GET http://localhost:3001/api/orders/{{orderId}}/proposals
+
+> {%
+  client.global.set("proposalId", response.body[0].id);
+%}
+
+### Hippolyte accepte la proposition de Francine — attendu : 200 "Proposal accepted", commande "in_progress"
+PATCH http://localhost:3001/api/proposals/{{proposalId}}/accept
+
+### Hippolyte signale la commande terminée à la place de Francine — attendu : 403 "User is not the developer of this order"
+PATCH http://localhost:3001/api/orders/{{orderId}}/complete
+
+### Hippolyte valide une commande encore en cours — attendu : 409 "Order is not awaiting validation"
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+# ─── 4. FRANCINE TERMINE LA COMMANDE (completeOrder) ───
+
+### Login Francine (développeuse) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev2@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Francine signale la commande terminée — attendu : 200 "Order completed", commande "awaiting_validation"
+PATCH http://localhost:3001/api/orders/{{orderId}}/complete
+
+### Francine la signale une seconde fois — attendu : 409 "Order is not in progress"
+PATCH http://localhost:3001/api/orders/{{orderId}}/complete
+
+### Francine valide elle-même la commande — attendu : 403 "User is not the client of this order"
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+# ─── 5. HIPPOLYTE VALIDE LA COMMANDE (validateOrder) ───
+
+### Login Hippolyte (client) — attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev1@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Hippolyte valide la commande — attendu : 200 "Order validated", commande "closed" avec completedAt
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+### Hippolyte la valide une seconde fois — attendu : 409 "Order is not awaiting validation"
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+### Consultation de la commande clôturée — attendu : 200, status "closed"
+GET http://localhost:3001/api/orders/{{orderId}}
+
+# ─── 6. ERREURS DE REQUÊTE (Hippolyte toujours connecté) ───
+
+### complete : id invalide — attendu : 400 (Zod)
+PATCH http://localhost:3001/api/orders/abc/complete
+
+### complete : commande inexistante — attendu : 404 "Order not found"
+PATCH http://localhost:3001/api/orders/99999/complete
+
+### validate : id invalide — attendu : 400 (Zod)
+PATCH http://localhost:3001/api/orders/abc/validate
+
+### validate : commande inexistante — attendu : 404 "Order not found"
+PATCH http://localhost:3001/api/orders/99999/validate
+
+# ─── 7. SANS ÊTRE CONNECTÉ ───
+
+### Logout — attendu : 204
+POST http://localhost:3001/api/auth/logout
+
+### Proposition sans connexion — attendu : 401
+POST http://localhost:3001/api/orders/{{orderId}}/propose
+
+### Commande terminée sans connexion — attendu : 401
+PATCH http://localhost:3001/api/orders/{{orderId}}/complete
+
+### Validation sans connexion — attendu : 401
+PATCH http://localhost:3001/api/orders/{{orderId}}/validate
+
+------------------------------------------------------------------------------------------
+
+### 1. Retirer sans être connecté → 401
+PATCH http://localhost:3001/api/orders/24/withdraw
+
+### 2. Connexion d'un développeur DISPONIBLE
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "rose.berger@gmail.com",
+  "password": "Password123!"
+}
+
+### 2b. Les stacks de Rose
+GET http://localhost:3001/api/developers/me
+
+### 2c. Les commandes ouvertes qu'elle peut prendre (chercher "canPropose": true)
+GET http://localhost:3001/api/orders
+
+### 3. Se proposer sur une commande ouverte → 201
+POST http://localhost:3001/api/orders/24/propose
+
+### 4. Retirer sa proposition → 200
+PATCH http://localhost:3001/api/orders/24/withdraw
+
+### 5. Retirer une 2e fois (plus rien en attente) → 409
+PATCH http://localhost:3001/api/orders/24/withdraw
+
+### 6. Commande inexistante → 404
+PATCH http://localhost:3001/api/orders/99999/withdraw
+
+### 7. Id invalide → 400
+PATCH http://localhost:3001/api/orders/abc/withdraw
+
+### 8. Connexion d'un CLIENT sans profil développeur
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice.test@example.com",
+  "password": "Test1234!"
+}
+
+### 9. Un client essaie de retirer → 403 (bloqué par isDeveloper)
+PATCH http://localhost:3001/api/orders/24/withdraw
+
+### 0. Déconnexion (pour repartir sans session)
+POST http://localhost:3001/api/auth/logout

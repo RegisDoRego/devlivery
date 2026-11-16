@@ -1,0 +1,63 @@
+name: devlivery-prod   # nom de projet distinct : évite de toucher à ta stack de développement (mêmes noms de services !)
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [internal]        # la base n'est joignable que par l'API : aucun port publié
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      CLIENT_URL: ${CLIENT_URL}
+      SESSION_SECRET: ${SESSION_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy   # attend que la base soit prête avant de lancer les migrations
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3001/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    networks:
+      internal: {}
+      web:
+        aliases: [devlivery-api]     # nom sous lequel Caddy joindra l'API
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile.prod
+      args:
+        # Adresse publique du site, lue dans le .env du serveur (ex. https://mon-domaine.fr), identique à CLIENT_URL.
+        # Jamais vide : le code utilise `||`, une valeur vide retomberait sur localhost:3001. Le proxy doit router /api et /socket.io vers l'API.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?Définir NEXT_PUBLIC_API_URL dans le .env, ex. https://mon-domaine.fr}
+    restart: unless-stopped
+    networks:
+      web:
+        aliases: [devlivery-client]
+
+volumes:
+  postgres_data:
+
+networks:
+  internal: {}
+  web:
+    external: true
+    name: web                        # réseau déjà créé sur le VPS par la stack Caddy

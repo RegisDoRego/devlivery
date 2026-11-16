@@ -1,0 +1,36 @@
+.footer {
+  background: var(--ink);
+  color: var(--slate-200);
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.legal a {
+  color: var(--slate-300);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease;
+}
+
+.legal a:hover {
+  color: var(--white);
+}
+
+@media (max-width: 500px) {
+  .legal {
+    justify-content: center;
+    gap: 14px 20px;
+    padding: 20px 16px;
+  }
+}

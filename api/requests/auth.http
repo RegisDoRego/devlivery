@@ -1,0 +1,142 @@
+# Données fictives pour la base locale de développement.
+
+### Route inconnue — attendu : 404
+GET http://localhost:3001/api/coucou
+
+### Email invalide — attendu : 400 (Zod)
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Alice",
+  "lastname": "Martin",
+  "email": "adresse-invalide",
+  "password": "Test1234!",
+  "confirm": "Test1234!"
+}
+
+### Inscription — attendu : 201 si le compte est absent, sinon 409
+# Cette requête crée un compte si nécessaire. La relancer vérifie le doublon.
+
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Alice",
+  "lastname": "Martin",
+  "email": "alice.test@example.com",
+  "password": "Test1234!",
+  "confirm": "Test1234!"
+}
+
+### Confirmation différente — attendu : 400 (BadRequestError)
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Alice",
+  "lastname": "Martin",
+  "email": "alice.test@example.com",
+  "password": "Test1234!",
+  "confirm": "Autre123!"
+}
+
+
+### JSON mal formé — attendu : 400
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{ "email": }
+
+
+### Login - attendu : 200
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+ "email": "alice.test@example.com",
+  "password": "Test1234!"
+}
+
+### Login mauvais mot de passe — attendu : 401 (Invalid credentials)
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice.test@example.com",
+  "password": "MauvaisMdp1!"
+}
+
+### Login email inconnu — attendu : 401 (même message que ci-dessus)
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "inconnu@example.com",
+  "password": "Test1234!"
+}
+
+### Login email invalide — attendu : 400 (Zod)
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "adresse-invalide",
+  "password": "Test1234!"
+}
+
+### Login Alice — attendu : "hasDeveloperProfile": false
+GET http://localhost:3001/api/auth/me
+
+### Login Rose — attendu : 200
+POST  http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "rose.berger@gmail.com",
+  "password": "Password123!"
+}
+
+### Login Rose — attendu : "hasDeveloperProfile": true
+GET http://localhost:3001/api/auth/me
+
+### Créer Léa
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Léa",
+  "lastname": "Martin",
+  "email": "lea.test@example.com",
+  "password": "Test1234!",
+  "confirm": "Test1234!",
+  "accountType": "client"
+}
+
+### Créer Karim
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Karim",
+  "lastname": "Dupont",
+  "email": "karim.test@example.com",
+  "password": "Test1234!",
+  "confirm": "Test1234!",
+  "accountType": "client"
+}
+
+### Inscription sans accepter les conditions → 400
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Test",
+  "lastname": "Terms",
+  "email": "terms.test@example.com",
+  "password": "Test1234!",
+  "confirm": "Test1234!",
+  "accountType": "client",
+  "acceptedTerms": false
+}
+
