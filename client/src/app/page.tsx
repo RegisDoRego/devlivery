@@ -6,9 +6,11 @@ import DevProfile from "./components/DevProfile/DevProfile";
 import { useEffect, useState } from "react";
 import { Devs } from "@/types/types";
 import { getAllAvailable } from "@/app/lib/api";
+import { getAuthenticatedUser } from "@/app/lib/auth";
 
 export default function Home() {
   const [devs, setDevs] = useState<Devs[]>([]);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -27,6 +29,13 @@ export default function Home() {
       }
     }
     loadDevs();
+  }, []);
+
+  // Un visiteur connecté garde le lien vers la fiche du développeur
+  useEffect(() => {
+    getAuthenticatedUser()
+      .then(() => setIsLoggedIn(true))
+      .catch(() => setIsLoggedIn(false));
   }, []);
 
   return (
@@ -158,7 +167,7 @@ export default function Home() {
             <ul className={style.devList}>
               {devs.map((dev) => (
                 <li key={dev.id}>
-                  <DevProfile dev={dev} />
+                  <DevProfile dev={dev} requiresAccount={!isLoggedIn} />
                 </li>
               ))}
             </ul>

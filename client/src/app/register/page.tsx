@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, type SubmitEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, Suspense, type SubmitEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import style from "./register.module.css";
 import type { APIError } from "@/types/api";
 import type { Stack } from "@/types/types";
@@ -16,6 +16,18 @@ const devSpecialities = [
   { value: "devops", label: "DevOps" },
   { value: "data", label: "Données" },
 ];
+
+// Arrivée depuis « Proposer une commande » sur l'accueil : on explique pourquoi
+function OrderNotice() {
+  const from = useSearchParams().get("from");
+  if (from !== "order") return null;
+  return (
+    <p role="status" className={style.notice}>
+      Pour proposer une commande à un développeur, vous devez d&apos;abord créer
+      un compte.
+    </p>
+  );
+}
 
 export default function Register() {
   const [accountType, setAccountType] = useState<"client" | "developer">(
@@ -167,6 +179,9 @@ export default function Register() {
 
       <div className={style.formCard}>
         <h1 className={style.title}>Créer un compte</h1>
+        <Suspense fallback={null}>
+          <OrderNotice />
+        </Suspense>
         <form className={style.form} onSubmit={handleSubmit}>
           {/*fieldset est un cadre qui regroupe plusieurs champs, utile ici pour un lecteur d'écran qui voit les deux boutons comme un seul choix*/}
           {/*legend est le titre du cadre il se place apres le fieldset*/}

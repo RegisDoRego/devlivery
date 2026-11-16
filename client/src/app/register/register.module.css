@@ -78,6 +78,16 @@
   font-weight: 600;
 }
 
+/* Information : pourquoi l'inscription est demandée (teal de la charte) */
+.notice {
+  padding: 10px 12px;
+  background: var(--teal-100);
+  border: 1px solid var(--teal-700);
+  border-radius: var(--radius-field);
+  color: var(--teal-800);
+  font-weight: 600;
+}
+
 /* Choix Client / Développeur */
 .choice {
   display: flex;
