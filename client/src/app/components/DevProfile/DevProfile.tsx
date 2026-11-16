@@ -7,9 +7,14 @@ import { useState } from "react";
 
 interface DevProfileProps {
   dev: Devs;
+  // Visiteur sans compte : le bouton mène à l'inscription au lieu de la fiche
+  requiresAccount?: boolean;
 }
 
-export default function DevProfile({ dev }: DevProfileProps) {
+export default function DevProfile({
+  dev,
+  requiresAccount = false,
+}: DevProfileProps) {
   const { firstname, lastname } = dev.user;
   const [isHidden, setIsHidden] = useState(true);
   const visibleStacks = isHidden ? dev.stacks.slice(0, 2) : dev.stacks;
@@ -35,22 +40,29 @@ export default function DevProfile({ dev }: DevProfileProps) {
           ))}
         </ul>
 
-      {dev.stacks.length > 2 && (
-        <ToggleButton
-              className={style.availability}
-              offLabel="Voir"
-              onLabel="Réduire"
-              isOn={!isHidden}
-              onToggle={() => setIsHidden((prev) => !prev)}
-            />
-      )}
+        {dev.stacks.length > 2 && (
+          <ToggleButton
+            className={style.availability}
+            offLabel="Voir"
+            onLabel="Réduire"
+            isOn={!isHidden}
+            onToggle={() => setIsHidden((prev) => !prev)}
+          />
+        )}
       </div>
 
       <div className={style.infos}>
-        <span className={style.price}><span aria-hidden="true">💵</span> {Number(dev.priceHour)} €</span>
+        <span className={style.price}>
+          <span aria-hidden="true">💵</span> {Number(dev.priceHour)} €
+        </span>
       </div>
 
-      <Link href={`/developers/${dev.id}`} className={style.button}>
+      <Link
+        href={
+          requiresAccount ? "/register?from=order" : `/developers/${dev.id}`
+        }
+        className={style.button}
+      >
         Proposer une commande
       </Link>
     </article>
