@@ -1,13 +1,6 @@
 import { io } from "../socket.ts";
 import { prisma } from "../models/index.ts";
 
-export type Notification = {
-  type: "message:new" | "order:status" | "order:proposal";
-  orderId: number;
-  text: string;
-  createdAt: Date;
-};
-
 export type NotificationType =
   "message:new" | "order:status" | "order:proposal";
 

@@ -22,7 +22,7 @@ export async function markAsRead(req: Request, res: Response) {
   const { id } = z
     .object({ id: z.coerce.number().int().positive() })
     .parse(req.params);
-  // Filtrage pas ID pour éviter d'agir sur les notifications d'un autre utilisateur
+  // Filtrage par userId pour éviter d'agir sur les notifications d'un autre utilisateur
   const { count } = await prisma.notification.updateMany({
     where: { id, userId: req.session.userId!, readAt: null },
     data: { readAt: new Date() },
@@ -45,6 +45,7 @@ export async function markAllAsRead(req: Request, res: Response) {
     where: {
       userId: req.session.userId!,
       readAt: null,
+      // Spread conditionnel : exactOptionalPropertyTypes interdit orderId: undefined
       ...(orderId && { orderId }),
     },
     data: { readAt: new Date() },

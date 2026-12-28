@@ -331,11 +331,10 @@ export async function proposeOnOrder(req: Request, res: Response) {
     });
   });
 
-  notifyUser(order.clientId, {
+  await notifyUser(order.clientId, {
     type: "order:proposal",
     orderId: order.id,
     text: `${developerName} se propose sur « ${order.title} » (${Number(proposal.priceHour)} € / h)`,
-    createdAt: new Date(),
   });
 
   notifyOrderUpdated(order.id, [order.clientId, userId]);
@@ -424,11 +423,10 @@ export async function completeOrder(req: Request, res: Response) {
     throw new ConflictError("Order is not in progress");
   }
 
-  notifyUser(order.clientId, {
+  await notifyUser(order.clientId, {
     type: "order:status",
     orderId: order.id,
     text: `« ${order.title} » est terminée, à vous de la valider`,
-    createdAt: new Date(),
   });
 
   notifyOrderUpdated(order.id, [order.clientId, userId]);
@@ -471,11 +469,10 @@ export async function validateOrder(req: Request, res: Response) {
   }
 
   if (order.developer) {
-    notifyUser(order.developer.userId, {
+    await notifyUser(order.developer.userId, {
       type: "order:status",
       orderId: order.id,
       text: `« ${order.title} » a été validée par le client`,
-      createdAt: new Date(),
     });
   }
 
@@ -521,11 +518,10 @@ export async function cancelOrder(req: Request, res: Response) {
     return pending;
   });
   for (const proposal of proposals) {
-    notifyUser(proposal.developer.userId, {
+    await notifyUser(proposal.developer.userId, {
       type: "order:status",
       orderId: id,
       text: `« ${order.title} » a été annulée par le client`,
-      createdAt: new Date(),
     });
   }
   notifyOrderUpdated(id, [
@@ -543,8 +539,7 @@ export async function withdrawProposal(req: Request, res: Response) {
     throw new UnauthorizedError("User not authenticated");
   }
 
-  const orderByIdSchema = z.object({ id: z.coerce.number().int().positive(), 
-  });
+  const orderByIdSchema = z.object({ id: z.coerce.number().int().positive() });
 
   const { id } = await orderByIdSchema.parseAsync(req.params);
 
@@ -578,6 +573,6 @@ export async function withdrawProposal(req: Request, res: Response) {
   }
 
   notifyOrderUpdated(order.id, [order.clientId, userId]);
-  
-  res.status(200).json({message: "Proposal withdrawn"});
+
+  res.status(200).json({ message: "Proposal withdrawn" });
 }

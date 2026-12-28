@@ -63,19 +63,18 @@ model User {
   firstname             String         @db.VarChar(100)
   lastname              String         @db.VarChar(100)
   email                 String         @unique @db.VarChar(255)
-  password              String         @db.VarChar(255)
-  notifications         Notification[]
-  stripeCustomerId      String?        @unique @map("stripe_customer_id") @db.VarChar(255)
-  stripePaymentMethodId String?        @unique @map("stripe_payment_method_id") @db.VarChar(255)
-  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt             DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  password              String   @db.VarChar(255)
+  stripeCustomerId      String?  @unique @map("stripe_customer_id") @db.VarChar(255)
+  stripePaymentMethodId String?  @unique @map("stripe_payment_method_id") @db.VarChar(255)
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   developerProfile DeveloperProfile?
   orders           Order[]
   // messages         Message[]
   //  ratings          Rating[]
   messages         Message[]
-  //  notifications    Notification[]
+  notifications    Notification[]
 
   @@map("users")
 }
