@@ -36,3 +36,8 @@ export function notifyOpenOrdersUpdated(orderId: number) {
 export function notifyDeveloperUpdated(userId: number) {
   io.to(`user:${userId}`).emit("developer:updated");
 }
+
+// Les autres onglets (et la cloche) rechargent leur liste quand des notifications sont lues
+export function notifyNotificationsRead(userId: number) {
+  io.to(`user:${userId}`).emit("notifications:updated");
+}

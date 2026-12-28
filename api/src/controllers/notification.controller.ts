@@ -2,6 +2,7 @@ import z from "zod";
 import type { Request, Response } from "express";
 import { prisma } from "../models/index.ts";
 import { NotFoundError } from "../lib/errors.ts";
+import { notifyNotificationsRead } from "../lib/notify.ts";
 
 // GET /notifications récupère les 20 dernières notifications et compte le nombre de non-lues
 export async function getMyNotifications(req: Request, res: Response) {
@@ -32,6 +33,8 @@ export async function markAsRead(req: Request, res: Response) {
       where: { id, userId: req.session.userId! },
     });
     if (!exists) throw new NotFoundError("Notification not found");
+  } else {
+    notifyNotificationsRead(req.session.userId!);
   }
   res.status(204).end();
 }
@@ -41,7 +44,7 @@ export async function markAllAsRead(req: Request, res: Response) {
   const { orderId } = z
     .object({ orderId: z.coerce.number().int().positive().optional() })
     .parse(req.query);
-  await prisma.notification.updateMany({
+  const { count } = await prisma.notification.updateMany({
     where: {
       userId: req.session.userId!,
       readAt: null,
@@ -50,5 +53,6 @@ export async function markAllAsRead(req: Request, res: Response) {
     },
     data: { readAt: new Date() },
   });
+  if (count > 0) notifyNotificationsRead(req.session.userId!);
   res.status(204).end();
 }

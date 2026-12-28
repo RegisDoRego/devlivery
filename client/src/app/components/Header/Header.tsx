@@ -9,6 +9,7 @@ import { socket } from "@/app/lib/socket";
 import { API_URL } from "@/app/lib/api";
 import ToggleButton from "../ToggleButton/toggleButton";
 import type { AuthenticatedUser } from "@/types/types";
+import NotificationBell from "../NotificationBell/NotificationBell";
 
 export default function Header() {
   const pathname = usePathname();
@@ -205,6 +206,8 @@ export default function Header() {
                 onToggle={handleToggleAvailability}
               />
             )}
+
+            <NotificationBell className={style.notifications} />
 
             <div className={style.menuContainer}>
               <button

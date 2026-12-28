@@ -437,3 +437,17 @@ export async function markOrderNotificationsRead(
       ),
     );
 }
+
+export async function markAllNotificationsRead(): Promise<void> {
+  const response = await fetch(`${API_URL}/notifications/read`, {
+    method: "PATCH",
+    credentials: "include",
+  });
+  if (!response.ok)
+    throw new Error(
+      await apiErrorMessage(
+        response,
+        "Impossible de marquer les notifications comme lues",
+      ),
+    );
+}
