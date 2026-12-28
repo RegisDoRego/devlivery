@@ -1,4 +1,5 @@
 import { io } from "../socket.ts";
+import { prisma } from "../models/index.ts";
 
 export type Notification = {
   type: "message:new" | "order:status" | "order:proposal";
@@ -7,8 +8,25 @@ export type Notification = {
   createdAt: Date;
 };
 
-export function notifyUser(userId: number, notification: Notification) {
-  io.to(`user:${userId}`).emit("notification", notification);
+export type NotificationType =
+  "message:new" | "order:status" | "order:proposal";
+
+export type NotificationInput = {
+  type: NotificationType;
+  orderId: number;
+  text: string;
+};
+
+export async function notifyUser(userId: number, input: NotificationInput) {
+  try {
+    const notification = await prisma.notification.create({
+      data: { userId, ...input },
+    });
+    io.to(`user:${userId}`).emit("notification", notification);
+  } catch (error) {
+    // The action itself already succeeded: a failed notification must not turn it into a 500
+    console.error("Failed to persist notification", error);
+  }
 }
 
 // Prévenir aussi l'auteur de l'action : il peut avoir plusieurs onglets ouverts.
