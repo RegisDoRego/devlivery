@@ -1,0 +1,137 @@
+.container {
+  position: relative;
+}
+
+/* Same size and border as the burger button next to it */
+.bell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-button);
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.bell:hover {
+  border-color: var(--teal-700);
+}
+
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--red-800);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* Same look as the account menu */
+.panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 360px;
+  max-height: 420px;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-box);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--slate-200);
+}
+
+.panelHeader h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.panelHeader button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--teal-700);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-left: 3px solid transparent;
+  color: var(--slate-600);
+  font-size: 14px;
+}
+
+.item:hover {
+  background: var(--panel);
+}
+
+.item time {
+  color: var(--slate-500);
+  font-size: 12px;
+}
+
+.unread {
+  border-left-color: var(--teal-700);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.empty {
+  margin: 0;
+  padding: 16px 14px;
+  color: var(--slate-600);
+  font-size: 14px;
+}
+
+/* Read by screen readers, not displayed */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On a phone the bell is not at the right edge: a panel anchored to it would overflow */
+@media (max-width: 700px) {
+  .panel {
+    position: fixed;
+    top: 76px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+}

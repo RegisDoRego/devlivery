@@ -6,6 +6,7 @@ import {
   Proposal,
   DeveloperOrder,
   ClientOrder,
+  AppNotification,
 } from "../../types/types";
 import { APIError } from "@/types/api";
 
@@ -387,5 +388,66 @@ export async function withdrawProposal(id: number): Promise<void> {
   if (!response.ok)
     throw new Error(
       await apiErrorMessage(response, "Impossible d'annuler la commande"),
+    );
+}
+
+export async function getNotifications(): Promise<{
+  notifications: AppNotification[];
+  unreadCount: number;
+}> {
+  const response = await fetch(`${API_URL}/notifications`, {
+    credentials: "include",
+  });
+  if (!response.ok)
+    throw new Error(
+      await apiErrorMessage(
+        response,
+        "Impossible de récupérer vos notifications",
+      ),
+    );
+  return response.json();
+}
+
+export async function markNotificationRead(id: number): Promise<void> {
+  const response = await fetch(`${API_URL}/notifications/${id}/read`, {
+    method: "PATCH",
+    credentials: "include",
+  });
+  if (!response.ok)
+    throw new Error(
+      await apiErrorMessage(
+        response,
+        "Impossible de marquer la notification comme lue",
+      ),
+    );
+}
+
+export async function markOrderNotificationsRead(
+  orderId: number,
+): Promise<void> {
+  const response = await fetch(
+    `${API_URL}/notifications/read?orderId=${orderId}`,
+    { method: "PATCH", credentials: "include" },
+  );
+  if (!response.ok)
+    throw new Error(
+      await apiErrorMessage(
+        response,
+        "Impossible de marquer les notifications comme lues",
+      ),
+    );
+}
+
+export async function markAllNotificationsRead(): Promise<void> {
+  const response = await fetch(`${API_URL}/notifications/read`, {
+    method: "PATCH",
+    credentials: "include",
+  });
+  if (!response.ok)
+    throw new Error(
+      await apiErrorMessage(
+        response,
+        "Impossible de marquer les notifications comme lues",
+      ),
     );
 }

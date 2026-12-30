@@ -20,3 +20,10 @@ export function formatStatus(status: OrderStatus) {
       return "Annulée";
   }
 }
+// Changement du format de date "2026-12-28T19:51:50.000Z" → "28/12/2026 20:51"
+export function formatDateTime(date: string) {
+  return new Date(date).toLocaleString("fr-FR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+}

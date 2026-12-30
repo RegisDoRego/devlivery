@@ -63,11 +63,10 @@ export async function declineOffer(req: Request, res: Response) {
     throw new ConflictError("Proposal is no longer pending");
   }
 
-  notifyUser(proposal.developer.userId, {
+  await notifyUser(proposal.developer.userId, {
     type: "order:status",
     orderId: proposal.orderId,
     text: `Votre proposition sur « ${proposal.order.title} » a été refusée`,
-    createdAt: new Date(),
   });
   notifyOrderUpdated(proposal.orderId, [userId, proposal.developer.userId]);
   res.status(200).json({ message: "Proposal declined" });
@@ -143,18 +142,16 @@ export async function acceptOffer(req: Request, res: Response) {
     return others;
   });
   for (const other of declinedProposals) {
-    notifyUser(other.developer.userId, {
+    await notifyUser(other.developer.userId, {
       type: "order:status",
       orderId: proposal.orderId,
       text: `Un autre développeur a été choisi pour « ${proposal.order.title} »`,
-      createdAt: new Date(),
     });
   }
-  notifyUser(proposal.developer.userId, {
+  await notifyUser(proposal.developer.userId, {
     type: "order:status",
     orderId: proposal.orderId,
     text: `Votre proposition sur « ${proposal.order.title} » a été acceptée`,
-    createdAt: new Date(),
   });
   notifyOrderUpdated(proposal.orderId, [
     userId,
@@ -226,11 +223,10 @@ export async function directOffer(req: Request, res: Response) {
     throw new Error("Proposal was not created with the order");
   }
 
-  notifyUser(developer.userId, {
+  await notifyUser(developer.userId, {
     type: "order:proposal",
     orderId: order.id,
     text: `Nouvelle demande directe : « ${order.title} » (${developer.priceHour} € / h)`,
-    createdAt: new Date(),
   });
 
   notifyOrderUpdated(order.id, [clientId, developer.userId]);
@@ -326,11 +322,10 @@ export async function acceptProposal(req: Request, res: Response) {
     if (answer.count === 0)
       throw new ConflictError("Proposal is no longer pending");
   });
-  notifyUser(proposal.order.clientId, {
+  await notifyUser(proposal.order.clientId, {
     type: "order:status",
     orderId: proposal.orderId,
     text: `Votre demande « ${proposal.order.title} » a été acceptée`,
-    createdAt: new Date(),
   });
   notifyOrderUpdated(proposal.orderId, [proposal.order.clientId, userId]);
   res.status(200).json({ message: "Offer accepted" });
@@ -373,11 +368,10 @@ export async function declineProposal(req: Request, res: Response) {
       throw new ConflictError("Proposal is no longer pending");
   });
 
-  notifyUser(proposal.order.clientId, {
+  await notifyUser(proposal.order.clientId, {
     type: "order:status",
     orderId: proposal.orderId,
     text: `Votre demande « ${proposal.order.title} » a été refusée`,
-    createdAt: new Date(),
   });
 
   notifyOrderUpdated(proposal.orderId, [proposal.order.clientId, userId]);

@@ -93,3 +93,12 @@ export type ClientOrder = {
   _count: { proposals: number }; // propositions en attente
   cancelReason: "client_cancelled" | "no_developer" | null;
 };
+
+export type AppNotification = {
+  id: number;
+  type: "message:new" | "order:status" | "order:proposal";
+  orderId: number;
+  text: string;
+  readAt: string | null;
+  createdAt: string;
+};
