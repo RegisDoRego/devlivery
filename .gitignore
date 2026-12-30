@@ -13,3 +13,6 @@
 
 # Réglages de l'IDE (JetBrains), propres à chaque poste
 .idea/
+
+# Marqueurs ajoutés par Windows aux fichiers téléchargés
+*:Zone.Identifier
