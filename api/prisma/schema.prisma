@@ -35,6 +35,7 @@ enum CancelReason {
   client_cancelled
   no_developer
   payment_failed
+  //  time_expired
 }
 
 enum ProposalInitiatedBy {
@@ -76,7 +77,6 @@ model User {
   //  ratings          Rating[]
   messages         Message[]
   //  notifications    Notification[]
-
   @@map("users")
 }
 
@@ -146,17 +146,17 @@ model Order {
   updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   startedAt    DateTime?     @map("started_at") @db.Timestamptz
   completedAt  DateTime?     @map("completed_at") @db.Timestamptz
+  deliveredAt  DateTime?     @map("delivered_at") @db.Timestamptz
 
   client    User              @relation(fields: [clientId], references: [id])
   developer DeveloperProfile? @relation(fields: [developerId], references: [id])
   stack     Stack             @relation(fields: [stackId], references: [id])
-  //   payment   Payment?
+  payment   Payment?
   //   messages  Message[]
   //   ratings   Rating[]
   messages  Message[]
   proposals Proposal[]
   //  notifications Notification[]
-
   @@map("orders")
 }
 
@@ -179,19 +179,19 @@ model Proposal {
   @@map("proposals")
 }
 
-// model Payment {
-//   id                    Int           @id @default(autoincrement())
-//   orderId               Int           @unique @map("order_id")
-//   stripePaymentIntentId String        @map("stripe_payment_intent_id") @db.VarChar(255)
-//   stripeReceiptUrl      String?       @map("stripe_receipt_url") @db.VarChar(500)
-//   status                PaymentStatus
-//   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
-//   updatedAt             DateTime  @default(now()) @updatedAt  @map("updated_at") @db.Timestamptz
+model Payment {
+  id                    Int           @id @default(autoincrement())
+  orderId               Int           @unique @map("order_id")
+  stripePaymentIntentId String        @map("stripe_payment_intent_id") @db.VarChar(255) @unique
+  stripeReceiptUrl      String?       @map("stripe_receipt_url") @db.VarChar(500)
+  status                PaymentStatus
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
-//   order Order @relation(fields: [orderId], references: [id])
+  order Order @relation(fields: [orderId], references: [id])
 
-//   @@map("payments")
-// }
+  @@map("payments")
+}
 
 model Message {
   id        Int      @id @default(autoincrement())

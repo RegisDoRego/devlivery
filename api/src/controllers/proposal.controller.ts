@@ -383,3 +383,7 @@ export async function declineProposal(req: Request, res: Response) {
   notifyOrderUpdated(proposal.orderId, [proposal.order.clientId, userId]);
   res.status(200).json({ message: "Offer declined" });
 }
+
+export async function cardImprint(req: Request, res: Response) {
+
+}

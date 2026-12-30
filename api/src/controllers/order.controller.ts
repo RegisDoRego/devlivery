@@ -417,7 +417,7 @@ export async function completeOrder(req: Request, res: Response) {
 
   const { count } = await prisma.order.updateMany({
     where: { id: order.id, status: "in_progress" },
-    data: { status: "awaiting_validation" },
+    data: { status: "awaiting_validation", deliveredAt: new Date() },
   });
 
   if (count === 0) {
