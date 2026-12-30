@@ -5,15 +5,8 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { getAuthenticatedUser } from "@/app/lib/auth";
 import { socket } from "@/app/lib/socket";
+import type { AppNotification } from "@/types/types";
 import styles from "./notifications.module.css";
-
-// Not named "Notification": that name is the browser's Notification API type
-type AppNotification = {
-  type: "message:new" | "order:status" | "order:proposal";
-  orderId: number;
-  text: string;
-  createdAt: string; // a Date on the API side, a string once sent as JSON
-};
 
 type Toast = AppNotification & { key: number };
 

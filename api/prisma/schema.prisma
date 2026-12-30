@@ -65,7 +65,6 @@ model User {
   lastname              String   @db.VarChar(100)
   email                 String   @unique @db.VarChar(255)
   password              String   @db.VarChar(255)
-  //  notifications         Notification[]
   stripeCustomerId      String?  @unique @map("stripe_customer_id") @db.VarChar(255)
   stripePaymentMethodId String?  @unique @map("stripe_payment_method_id") @db.VarChar(255)
   createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz
@@ -76,7 +75,8 @@ model User {
   // messages         Message[]
   //  ratings          Rating[]
   messages         Message[]
-  //  notifications    Notification[]
+  notifications    Notification[]
+
   @@map("users")
 }
 
@@ -148,15 +148,16 @@ model Order {
   completedAt  DateTime?     @map("completed_at") @db.Timestamptz
   deliveredAt  DateTime?     @map("delivered_at") @db.Timestamptz
 
-  client    User              @relation(fields: [clientId], references: [id])
-  developer DeveloperProfile? @relation(fields: [developerId], references: [id])
-  stack     Stack             @relation(fields: [stackId], references: [id])
-  payment   Payment?
+  client        User              @relation(fields: [clientId], references: [id])
+  developer     DeveloperProfile? @relation(fields: [developerId], references: [id])
+  stack         Stack             @relation(fields: [stackId], references: [id])
+  payment       Payment?
   //   messages  Message[]
   //   ratings   Rating[]
-  messages  Message[]
-  proposals Proposal[]
-  //  notifications Notification[]
+  messages      Message[]
+  proposals     Proposal[]
+  notifications Notification[]
+
   @@map("orders")
 }
 
@@ -182,7 +183,7 @@ model Proposal {
 model Payment {
   id                    Int           @id @default(autoincrement())
   orderId               Int           @unique @map("order_id")
-  stripePaymentIntentId String        @map("stripe_payment_intent_id") @db.VarChar(255) @unique
+  stripePaymentIntentId String        @unique @map("stripe_payment_intent_id") @db.VarChar(255)
   stripeReceiptUrl      String?       @map("stripe_receipt_url") @db.VarChar(500)
   status                PaymentStatus
   createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz
@@ -221,17 +222,18 @@ model Message {
 //   @@map("ratings")
 // }
 
-// model Notification {
-//  id        Int       @id @default(autoincrement())
-// orderId   Int       @map("order_id")
-//  userId    Int       @map("user_id")
-//  content   String    @db.Text
-// createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
-// readAt    DateTime? @db.Timestamptz()
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  orderId   Int       @map("order_id")
+  type      String    @db.VarChar(30) // "message:new" | "order:status" | "order:proposal"
+  text      String    @db.Text
+  readAt    DateTime? @map("read_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
-// order  Order @relation(fields: [orderId], references: [id])
-// author User  @relation(fields: [authorId], references: [id])
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-//  @@index([orderId])
-//  @@map("notifications")
-//}
+  @@index([userId, readAt])
+  @@map("notifications")
+}

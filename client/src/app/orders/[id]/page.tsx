@@ -3,7 +3,12 @@ import style from "./view.module.css";
 import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Chat from "../../components/Chat/Chat";
-import { AuthenticatedUser, Orders, Proposal } from "@/types/types";
+import {
+  AppNotification,
+  AuthenticatedUser,
+  Orders,
+  Proposal,
+} from "@/types/types";
 import {
   completeOrder,
   validateOrder,
@@ -14,6 +19,7 @@ import {
   getOrderProposals,
   proposeOnOrder,
   withdrawProposal,
+  markOrderNotificationsRead,
 } from "@/app/lib/api";
 import { getAuthenticatedUser } from "@/app/lib/auth";
 import { socket } from "@/app/lib/socket";
@@ -104,6 +110,32 @@ function OrderContent() {
       socket.off("connect", loadUser);
     };
   }, []);
+
+  const isOrderLoaded = order !== null;
+  useEffect(() => {
+    const orderId = Number(id);
+    if (!isOrderLoaded || !Number.isInteger(orderId)) return;
+
+    const markRead = () => {
+      // A tab in the background is not being read: wait until it is shown
+      if (document.visibilityState !== "visible") return;
+      markOrderNotificationsRead(orderId).catch((error) =>
+        console.error(error),
+      );
+    };
+    // Covers new messages (no toast here) and status changes alike
+    const onNotification = (notification: AppNotification) => {
+      if (notification.orderId === orderId) markRead();
+    };
+
+    markRead();
+    socket.on("notification", onNotification);
+    document.addEventListener("visibilitychange", markRead);
+    return () => {
+      socket.off("notification", onNotification);
+      document.removeEventListener("visibilitychange", markRead);
+    };
+  }, [id, isOrderLoaded]);
 
   if (error) return <p>{error}</p>;
   if (!order) return <p>Chargement…</p>;

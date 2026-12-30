@@ -150,6 +150,14 @@
   margin-left: 0;
 }
 
+.notifications {
+  margin-left: auto;
+}
+.switchStatus ~ .notifications,
+.notifications ~ .menuContainer {
+  margin-left: 0;
+}
+
 .burger {
   display: flex;
   flex-direction: column;

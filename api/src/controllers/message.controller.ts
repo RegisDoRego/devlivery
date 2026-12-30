@@ -104,11 +104,10 @@ export function registerMessageHandlers(io: Server, socket: Socket) {
             : order.clientId;
 
         if (recipientId) {
-          notifyUser(recipientId, {
+          await notifyUser(recipientId, {
             type: "message:new",
             orderId,
             text: `Nouveau message de ${toChatMessage(saved).authorName}`,
-            createdAt: new Date(),
           });
         }
         io.to(`order:${orderId}`).emit("message:new", toChatMessage(saved));
