@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { stripe } from "../lib/stripe.ts";
 import { prisma } from "../models/index.ts";
 import {
   NotFoundError,
@@ -378,6 +379,68 @@ export async function declineProposal(req: Request, res: Response) {
   res.status(200).json({ message: "Offer declined" });
 }
 
-export async function cardImprint(req: Request, res: Response) {
+// Crée la page de paiement Stripe : l'empreinte n'est enregistrée qu'à la réception du webhook
+export async function createCheckout(req: Request, res: Response) {
+  const userId = req.session.userId;
 
+  if (!userId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
+
+  const { id } = await z
+    .object({ id: z.coerce.number().int().positive() })
+    .parseAsync(req.params);
+
+  const proposal = await prisma.proposal.findUnique({
+    where: { id },
+    include: {
+      order: { include: { payment: true } },
+      developer: { select: { availability: true } },
+    },
+  });
+
+  if (!proposal) {
+    throw new NotFoundError("Proposal not found");
+  }
+  const { order } = proposal;
+
+  // Dans les deux parcours, c'est toujours le client de la commande qui paie
+  if (order.clientId !== userId) {
+    throw new ForbiddenError("User is not the client of this order");
+  }
+  if (order.payment) {
+    throw new ConflictError("Order already has a payment");
+  }
+  if (proposal.status !== "pending") {
+    throw new ConflictError("Proposal is no longer pending");
+  }
+  if (order.status !== "searching") {
+    throw new ConflictError("Order is no longer available");
+  }
+  if (proposal.developer.availability !== "available") {
+    throw new ConflictError("Developer is not available");
+  }
+
+  const orderUrl = `${process.env.CLIENT_URL || "http://localhost:3000"}/orders/${order.id}`;
+
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    allowed_payment_method_types: ["card"],
+    payment_intent_data: { capture_method: "manual" }, // empreinte, sans débit
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: "eur",
+          unit_amount: proposal.priceHour * 100, // en centimes, forfait d'une heure
+          product_data: { name: order.title },
+        },
+      },
+    ],
+    metadata: { proposalId: String(proposal.id) }, // relu par le webhook
+    success_url: `${orderUrl}?payment=success`,
+    cancel_url: orderUrl,
+  });
+
+  res.status(201).json({ url: session.url });
 }

@@ -34,4 +34,8 @@ router.patch(
   proposalController.declineProposal,
 );
 
-router.post("/proposals/:id/checkout", isAuthenticated, proposalController.cardImprint);
+router.post(
+  "/proposals/:id/checkout",
+  isAuthenticated,
+  proposalController.createCheckout,
+);
