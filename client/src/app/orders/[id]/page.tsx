@@ -13,7 +13,7 @@ import {
   completeOrder,
   validateOrder,
   cancelOrder,
-  acceptProposal,
+  createCheckout,
   declineProposal,
   getOrderById,
   getOrderProposals,
@@ -224,25 +224,18 @@ function OrderContent() {
     }
   }
 
+  // Choisir un développeur, c'est payer : la commande démarre à la réception du webhook
   async function handleAccept(proposalId: number) {
     setAnsweringId(proposalId);
     setAnswerError("");
     try {
-      await acceptProposal(proposalId);
+      window.location.assign(await createCheckout(proposalId));
     } catch (err) {
-      console.error(err);
-      setAnswerError("Impossible d'accepter la proposition");
+      setAnswerError(
+        err instanceof Error ? err.message : "Impossible d'ouvrir le paiement",
+      );
+    } finally {
       setAnsweringId(null);
-      return;
-    }
-
-    // Acceptée : plus rien à choisir, et la commande a changé de statut
-    setProposals([]);
-    setAnsweringId(null);
-    try {
-      setOrder(await getOrderById(orderId));
-    } catch (err) {
-      console.error(err); // the acceptance did go through: don't show an acceptance error
     }
   }
 

@@ -318,3 +318,15 @@ PATCH {{api}}/offers/{{devProposalId}}/accept
 
 ### dev3 refuse sa propre proposition via /offers — attendu : 403 "Only the client can answer this proposal"
 PATCH {{api}}/offers/{{devProposalId}}/decline
+
+### Login dev1 (client) — attendu : 200
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev1@devlivery.test",
+  "password": "P@ssword123"
+}
+
+### Le client ouvre le paiement — attendu : 201 avec une url checkout.stripe.com
+POST {{api}}/proposals/{{devProposalId}}/checkout

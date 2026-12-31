@@ -8,11 +8,7 @@ import {
   ConflictError,
 } from "../lib/errors.ts";
 import { z } from "zod";
-import {
-  notifyUser,
-  notifyOrderUpdated,
-  notifyOpenOrdersUpdated,
-} from "../lib/notify.ts";
+import { notifyUser, notifyOrderUpdated } from "../lib/notify.ts";
 
 async function findPendingDevOffer(proposalId: number, userId: number) {
   const proposal = await prisma.proposal.findUnique({
@@ -71,96 +67,6 @@ export async function declineOffer(req: Request, res: Response) {
   });
   notifyOrderUpdated(proposal.orderId, [userId, proposal.developer.userId]);
   res.status(200).json({ message: "Proposal declined" });
-}
-
-export async function acceptOffer(req: Request, res: Response) {
-  const userId = req.session.userId;
-
-  if (!userId) {
-    throw new UnauthorizedError("User not authenticated");
-  }
-
-  const proposalIdSchema = z.object({
-    id: z.coerce.number().int().positive(),
-  });
-
-  const { id } = await proposalIdSchema.parseAsync(req.params);
-
-  const proposal = await findPendingDevOffer(id, userId);
-  if (!proposal.order.isOpen || proposal.order.status !== "searching") {
-    throw new ConflictError("Order is no longer open");
-  }
-
-  const declinedProposals = await prisma.$transaction(async (tx) => {
-    // Condition dans le where : si deux acceptations arrivent en même temps, une seule passe
-    const { count } = await tx.order.updateMany({
-      where: { id: proposal.orderId, isOpen: true, status: "searching" },
-      data: {
-        developerId: proposal.developerId,
-        status: "in_progress",
-        isOpen: false,
-        price: proposal.priceHour,
-        startedAt: new Date(),
-      },
-    });
-
-    if (count === 0) {
-      throw new ConflictError("Order is no longer open"); // annule la transaction
-    }
-
-    const developer = await tx.developerProfile.findUnique({
-      where: { id: proposal.developerId },
-    });
-    if (!developer || developer.availability !== "available") {
-      throw new ConflictError("Developer is not available");
-    }
-
-    // Le statut est revérifié au moment d'écrire : un refus peut être arrivé entre-temps.
-    const answer = await tx.proposal.updateMany({
-      where: { id: proposal.id, status: "pending" },
-      data: { status: "accepted", respondedAt: new Date() },
-    });
-    if (answer.count === 0)
-      throw new ConflictError("Proposal is no longer pending");
-
-    const others = await tx.proposal.findMany({
-      where: {
-        orderId: proposal.orderId,
-        status: "pending",
-        id: { not: proposal.id },
-      },
-      include: { developer: { select: { userId: true } } },
-    });
-    // Les autres propositions en attente sur cette commande sont refusées.
-    await tx.proposal.updateMany({
-      where: {
-        orderId: proposal.orderId,
-        status: "pending",
-        id: { not: proposal.id },
-      },
-      data: { status: "declined", respondedAt: new Date() },
-    });
-    return others;
-  });
-  for (const other of declinedProposals) {
-    await notifyUser(other.developer.userId, {
-      type: "order:status",
-      orderId: proposal.orderId,
-      text: `Un autre développeur a été choisi pour « ${proposal.order.title} »`,
-    });
-  }
-  await notifyUser(proposal.developer.userId, {
-    type: "order:status",
-    orderId: proposal.orderId,
-    text: `Votre proposition sur « ${proposal.order.title} » a été acceptée`,
-  });
-  notifyOrderUpdated(proposal.orderId, [
-    userId,
-    proposal.developer.userId,
-    ...declinedProposals.map((other) => other.developer.userId),
-  ]);
-  notifyOpenOrdersUpdated(proposal.orderId);
-  res.status(200).json({ message: "Proposal accepted" });
 }
 
 export async function directOffer(req: Request, res: Response) {
@@ -224,13 +130,7 @@ export async function directOffer(req: Request, res: Response) {
     throw new Error("Proposal was not created with the order");
   }
 
-  await notifyUser(developer.userId, {
-    type: "order:proposal",
-    orderId: order.id,
-    text: `Nouvelle demande directe : « ${order.title} » (${developer.priceHour} € / h)`,
-  });
-
-  notifyOrderUpdated(order.id, [clientId, developer.userId]);
+  notifyOrderUpdated(order.id, [clientId]);
   res.status(201).json({
     orderId: order.id,
     proposalId: proposal.id,

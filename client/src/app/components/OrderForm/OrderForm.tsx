@@ -9,6 +9,7 @@ import {
   createOrder,
   getAllStacks,
   getDevById,
+  createCheckout,
 } from "@/app/lib/api";
 import type { Stack } from "@/types/types";
 
@@ -73,11 +74,17 @@ export default function OrderForm({ developerId }: OrderFormProps) {
       };
 
       if (developerId !== undefined) {
-        // Demande directe: la commande est réservée à ce developpeur
+        // Demande directe : la commande est réservée à ce developpeur
         const directOffer = await createDirectOffer(developerId, orderData);
-        setCreatedOrderId(directOffer.orderId);
+        try {
+          window.location.assign(await createCheckout(directOffer.proposalId));
+        } catch {
+          // La commande existe déjà : ne pas laisser renvoyer le formulaire
+          router.push(`/orders/${directOffer.orderId}`);
+        }
+        return;
       } else {
-        // commande ouverte: visible par tous les développeurs
+        // commande ouverte : visible par tous les développeurs
         const order = await createOrder(orderData);
         setCreatedOrderId(order.id);
       }

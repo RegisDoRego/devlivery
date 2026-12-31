@@ -115,19 +115,6 @@ export async function getOrderProposals(id: number): Promise<Proposal[]> {
   return response.json();
 }
 
-export async function acceptProposal(id: number): Promise<void> {
-  const response = await fetch(`${API_URL}/proposals/${id}/accept`, {
-    method: "PATCH",
-    credentials: "include",
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      await apiErrorMessage(response, "Impossible d'accepter la proposition"),
-    );
-  }
-}
-
 export async function declineProposal(id: number): Promise<void> {
   const response = await fetch(`${API_URL}/proposals/${id}/decline`, {
     method: "PATCH",
@@ -450,4 +437,19 @@ export async function markAllNotificationsRead(): Promise<void> {
         "Impossible de marquer les notifications comme lues",
       ),
     );
+}
+
+export async function createCheckout(proposalId: number): Promise<string> {
+  const response = await fetch(`${API_URL}/proposals/${proposalId}/checkout`, {
+    method: "POST",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await apiErrorMessage(response, "Impossible d'ouvrir le paiement"),
+    );
+  }
+  const { url }: { url: string } = await response.json();
+  return url;
 }
