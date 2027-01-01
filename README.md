@@ -38,6 +38,8 @@ POSTGRES_USER=devlivery
 POSTGRES_PASSWORD=replace_me
 DATABASE_URL="postgresql://devlivery:replace_me@db:5432/devlivery"
 SESSION_SECRET=devlivery
+STRIPE_SECRET_KEY=your_key_here
+STRIPE_WEBHOOK_SECRET=your_webhook_secret_here
 ```
 
 `SESSION_SECRET` sert à signer le cookie de session. La valeur `devlivery` suffit en local. En production, il faut une valeur longue et aléatoire, par exemple générée avec `openssl rand -hex 32`, et différente de celle du développement.
@@ -286,7 +288,9 @@ La migration `20261112120000_remove_proposal_time_limit` rend `expires_at` facul
 - Le client peut annuler une commande uniquement lorsqu'elle est encore en recherche (`PATCH /api/orders/:id/cancel`). Les propositions en attente sont alors refusées.
 - Le développeur affecté termine le travail (`PATCH /api/orders/:id/complete`), puis le client valide (`PATCH /api/orders/:id/validate`).
 - Une commande clôturée reste consultable ; sa messagerie est en lecture seule.
-- Le paiement n'est pas intégré : clôturer une commande ne déclenche aucun débit.
+- Le paiement est fictif (mode test de Stripe) : chaque commande est un forfait d'une heure. Une empreinte est prise quand le client choisit un développeur, puis débitée quand il confirme la fin du travail.
+- Sans réponse du client, le débit est automatique 15 minutes après la lecture de la notification, ou 24 heures après la fin du travail.
+- En local, lancer `stripe listen --forward-to localhost:3001/api/webhooks/stripe` : sans ce relais, les paiements ne font pas avancer les commandes. La carte de test est `4242 4242 4242 4242`.
 
 Les pages de commandes et les tableaux de bord n'utilisent plus de rafraîchissement périodique.
 Le socket envoie `order:updated` aux personnes concernées après un changement, et `orders:open-updated` aux développeurs lorsque la liste publique change.
