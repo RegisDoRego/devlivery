@@ -426,9 +426,9 @@ export async function completeOrder(req: Request, res: Response) {
   }
 
   await notifyUser(order.clientId, {
-    type: "order:status",
+    type: "order:validation", // sa lecture lance le délai de 15 minutes
     orderId: order.id,
-    text: `« ${order.title} » est terminée, à vous de la valider`,
+    text: `« ${order.title} » est terminée. Sans réponse de votre part dans les 15 minutes, le paiement sera validé automatiquement`,
   });
 
   notifyOrderUpdated(order.id, [order.clientId, userId]);

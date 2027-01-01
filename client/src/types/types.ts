@@ -96,7 +96,7 @@ export type ClientOrder = {
 
 export type AppNotification = {
   id: number;
-  type: "message:new" | "order:status" | "order:proposal";
+  type: "message:new" | "order:status" | "order:proposal" | "order:validation";
   orderId: number;
   text: string;
   readAt: string | null;

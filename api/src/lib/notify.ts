@@ -2,7 +2,7 @@ import { io } from "../socket.ts";
 import { prisma } from "../models/index.ts";
 
 export type NotificationType =
-  "message:new" | "order:status" | "order:proposal";
+  "message:new" | "order:status" | "order:proposal" | "order:validation";
 
 export type NotificationInput = {
   type: NotificationType;

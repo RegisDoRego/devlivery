@@ -5,6 +5,7 @@ import { io } from "./socket.ts";
 import type { Request } from "express";
 import { sessionMiddleware } from "./middlewares/session.middleware.ts";
 import { registerMessageHandlers } from "./controllers/message.controller.ts";
+import { startOrderSweeper } from "./lib/order-sweeper.ts";
 
 export const httpServer = createServer(app);
 io.attach(httpServer);
@@ -42,4 +43,5 @@ const port = process.env.PORT || 3001;
 
 httpServer.listen(port, () => {
   console.log(`Server started on port ${port}`);
+  startOrderSweeper();
 });

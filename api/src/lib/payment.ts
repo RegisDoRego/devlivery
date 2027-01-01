@@ -9,8 +9,18 @@ export async function releaseHold(orderId: number) {
     const payment = await prisma.payment.findUnique({ where: { orderId } });
     if (payment?.status !== "authorized") return;
 
-    // Le statut passe à « released » à la réception du webhook payment_intent.canceled
-    await stripe.paymentIntents.cancel(payment.stripePaymentIntentId);
+    const intentId = payment.stripePaymentIntentId;
+    const intent = await stripe.paymentIntents.retrieve(intentId);
+    if (intent.status === "requires_capture") {
+      // Le statut passe à « released » à la réception du webhook payment_intent.canceled
+      await stripe.paymentIntents.cancel(intentId);
+    } else if (intent.status === "canceled") {
+      // Déjà libérée chez Stripe, mais le webhook n'est jamais arrivé
+      await prisma.payment.updateMany({
+        where: { id: payment.id, status: "authorized" },
+        data: { status: "released" },
+      });
+    }
   } catch (error) {
     // La commande est déjà annulée : un échec chez Stripe ne doit pas renvoyer une 500
     console.error(`Failed to release the hold of order ${orderId}`, error);
