@@ -1,5 +1,6 @@
 # Offres directes : un client envoie une commande réservée à un développeur,
-# qui l'accepte ou la refuse. Aucun délai de réponse ni expiration.
+# qui l'accepte ou la refuse. Aucun délai de réponse.
+# Le développeur ne voit l'offre et ne peut l'accepter qu'une fois payée par le client.
 #
 # Comptes du seed (mot de passe commun P@ssword123) :
 # - client : dev1@devlivery.test (profil 1, joue ici le rôle du client)
@@ -171,12 +172,19 @@ Content-Type: application/json
 ### Le client consulte la commande réservée — attendu : 200, status "searching", isOpen false, developerId null
 GET {{api}}/orders/{{acceptOrderId}}
 
-### Le client accepte sa propre offre via la route client — attendu : 403 "Only the developer can answer this proposal"
-PATCH {{api}}/proposals/{{acceptOfferId}}/accept
+### Le client refuse sa propre offre via la route client — attendu : 403 "Only the developer can answer this proposal"
+PATCH {{api}}/proposals/{{acceptOfferId}}/decline
 
 ### Le client accepte l'offre via la route développeur — attendu : 403 "User cannot answer this proposal"
 # dev1 a un profil développeur, donc isDeveloper laisse passer et c'est findPendingOffer qui refuse.
 PATCH {{api}}/offers/{{acceptOfferId}}/accept
+
+### Le client paie l'offre à accepter — attendu : 201 avec une url checkout.stripe.com
+# L'offre à refuser reste volontairement impayée (voir section 3).
+# PUIS PAUSE : ouvrir l'url reçue dans le navigateur et payer avec la carte de test 4242 4242 4242 4242
+# (date future, CVC quelconque). « stripe listen --forward-to localhost:3001/api/webhooks/stripe »
+# doit tourner : c'est le webhook qui fait avancer la commande.
+POST {{api}}/proposals/{{acceptOfferId}}/checkout
 
 # ─── 2. UN AUTRE DÉVELOPPEUR ───
 
@@ -224,10 +232,16 @@ PATCH {{api}}/offers/abc/accept
 ### Offre inexistante — attendu : 404 "Proposal not found"
 PATCH {{api}}/offers/999999/accept
 
-### dev3 consulte la demande avant de répondre — attendu : 200, canChat false
+### dev3 consulte l'offre impayée — attendu : 403
+GET {{api}}/orders/{{declineOrderId}}
+
+### dev3 accepte l'offre impayée — attendu : 409 "Order has not been paid"
+PATCH {{api}}/offers/{{declineOfferId}}/accept
+
+### dev3 consulte l'offre payée avant de répondre — attendu : 200, canChat false
 GET {{api}}/orders/{{acceptOrderId}}
 
-### dev3 accepte l'offre — attendu : 200 "Offer accepted"
+### dev3 accepte l'offre payée — attendu : 200 "Offer accepted"
 PATCH {{api}}/offers/{{acceptOfferId}}/accept
 
 ### dev3 accepte une seconde fois — attendu : 409 "Proposal is no longer pending"

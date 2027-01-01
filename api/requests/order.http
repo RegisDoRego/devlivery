@@ -274,8 +274,20 @@ Content-Type: application/json
 ### Proposition de Dev18 sur la commande de Léa
 POST http://localhost:3001/api/orders/1/propose
 
-### Léa accepte la proposition
-PATCH http://localhost:3001/api/proposals/1/accept
+### Login Léa
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "lea.test@example.com",
+  "password": "Test1234!"
+}
+
+### Léa paie pour retenir Dev18 — attendu : 201 avec une url checkout.stripe.com
+# PUIS PAUSE : ouvrir l'url reçue dans le navigateur et payer avec la carte de test 4242 4242 4242 4242
+# (date future, CVC quelconque). « stripe listen --forward-to localhost:3001/api/webhooks/stripe »
+# doit tourner : c'est le webhook qui fait avancer la commande.
+POST http://localhost:3001/api/proposals/1/checkout
 
 
 # =================== CYCLE DE VIE D'UNE COMMANDE ===================
@@ -353,7 +365,7 @@ PATCH http://localhost:3001/api/orders/{{orderId}}/complete
 ### Francine valide la commande d'Hippolyte — attendu : 403 "User is not the client of this order"
 PATCH http://localhost:3001/api/orders/{{orderId}}/validate
 
-# ─── 3. HIPPOLYTE RETIENT FRANCINE (acceptOffer) ───
+# ─── 3. HIPPOLYTE RETIENT FRANCINE EN PAYANT (createCheckout) ───
 
 ### Login Hippolyte (client) — attendu : 200
 POST http://localhost:3001/api/auth/login
@@ -371,8 +383,14 @@ GET http://localhost:3001/api/orders/{{orderId}}/proposals
   client.global.set("proposalId", response.body[0].id);
 %}
 
-### Hippolyte accepte la proposition de Francine — attendu : 200 "Proposal accepted", commande "in_progress"
-PATCH http://localhost:3001/api/proposals/{{proposalId}}/accept
+### Hippolyte ouvre le paiement — attendu : 201 avec une url checkout.stripe.com
+# PUIS PAUSE : ouvrir l'url reçue dans le navigateur et payer avec la carte de test 4242 4242 4242 4242
+# (date future, CVC quelconque). « stripe listen --forward-to localhost:3001/api/webhooks/stripe »
+# doit tourner : c'est le webhook qui fait avancer la commande.
+POST http://localhost:3001/api/proposals/{{proposalId}}/checkout
+
+### Hippolyte consulte la commande payée — attendu : 200, status "in_progress"
+GET http://localhost:3001/api/orders/{{orderId}}
 
 ### Hippolyte signale la commande terminée à la place de Francine — attendu : 403 "User is not the developer of this order"
 PATCH http://localhost:3001/api/orders/{{orderId}}/complete
