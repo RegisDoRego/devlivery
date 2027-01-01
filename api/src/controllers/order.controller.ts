@@ -14,7 +14,7 @@ import {
 } from "../lib/notify.ts";
 import { canAccessOrder, READ_STATUSES } from "./message.controller.ts";
 import { throws } from "node:assert";
-import { releaseHold } from "../lib/payment.ts";
+import { releaseHold, confirmOrder } from "../lib/payment.ts";
 
 export async function createOrder(req: Request, res: Response) {
   // 1.QUI? L'utilisateur connecté
@@ -461,12 +461,8 @@ export async function validateOrder(req: Request, res: Response) {
     throw new ForbiddenError("User is not the client of this order");
   }
 
-  const { count } = await prisma.order.updateMany({
-    where: { id: order.id, status: "awaiting_validation" },
-    data: { status: "closed", completedAt: new Date() },
-  });
-
-  if (count === 0) {
+  // Débite l'empreinte, puis clôture la commande
+  if (!(await confirmOrder(order.id))) {
     throw new ConflictError("Order is not awaiting validation");
   }
 
