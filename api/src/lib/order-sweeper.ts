@@ -9,6 +9,13 @@ const SWEEP_INTERVAL_MS = MINUTE / 2;
 
 const ago = (ms: number) => new Date(Date.now() - ms);
 
+// Moment de la validation automatique : 24 h après la livraison, ou 15 min après la lecture si c'est plus tôt
+export function getAutoConfirmAt(deliveredAt: Date, readAt: Date | null) {
+  const afterDelivery = deliveredAt.getTime() + DELIVERY_DELAY_MS;
+  if (!readAt) return new Date(afterDelivery);
+  return new Date(Math.min(afterDelivery, readAt.getTime() + READ_DELAY_MS));
+}
+
 // Valide à la place du client les commandes dont le délai est écoulé
 export async function confirmExpiredOrders() {
   const orders = await prisma.order.findMany({

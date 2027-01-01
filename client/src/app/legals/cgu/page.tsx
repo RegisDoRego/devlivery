@@ -139,9 +139,10 @@ export default function CguPage() {
           personnel.
         </p>
         <p>
-          Les tarifs horaires renseignés sur les profils sont uniquement
-          indicatifs dans le cadre de cette démonstration. Ils ne donnent lieu à
-          aucune facturation sur DevLivery.
+          Chaque commande est un forfait d&apos;une heure, au tarif horaire du
+          développeur. Les paiements sont fictifs : ils passent par le mode test
+          de Stripe, aucune somme réelle n&apos;est débitée ni versée. Ne
+          saisissez jamais une vraie carte bancaire.
         </p>
       </section>
 

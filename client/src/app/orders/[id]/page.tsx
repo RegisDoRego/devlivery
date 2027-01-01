@@ -1,7 +1,7 @@
 "use client";
 import style from "./view.module.css";
 import { Suspense, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import Chat from "../../components/Chat/Chat";
 import {
   AppNotification,
@@ -24,6 +24,7 @@ import {
 import { getAuthenticatedUser } from "@/app/lib/auth";
 import { socket } from "@/app/lib/socket";
 import { formatPrice } from "@/app/lib/format";
+import ConfirmCountdown from "../../components/ConfirmCountdown/ConfirmCountdown";
 
 // Libellé de l'étape selon le statut de la commande
 const STEPS = {
@@ -44,6 +45,7 @@ export default function ViewOrder() {
 
 function OrderContent() {
   const { id } = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
   const [order, setOrder] = useState<Orders | null>(null);
   const [error, setError] = useState("");
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
@@ -81,6 +83,8 @@ function OrderContent() {
     // Un développeur qui consulte une commande publique doit aussi la voir disparaître.
     socket.on("orders:open-updated", onOrderUpdated);
     socket.on("developer:updated", loadOrder);
+    // Lire la notification de fin de travail raccourcit le délai de validation
+    socket.on("notifications:updated", loadOrder);
     socket.on("connect", loadOrder);
     window.addEventListener("focus", loadOrder);
     loadOrder();
@@ -88,6 +92,7 @@ function OrderContent() {
       socket.off("order:updated", onOrderUpdated);
       socket.off("orders:open-updated", onOrderUpdated);
       socket.off("developer:updated", loadOrder);
+      socket.off("notifications:updated", loadOrder);
       socket.off("connect", loadOrder);
       window.removeEventListener("focus", loadOrder);
     };
@@ -150,6 +155,17 @@ function OrderContent() {
     canChat,
     canPropose,
   } = order;
+
+  const { unpaidProposal } = order;
+  // Retour de Stripe : le webhook peut arriver quelques secondes après le client
+  const isPaymentPending =
+    searchParams.get("payment") === "success" &&
+    order.canCancel &&
+    (order.isOpen || Boolean(unpaidProposal));
+  const isPaying =
+    !isPaymentPending &&
+    status === "searching" &&
+    (proposals.length > 0 || Boolean(unpaidProposal));
 
   const isUnavailable = user?.availability === "unavailable";
   const showUnavailableButton =
@@ -264,6 +280,13 @@ function OrderContent() {
             order.cancelReason === "no_developer" && (
               <p> · Le développeur a refusé la proposition.</p>
             )}
+          {order.status === "cancelled" &&
+            order.cancelReason === "payment_failed" && (
+              <p> · Le paiement a expiré.</p>
+            )}
+          {order.price && (
+            <p>Forfait d&apos;une heure : {formatPrice(order.price)} €</p>
+          )}
           {(canPropose ||
             order.hasPendingProposal ||
             showUnavailableButton) && (
@@ -301,7 +324,28 @@ function OrderContent() {
           {proposalStatus === "error" && (
             <p role="alert">Impossible d&apos;envoyer la proposition</p>
           )}
-          {status === "searching" &&
+          {isPaymentPending && (
+            <p role="status">Paiement reçu, mise à jour de la commande…</p>
+          )}
+          {!isPaymentPending && unpaidProposal && (
+            <>
+              <p>
+                Le développeur recevra votre demande une fois le paiement
+                effectué.
+              </p>
+              <button
+                className={style.button}
+                onClick={() => handleAccept(unpaidProposal.id)}
+                disabled={answeringId !== null}
+              >
+                {answeringId !== null
+                  ? "…"
+                  : `Finaliser le paiement · ${formatPrice(unpaidProposal.priceHour)} €`}
+              </button>
+            </>
+          )}
+          {!isPaymentPending &&
+            status === "searching" &&
             proposals.map((proposal) => (
               <div key={proposal.id}>
                 <p>{proposal.developerName} se propose</p>
@@ -313,7 +357,7 @@ function OrderContent() {
                 >
                   {answeringId === proposal.id
                     ? "…"
-                    : `Accepter ${formatPrice(proposal.priceHour)} € / h`}
+                    : `Accepter et payer ${formatPrice(proposal.priceHour)} €`}
                 </button>
 
                 <button
@@ -325,7 +369,14 @@ function OrderContent() {
                 </button>
               </div>
             ))}
-          {answerError && <p>{answerError}</p>}
+          {isPaying && (
+            <p className={style.paymentNotice}>
+              Forfait d&apos;une heure, débité seulement quand vous confirmez la
+              fin du travail. Paiement fictif : utilisez la carte de test 4242
+              4242 4242 4242.
+            </p>
+          )}
+          {answerError && <p role="alert">{answerError}</p>}
           {order.canComplete && (
             <button
               className={style.button}
@@ -336,13 +387,18 @@ function OrderContent() {
             </button>
           )}
           {order.canValidate && (
-            <button
-              className={style.button}
-              disabled={isUpdating}
-              onClick={() => handleOrderAction("validate")}
-            >
-              Valider le travail terminé
-            </button>
+            <>
+              {order.autoConfirmAt && (
+                <ConfirmCountdown autoConfirmAt={order.autoConfirmAt} />
+              )}
+              <button
+                className={style.button}
+                disabled={isUpdating}
+                onClick={() => handleOrderAction("validate")}
+              >
+                Confirmer le paiement
+              </button>
+            </>
           )}
           {order.canCancel && (
             <button

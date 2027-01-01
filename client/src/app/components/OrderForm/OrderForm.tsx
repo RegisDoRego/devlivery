@@ -102,7 +102,9 @@ export default function OrderForm({ developerId }: OrderFormProps) {
   };
 
   const submitLabel =
-    developerId !== undefined ? "Envoyer la demande" : "Publier la commande";
+    developerId !== undefined
+      ? "Payer et envoyer la demande"
+      : "Publier la commande";
   // Après l'envoi : message de confirmation, puis redirection vers la commande
   if (createdOrderId !== null) {
     return (
@@ -174,10 +176,16 @@ export default function OrderForm({ developerId }: OrderFormProps) {
       <div className={style.conditions}>
         <h3>Tarif et suivi</h3>
         <p>
-          Chaque développeur fixe son tarif horaire. Le développeur indique
-          quand le travail est terminé, puis vous le validez pour clôturer la
-          commande. Aucun paiement n'est effectué dans l'application pour le
-          moment.
+          Chaque commande est un forfait d&apos;une heure, au tarif du
+          développeur choisi. La somme est réservée sur votre carte quand vous
+          choisissez le développeur, puis débitée quand vous confirmez la fin du
+          travail. Sans réponse de votre part, elle l&apos;est automatiquement
+          15 minutes après lecture de la notification, ou au plus tard 24 heures
+          après la fin du travail.
+        </p>
+        <p>
+          Paiement fictif : aucune somme réelle n&apos;est débitée. Utilisez la
+          carte de test 4242 4242 4242 4242.
         </p>
       </div>
 

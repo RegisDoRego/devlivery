@@ -112,3 +112,9 @@
   color: #b91c1c;
   font-size: 0.9rem;
 }
+
+/* Conditions du paiement, sous les boutons qui ouvrent Stripe */
+.orderCard .paymentNotice {
+  font-size: 0.9rem;
+  color: var(--slate-600);
+}

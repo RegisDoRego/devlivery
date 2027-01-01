@@ -15,6 +15,7 @@ import {
 import { canAccessOrder, READ_STATUSES } from "./message.controller.ts";
 import { throws } from "node:assert";
 import { releaseHold, confirmOrder } from "../lib/payment.ts";
+import { getAutoConfirmAt } from "../lib/order-sweeper.ts";
 
 export async function createOrder(req: Request, res: Response) {
   // 1.QUI? L'utilisateur connecté
@@ -131,6 +132,7 @@ export async function getMyOrders(req: Request, res: Response) {
     },
     include: {
       stack: true,
+      payment: { select: { status: true } },
       developer: {
         select: {
           user: {
@@ -243,6 +245,32 @@ export async function getOrderById(req: Request, res: Response) {
   const canValidate = isClient && orderById.status === "awaiting_validation";
   const canCancel = isClient && orderById.status === "searching";
 
+  // Demande directe dont le paiement a été abandonné : le client peut le reprendre
+  const unpaidProposal = canCancel
+    ? await prisma.proposal.findFirst({
+        where: {
+          orderId: id,
+          initiatedBy: "client",
+          status: "pending",
+          order: { payment: null },
+        },
+        select: { id: true, priceHour: true },
+      })
+    : null;
+
+  // Compte à rebours affiché au client
+  let autoConfirmAt: Date | null = null;
+  if (canValidate && orderById.deliveredAt) {
+    const notification = await prisma.notification.findFirst({
+      where: { orderId: id, type: "order:validation" },
+      select: { readAt: true },
+    });
+    autoConfirmAt = getAutoConfirmAt(
+      orderById.deliveredAt,
+      notification?.readAt ?? null,
+    );
+  }
+
   // Les propositions servent à contrôler l'accès ; la liste a sa propre route.
   const { proposals, ...order } = orderById;
   res.status(200).json({
@@ -253,6 +281,8 @@ export async function getOrderById(req: Request, res: Response) {
     canComplete,
     canValidate,
     canCancel,
+    unpaidProposal,
+    autoConfirmAt,
   });
 }
 
