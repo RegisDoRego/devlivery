@@ -9,6 +9,7 @@ import {
 } from "../lib/errors.ts";
 import { z } from "zod";
 import { notifyUser, notifyOrderUpdated } from "../lib/notify.ts";
+import { releaseHold } from "../lib/payment.ts";
 
 async function findPendingDevOffer(proposalId: number, userId: number) {
   const proposal = await prisma.proposal.findUnique({
@@ -208,6 +209,14 @@ export async function acceptProposal(req: Request, res: Response) {
       throw new ConflictError("Order is no longer available"); // annule la transaction
     }
 
+    // Pas d'empreinte, pas de travail : le client doit avoir payé
+    const payment = await tx.payment.findUnique({
+      where: { orderId: proposal.orderId },
+    });
+    if (payment?.status !== "authorized") {
+      throw new ConflictError("Order has not been paid");
+    }
+
     const developer = await tx.developerProfile.findUnique({
       where: { id: proposal.developerId },
     });
@@ -268,6 +277,8 @@ export async function declineProposal(req: Request, res: Response) {
     if (answer.count === 0)
       throw new ConflictError("Proposal is no longer pending");
   });
+
+  await releaseHold(proposal.orderId);
 
   await notifyUser(proposal.order.clientId, {
     type: "order:status",

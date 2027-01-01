@@ -14,6 +14,7 @@ import {
 } from "../lib/notify.ts";
 import { canAccessOrder, READ_STATUSES } from "./message.controller.ts";
 import { throws } from "node:assert";
+import { releaseHold } from "../lib/payment.ts";
 
 export async function createOrder(req: Request, res: Response) {
   // 1.QUI? L'utilisateur connecté
@@ -160,14 +161,14 @@ export async function getMyOrders(req: Request, res: Response) {
 }
 
 export async function getOrderById(req: Request, res: Response) {
-  // Qui? L'utilisateur connecté
+  // Qui ? L'utilisateur connecté
   const userId = req.session.userId;
 
   if (!userId) {
     throw new UnauthorizedError("User not authenticated");
   }
 
-  // Quoi? L'id de la commande à valider
+  // Quoi ? L'id de la commande à valider
   const orderByIdSchema = z.object({
     id: z.coerce.number().int().positive(),
   });
@@ -183,6 +184,7 @@ export async function getOrderById(req: Request, res: Response) {
         where: {
           initiatedBy: "client",
           status: "pending",
+          order: { payment: { status: "authorized" } }, // demande directe payée
         },
       },
       stack: true,
@@ -496,7 +498,7 @@ export async function cancelOrder(req: Request, res: Response) {
   if (order.clientId !== userId)
     throw new ForbiddenError("User is not the client of this order");
 
-  const proposals = await prisma.$transaction(async (tx) => {
+  const informedProposals = await prisma.$transaction(async (tx) => {
     const { count } = await tx.order.updateMany({
       where: { id, status: "searching" },
       data: {
@@ -515,9 +517,12 @@ export async function cancelOrder(req: Request, res: Response) {
       where: { orderId: id, status: "pending" },
       data: { status: "declined", respondedAt: new Date() },
     });
-    return pending;
+    // Demande directe non payée : le développeur n'est jamais alerté
+    const payment = await tx.payment.findUnique({ where: { orderId: id } });
+    return order.isOpen || payment ? pending : [];
   });
-  for (const proposal of proposals) {
+  await releaseHold(id);
+  for (const proposal of informedProposals) {
     await notifyUser(proposal.developer.userId, {
       type: "order:status",
       orderId: id,
@@ -526,7 +531,7 @@ export async function cancelOrder(req: Request, res: Response) {
   }
   notifyOrderUpdated(id, [
     userId,
-    ...proposals.map((proposal) => proposal.developer.userId),
+    ...informedProposals.map((proposal) => proposal.developer.userId),
   ]);
   if (order.isOpen) notifyOpenOrdersUpdated(id);
   res.status(200).json({ message: "Order cancelled" });

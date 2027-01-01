@@ -243,7 +243,12 @@ export async function getMyDeveloperOrders(req: Request, res: Response) {
           developerId: profile.id,
           status: { in: ["in_progress", "awaiting_validation", "closed"] },
         },
-        { status: "searching", proposals: { some: pendingMine } },
+        {
+          status: "searching",
+          proposals: { some: pendingMine },
+          // Une demande directe n'apparaît qu'une fois payée
+          OR: [{ isOpen: true }, { payment: { status: "authorized" } }],
+        },
       ],
     },
     include: {
