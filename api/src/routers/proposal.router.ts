@@ -6,11 +6,6 @@ import { isDeveloper } from "../middlewares/is-developer.middleware.ts";
 export const router: Router = Router();
 
 router.patch(
-  "/proposals/:id/accept",
-  isAuthenticated,
-  proposalController.acceptOffer,
-);
-router.patch(
   "/proposals/:id/decline",
   isAuthenticated,
   proposalController.declineOffer,
@@ -21,6 +16,7 @@ router.post(
   isAuthenticated,
   proposalController.directOffer,
 );
+
 router.patch(
   "/offers/:id/accept",
   isAuthenticated,
@@ -32,4 +28,10 @@ router.patch(
   isAuthenticated,
   isDeveloper,
   proposalController.declineProposal,
+);
+
+router.post(
+  "/proposals/:id/checkout",
+  isAuthenticated,
+  proposalController.createCheckout,
 );

@@ -34,6 +34,10 @@ export type Client = {
 export type OrderStatus =
   "searching" | "in_progress" | "awaiting_validation" | "closed" | "cancelled";
 
+// Motifs d'annulation, comme l'enum CancelReason de Prisma
+export type CancelReason =
+  "client_cancelled" | "no_developer" | "payment_failed";
+
 export type Orders = {
   id: number;
   title: string;
@@ -48,7 +52,10 @@ export type Orders = {
   canCancel?: boolean;
   canChat?: boolean; // envoyé seulement par GET /orders/:id
   canPropose?: boolean;
-  cancelReason: "client_cancelled" | "no_developer" | null;
+  unpaidProposal?: { id: number; priceHour: number } | null; // demande directe à payer
+  autoConfirmAt?: string | null; // validation automatique, pour le client seulement
+  price: string | null; // Decimal Prisma, envoyé en texte ; fixé au démarrage
+  cancelReason: CancelReason | null;
   isOpen: boolean;
 };
 
@@ -91,12 +98,13 @@ export type ClientOrder = {
   stack: Stack;
   developer: { user: { firstname: string; lastname: string } } | null;
   _count: { proposals: number }; // propositions en attente
-  cancelReason: "client_cancelled" | "no_developer" | null;
+  cancelReason: CancelReason | null;
+  payment: { status: "authorized" | "captured" | "released" | "failed" } | null;
 };
 
 export type AppNotification = {
   id: number;
-  type: "message:new" | "order:status" | "order:proposal";
+  type: "message:new" | "order:status" | "order:proposal" | "order:validation";
   orderId: number;
   text: string;
   readAt: string | null;

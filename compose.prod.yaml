@@ -26,6 +26,8 @@ services:
       DATABASE_URL: ${DATABASE_URL}
       CLIENT_URL: ${CLIENT_URL}
       SESSION_SECRET: ${SESSION_SECRET}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
     depends_on:
       db:
         condition: service_healthy   # attend que la base soit prête avant de lancer les migrations

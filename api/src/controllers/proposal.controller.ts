@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { stripe } from "../lib/stripe.ts";
 import { prisma } from "../models/index.ts";
 import {
   NotFoundError,
@@ -7,11 +8,8 @@ import {
   ConflictError,
 } from "../lib/errors.ts";
 import { z } from "zod";
-import {
-  notifyUser,
-  notifyOrderUpdated,
-  notifyOpenOrdersUpdated,
-} from "../lib/notify.ts";
+import { notifyUser, notifyOrderUpdated } from "../lib/notify.ts";
+import { releaseHold } from "../lib/payment.ts";
 
 async function findPendingDevOffer(proposalId: number, userId: number) {
   const proposal = await prisma.proposal.findUnique({
@@ -70,96 +68,6 @@ export async function declineOffer(req: Request, res: Response) {
   });
   notifyOrderUpdated(proposal.orderId, [userId, proposal.developer.userId]);
   res.status(200).json({ message: "Proposal declined" });
-}
-
-export async function acceptOffer(req: Request, res: Response) {
-  const userId = req.session.userId;
-
-  if (!userId) {
-    throw new UnauthorizedError("User not authenticated");
-  }
-
-  const proposalIdSchema = z.object({
-    id: z.coerce.number().int().positive(),
-  });
-
-  const { id } = await proposalIdSchema.parseAsync(req.params);
-
-  const proposal = await findPendingDevOffer(id, userId);
-  if (!proposal.order.isOpen || proposal.order.status !== "searching") {
-    throw new ConflictError("Order is no longer open");
-  }
-
-  const declinedProposals = await prisma.$transaction(async (tx) => {
-    // Condition dans le where : si deux acceptations arrivent en même temps, une seule passe
-    const { count } = await tx.order.updateMany({
-      where: { id: proposal.orderId, isOpen: true, status: "searching" },
-      data: {
-        developerId: proposal.developerId,
-        status: "in_progress",
-        isOpen: false,
-        price: proposal.priceHour,
-        startedAt: new Date(),
-      },
-    });
-
-    if (count === 0) {
-      throw new ConflictError("Order is no longer open"); // annule la transaction
-    }
-
-    const developer = await tx.developerProfile.findUnique({
-      where: { id: proposal.developerId },
-    });
-    if (!developer || developer.availability !== "available") {
-      throw new ConflictError("Developer is not available");
-    }
-
-    // Le statut est revérifié au moment d'écrire : un refus peut être arrivé entre-temps.
-    const answer = await tx.proposal.updateMany({
-      where: { id: proposal.id, status: "pending" },
-      data: { status: "accepted", respondedAt: new Date() },
-    });
-    if (answer.count === 0)
-      throw new ConflictError("Proposal is no longer pending");
-
-    const others = await tx.proposal.findMany({
-      where: {
-        orderId: proposal.orderId,
-        status: "pending",
-        id: { not: proposal.id },
-      },
-      include: { developer: { select: { userId: true } } },
-    });
-    // Les autres propositions en attente sur cette commande sont refusées.
-    await tx.proposal.updateMany({
-      where: {
-        orderId: proposal.orderId,
-        status: "pending",
-        id: { not: proposal.id },
-      },
-      data: { status: "declined", respondedAt: new Date() },
-    });
-    return others;
-  });
-  for (const other of declinedProposals) {
-    await notifyUser(other.developer.userId, {
-      type: "order:status",
-      orderId: proposal.orderId,
-      text: `Un autre développeur a été choisi pour « ${proposal.order.title} »`,
-    });
-  }
-  await notifyUser(proposal.developer.userId, {
-    type: "order:status",
-    orderId: proposal.orderId,
-    text: `Votre proposition sur « ${proposal.order.title} » a été acceptée`,
-  });
-  notifyOrderUpdated(proposal.orderId, [
-    userId,
-    proposal.developer.userId,
-    ...declinedProposals.map((other) => other.developer.userId),
-  ]);
-  notifyOpenOrdersUpdated(proposal.orderId);
-  res.status(200).json({ message: "Proposal accepted" });
 }
 
 export async function directOffer(req: Request, res: Response) {
@@ -223,13 +131,7 @@ export async function directOffer(req: Request, res: Response) {
     throw new Error("Proposal was not created with the order");
   }
 
-  await notifyUser(developer.userId, {
-    type: "order:proposal",
-    orderId: order.id,
-    text: `Nouvelle demande directe : « ${order.title} » (${developer.priceHour} € / h)`,
-  });
-
-  notifyOrderUpdated(order.id, [clientId, developer.userId]);
+  notifyOrderUpdated(order.id, [clientId]);
   res.status(201).json({
     orderId: order.id,
     proposalId: proposal.id,
@@ -307,6 +209,14 @@ export async function acceptProposal(req: Request, res: Response) {
       throw new ConflictError("Order is no longer available"); // annule la transaction
     }
 
+    // Pas d'empreinte, pas de travail : le client doit avoir payé
+    const payment = await tx.payment.findUnique({
+      where: { orderId: proposal.orderId },
+    });
+    if (payment?.status !== "authorized") {
+      throw new ConflictError("Order has not been paid");
+    }
+
     const developer = await tx.developerProfile.findUnique({
       where: { id: proposal.developerId },
     });
@@ -368,6 +278,8 @@ export async function declineProposal(req: Request, res: Response) {
       throw new ConflictError("Proposal is no longer pending");
   });
 
+  await releaseHold(proposal.orderId);
+
   await notifyUser(proposal.order.clientId, {
     type: "order:status",
     orderId: proposal.orderId,
@@ -376,4 +288,70 @@ export async function declineProposal(req: Request, res: Response) {
 
   notifyOrderUpdated(proposal.orderId, [proposal.order.clientId, userId]);
   res.status(200).json({ message: "Offer declined" });
+}
+
+// Crée la page de paiement Stripe : l'empreinte n'est enregistrée qu'à la réception du webhook
+export async function createCheckout(req: Request, res: Response) {
+  const userId = req.session.userId;
+
+  if (!userId) {
+    throw new UnauthorizedError("User not authenticated");
+  }
+
+  const { id } = await z
+    .object({ id: z.coerce.number().int().positive() })
+    .parseAsync(req.params);
+
+  const proposal = await prisma.proposal.findUnique({
+    where: { id },
+    include: {
+      order: { include: { payment: true } },
+      developer: { select: { availability: true } },
+    },
+  });
+
+  if (!proposal) {
+    throw new NotFoundError("Proposal not found");
+  }
+  const { order } = proposal;
+
+  // Dans les deux parcours, c'est toujours le client de la commande qui paie
+  if (order.clientId !== userId) {
+    throw new ForbiddenError("User is not the client of this order");
+  }
+  if (order.payment) {
+    throw new ConflictError("Order already has a payment");
+  }
+  if (proposal.status !== "pending") {
+    throw new ConflictError("Proposal is no longer pending");
+  }
+  if (order.status !== "searching") {
+    throw new ConflictError("Order is no longer available");
+  }
+  if (proposal.developer.availability !== "available") {
+    throw new ConflictError("Developer is not available");
+  }
+
+  const orderUrl = `${process.env.CLIENT_URL || "http://localhost:3000"}/orders/${order.id}`;
+
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    allowed_payment_method_types: ["card"],
+    payment_intent_data: { capture_method: "manual" }, // empreinte, sans débit
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: "eur",
+          unit_amount: proposal.priceHour * 100, // en centimes, forfait d'une heure
+          product_data: { name: order.title },
+        },
+      },
+    ],
+    metadata: { proposalId: String(proposal.id) }, // relu par le webhook
+    success_url: `${orderUrl}?payment=success`,
+    cancel_url: orderUrl,
+  });
+
+  res.status(201).json({ url: session.url });
 }

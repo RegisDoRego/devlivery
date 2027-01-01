@@ -21,6 +21,9 @@ function statusClass(status: OrderStatus) {
 // Pas de tarif ici : il est affiché sur la page de la commande.
 function OrderItem({ order }: { order: ClientOrder }) {
   const developer = order.developer?.user;
+  // Demande directe dont le paiement a été abandonné
+  const isUnpaid =
+    order.status === "searching" && !order.isOpen && !order.payment;
 
   return (
     <li className={style.order}>
@@ -48,7 +51,7 @@ function OrderItem({ order }: { order: ClientOrder }) {
         </ul>
       </div>
       <span className={`${style.status} ${statusClass(order.status)}`}>
-        {formatStatus(order.status)}
+        {isUnpaid ? "Paiement à finaliser" : formatStatus(order.status)}
       </span>
       {order.status === "searching" && order._count.proposals > 0 && (
         <span className={`${style.status} ${style.paid}`}>
@@ -56,7 +59,11 @@ function OrderItem({ order }: { order: ClientOrder }) {
         </span>
       )}
       <Link href={`/orders/${order.id}`} className={style.action}>
-        {order.status === "awaiting_validation" ? "Valider" : "Voir"}
+        {isUnpaid
+          ? "Payer"
+          : order.status === "awaiting_validation"
+            ? "Confirmer"
+            : "Voir"}
       </Link>
     </li>
   );

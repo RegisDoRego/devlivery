@@ -14,6 +14,8 @@ import {
 } from "../lib/notify.ts";
 import { canAccessOrder, READ_STATUSES } from "./message.controller.ts";
 import { throws } from "node:assert";
+import { releaseHold, confirmOrder } from "../lib/payment.ts";
+import { getAutoConfirmAt } from "../lib/order-sweeper.ts";
 
 export async function createOrder(req: Request, res: Response) {
   // 1.QUI? L'utilisateur connecté
@@ -130,6 +132,7 @@ export async function getMyOrders(req: Request, res: Response) {
     },
     include: {
       stack: true,
+      payment: { select: { status: true } },
       developer: {
         select: {
           user: {
@@ -160,14 +163,14 @@ export async function getMyOrders(req: Request, res: Response) {
 }
 
 export async function getOrderById(req: Request, res: Response) {
-  // Qui? L'utilisateur connecté
+  // Qui ? L'utilisateur connecté
   const userId = req.session.userId;
 
   if (!userId) {
     throw new UnauthorizedError("User not authenticated");
   }
 
-  // Quoi? L'id de la commande à valider
+  // Quoi ? L'id de la commande à valider
   const orderByIdSchema = z.object({
     id: z.coerce.number().int().positive(),
   });
@@ -183,6 +186,7 @@ export async function getOrderById(req: Request, res: Response) {
         where: {
           initiatedBy: "client",
           status: "pending",
+          order: { payment: { status: "authorized" } }, // demande directe payée
         },
       },
       stack: true,
@@ -241,6 +245,32 @@ export async function getOrderById(req: Request, res: Response) {
   const canValidate = isClient && orderById.status === "awaiting_validation";
   const canCancel = isClient && orderById.status === "searching";
 
+  // Demande directe dont le paiement a été abandonné : le client peut le reprendre
+  const unpaidProposal = canCancel
+    ? await prisma.proposal.findFirst({
+        where: {
+          orderId: id,
+          initiatedBy: "client",
+          status: "pending",
+          order: { payment: null },
+        },
+        select: { id: true, priceHour: true },
+      })
+    : null;
+
+  // Compte à rebours affiché au client
+  let autoConfirmAt: Date | null = null;
+  if (canValidate && orderById.deliveredAt) {
+    const notification = await prisma.notification.findFirst({
+      where: { orderId: id, type: "order:validation" },
+      select: { readAt: true },
+    });
+    autoConfirmAt = getAutoConfirmAt(
+      orderById.deliveredAt,
+      notification?.readAt ?? null,
+    );
+  }
+
   // Les propositions servent à contrôler l'accès ; la liste a sa propre route.
   const { proposals, ...order } = orderById;
   res.status(200).json({
@@ -251,6 +281,8 @@ export async function getOrderById(req: Request, res: Response) {
     canComplete,
     canValidate,
     canCancel,
+    unpaidProposal,
+    autoConfirmAt,
   });
 }
 
@@ -416,7 +448,7 @@ export async function completeOrder(req: Request, res: Response) {
 
   const { count } = await prisma.order.updateMany({
     where: { id: order.id, status: "in_progress" },
-    data: { status: "awaiting_validation" },
+    data: { status: "awaiting_validation", deliveredAt: new Date() },
   });
 
   if (count === 0) {
@@ -424,9 +456,9 @@ export async function completeOrder(req: Request, res: Response) {
   }
 
   await notifyUser(order.clientId, {
-    type: "order:status",
+    type: "order:validation", // sa lecture lance le délai de 15 minutes
     orderId: order.id,
-    text: `« ${order.title} » est terminée, à vous de la valider`,
+    text: `« ${order.title} » est terminée. Sans réponse de votre part dans les 15 minutes, le paiement sera validé automatiquement`,
   });
 
   notifyOrderUpdated(order.id, [order.clientId, userId]);
@@ -459,12 +491,8 @@ export async function validateOrder(req: Request, res: Response) {
     throw new ForbiddenError("User is not the client of this order");
   }
 
-  const { count } = await prisma.order.updateMany({
-    where: { id: order.id, status: "awaiting_validation" },
-    data: { status: "closed", completedAt: new Date() },
-  });
-
-  if (count === 0) {
+  // Débite l'empreinte, puis clôture la commande
+  if (!(await confirmOrder(order.id))) {
     throw new ConflictError("Order is not awaiting validation");
   }
 
@@ -496,7 +524,7 @@ export async function cancelOrder(req: Request, res: Response) {
   if (order.clientId !== userId)
     throw new ForbiddenError("User is not the client of this order");
 
-  const proposals = await prisma.$transaction(async (tx) => {
+  const informedProposals = await prisma.$transaction(async (tx) => {
     const { count } = await tx.order.updateMany({
       where: { id, status: "searching" },
       data: {
@@ -515,9 +543,12 @@ export async function cancelOrder(req: Request, res: Response) {
       where: { orderId: id, status: "pending" },
       data: { status: "declined", respondedAt: new Date() },
     });
-    return pending;
+    // Demande directe non payée : le développeur n'est jamais alerté
+    const payment = await tx.payment.findUnique({ where: { orderId: id } });
+    return order.isOpen || payment ? pending : [];
   });
-  for (const proposal of proposals) {
+  await releaseHold(id);
+  for (const proposal of informedProposals) {
     await notifyUser(proposal.developer.userId, {
       type: "order:status",
       orderId: id,
@@ -526,7 +557,7 @@ export async function cancelOrder(req: Request, res: Response) {
   }
   notifyOrderUpdated(id, [
     userId,
-    ...proposals.map((proposal) => proposal.developer.userId),
+    ...informedProposals.map((proposal) => proposal.developer.userId),
   ]);
   if (order.isOpen) notifyOpenOrdersUpdated(id);
   res.status(200).json({ message: "Order cancelled" });
